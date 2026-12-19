@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Future Founders · What your child learns</title>
+<meta name="description" content="Four stages, 96 game lessons: money, business, critical thinking and AI, from the basics to consulting level.">
+<meta property="og:title" content="Future Founders · From the basics to the boardroom">
+<meta property="og:description" content="Four stages, 96 game lessons: money, business, critical thinking and AI. Earn certificates and diplomas along the way.">
+<meta name="theme-color" content="#fbf7f0">
+<style>
+@font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(fonts/manrope.woff2) format('woff2')}
+:root{--bg:#fbf7f0;--card:#fff;--ink:#22263a;--mute:#666c80;--line:#e9e2d5;--gold:#b77a00;
+--s1:#14945a;--s1b:#e6f7ee;--s2:#c2580a;--s2b:#fff1e3;--s3:#6741d9;--s3b:#f1ecff;--s4:#22263a;--s4b:#eceef4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+b,strong{font-weight:800}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(28px,6vw,64px) clamp(16px,4vw,40px) 48px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px;font-weight:800}
+.lede{font-size:clamp(17px,2.2vw,20px);color:var(--mute);max-width:60ch;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 34px;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.subj{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 0 12px}
+
+/* Table: real table on wide screens, stacked cards on phones */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 1px 0 rgba(34,38,58,.03),0 18px 40px -24px rgba(34,38,58,.25)}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:16px 20px;background:#faf6ee;border-bottom:1px solid var(--line)}
+.tbl td{padding:22px 20px;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.stage{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:var(--c)}
+.stage h3{margin:0;font-size:20px;line-height:1.2}
+.stage small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.eq{display:inline-block;font-weight:700;font-size:14px;color:var(--c);background:var(--cb);border-radius:10px;padding:6px 10px;line-height:1.35}
+.learn{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14.5px}
+.learn li{display:flex;gap:8px}.learn li span{flex:none;width:22px;text-align:center}
+.award{display:flex;gap:12px;align-items:flex-start}
+.medal{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--cb);border:2px solid var(--c)}
+.award b{display:block;font-size:16px;line-height:1.25}
+.award small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.final .award b::after{content:'Top award';display:table;margin:6px 0 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:2px}
+.r1{--c:var(--s1);--cb:var(--s1b)}.r2{--c:var(--s2);--cb:var(--s2b)}.r3{--c:var(--s3);--cb:var(--s3b)}.r4{--c:var(--s4);--cb:var(--s4b)}
+.tbl tr.r4 td{background:linear-gradient(180deg,#fffdf8,#fbf6ea)}
+
+@media (max-width:820px){
+ .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+ .tbl{background:none;border:0;box-shadow:none;border-radius:0}
+ .tbl thead{display:none}
+ .tbl tr{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:20px;margin-bottom:14px;overflow:hidden;box-shadow:0 14px 30px -24px rgba(34,38,58,.35)}
+ .tbl td{border:0;padding:14px 18px}
+ .tbl td:first-child{padding-top:18px}.tbl td:last-child{padding-bottom:20px}
+ .tbl td[data-l]::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-bottom:6px}
+ .tbl td.awd{background:var(--cb)!important;border-top:1px solid var(--line)}
+}
+
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:34px 0 0}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.how b{display:block;margin-bottom:4px}.how p{margin:0;color:var(--mute);font-size:14px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:30px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 24px}
+.cta p{margin:0;font-size:15px;color:#d8dbe6}.cta b{color:#fff;font-size:18px;display:block}
+.btn{display:inline-block;background:#ffc531;color:var(--ink);font-weight:800;text-decoration:none;border-radius:14px;padding:13px 20px;box-shadow:0 4px 0 #b77a00}
+.note{font-size:12.5px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="eyebrow">🚀 Future Founders</span>
+  <h1>From the basics to the boardroom.</h1>
+  <p class="lede">A learning game that takes young people from pocket-money basics to the problem solving used in top consulting-firm interviews, one short game lesson at a time.</p>
+  <ul class="facts">
+    <li>💰 Money &amp; investing</li><li>🏪 Business skills</li><li>🧠 Critical thinking</li><li>🤖 Understanding AI</li><li>🎮 96 game lessons</li><li>⏩ Move up by mastery, not age</li>
+  </ul>
+
+  <table class="tbl">
+    <thead><tr><th style="width:22%">Stage</th><th style="width:17%">Level</th><th>What they learn</th><th style="width:25%">Award</th></tr></thead>
+    <tbody>
+      <tr class="r1">
+        <td data-l="Stage"><div class="stage"><span class="num">1</span><div><h3>Foundation</h3><small>The essentials · 24 lessons</small></div></div></td>
+        <td data-l="Level"><span class="eq">Early secondary school<br>(around KS3, ages 10–13)</span></td>
+        <td data-l="What they learn"><ul class="learn">
+          <li><span>💰</span>Budgeting, saving, how investing works, risk</li>
+          <li><span>🏪</span>Costs, profit, pricing and customers</li>
+          <li><span>🧠</span>Facts vs opinions, spotting tricks, step-by-step logic</li>
+          <li><span>🤖</span>What AI is, how chatbots work, using AI safely</li></ul></td>
+        <td data-l="Award" class="awd"><div class="award"><span class="medal">🎓</span><div><b>Foundation Certificate</b><small>Complete Stage 1 in all four subjects and design their own business plan</small></div></div></td>
+      </tr>
+      <tr class="r2">
+        <td data-l="Stage"><div class="stage"><span class="num">2</span><div><h3>Builder</h3><small>Real-world skills · 24 lessons</small></div></div></td>
+        <td data-l="Level"><span class="eq">GCSE / IGCSE level</span></td>
+        <td data-l="What they learn"><ul class="learn">
+          <li><span>💰</span>Inflation, credit and APR, tax, index funds, building a portfolio</li>
+          <li><span>🏪</span>Profit and loss, unit economics, cash flow, competitive advantage</li>
+          <li><span>🧠</span>Structured thinking, issue trees, market sizing, expected value</li>
+          <li><span>🤖</span>How machines learn, bias, inside large language models</li></ul></td>
+        <td data-l="Award" class="awd"><div class="award"><span class="medal">📜</span><div><b>Builder Diploma</b><small>Complete Stage 2 in all four subjects and pass 3 consulting-style cases</small></div></div></td>
+      </tr>
+      <tr class="r3">
+        <td data-l="Stage"><div class="stage"><span class="num">3</span><div><h3>Analyst</h3><small>Deeper analysis · 24 lessons</small></div></div></td>
+        <td data-l="Level"><span class="eq">A-level, IB and AP level</span></td>
+        <td data-l="What they learn"><ul class="learn">
+          <li><span>💰</span>Time value of money, bonds, valuing companies, risk maths</li>
+          <li><span>🏪</span>Financial statements, ratios, break-even, strategy</li>
+          <li><span>🧠</span>Hypotheses, probability, statistics, the logic of arguments</li>
+          <li><span>🤖</span>Neural networks, judging AI accuracy, AI agents, AI law</li></ul></td>
+        <td data-l="Award" class="awd"><div class="award"><span class="medal">🏅</span><div><b>Analyst Certificate</b><small>Complete Stage 3 in all four subjects</small></div></div></td>
+      </tr>
+      <tr class="r4 final">
+        <td data-l="Stage"><div class="stage"><span class="num">4</span><div><h3>Consultant</h3><small>Professional level · 24 lessons</small></div></div></td>
+        <td data-l="Level"><span class="eq">University and<br>consulting case-interview level</span></td>
+        <td data-l="What they learn"><ul class="learn">
+          <li><span>💰</span>Valuation models, portfolio theory, mergers and acquisitions</li>
+          <li><span>🏪</span>Profitability and market-entry cases, pricing, operations</li>
+          <li><span>🧠</span>Case structuring, estimation, game theory, presenting like a consultant</li>
+          <li><span>🤖</span>Building with AI, AI strategy, risks and governance</li></ul></td>
+        <td data-l="Award" class="awd"><div class="award"><span class="medal">🏆</span><div><b>Consultant Diploma</b><small>Complete Stage 4 in all four subjects and pass every case in the Case Lab</small></div></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <section class="how">
+    <div><b>🎮 Every lesson is a mini game</b><p>Explore a maze, meet a guide who explains each idea, play a quick challenge, then beat the boss.</p></div>
+    <div><b>🔊 Easy for all ages</b><p>"Read to me" narrates every lesson, so younger players can listen instead of read.</p></div>
+    <div><b>⏩ Learn at their own pace</b><p>Already know a topic? Pass a quick test to skip ahead. Mistakes come back later for review.</p></div>
+    <div><b>🏆 Rewards that motivate</b><p>XP, coins, badges, streaks, a daily challenge and family leaderboards.</p></div>
+  </section>
+
+  <div class="cta">
+    <div><b>Free to try during testing</b><p>No ads · no chat · nickname only · works offline</p></div>
+    <a class="btn" href="./">Start playing ▶</a>
+  </div>
+  <p class="note">Level equivalents show roughly how demanding each stage is. Certificates and diplomas are awards within the game, not formal qualifications.</p>
+</main>
+</body>
+</html>
