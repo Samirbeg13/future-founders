@@ -400,6 +400,8 @@ mark{color:inherit;font-weight:800;border-radius:4px;padding:0 2px;background:li
 .setrow b{font-size:17px}
 .optrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .optrow button{display:grid;justify-items:center;padding:10px 4px;background:var(--card2);border:2px solid var(--line);color:var(--ink);line-height:1.2}
+.guide{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}.guide li{display:flex;gap:12px;background:var(--card2);border-radius:14px;padding:12px}.guide li>span{font-size:26px;flex:none}.guide p{margin:2px 0 0;font-size:15px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:800;padding:12px 28px 12px 0;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:'+';position:absolute;right:4px;top:8px;font-size:22px;color:var(--mute)}.faq details[open] summary::after{content:'−'}.faq details p{margin:0 0 12px;font-size:15px}.faq a,.guide a{color:var(--ink)}
 .gu{display:grid;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#e0a100}.ck a{color:var(--ink)}
 .frow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}.frow>span{flex:1;min-width:0}.frow>span.fe,.frow>span.row{flex:none}.frow .fe{font-size:24px}.frow svg{flex:none}.frow.me{background:var(--hl);border-radius:12px;padding:10px 8px;margin:0 -8px}.frk{width:20px;text-align:center;flex:none}.lnk{background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;font:inherit;font-weight:800;cursor:pointer}.fboard{margin-top:6px}
 .optrow button span{font-size:24px}.optrow button.on{border-color:#e0a100;background:var(--hl)}
@@ -1567,7 +1569,7 @@ return `<div class="row" style="justify-content:space-between"><h1>Family area</
 <p class="mute" style="margin:10px 0 0">${weak?`Needs most practice: <b>${weak[0].name}</b> (${Math.round(weak[1].c/weak[1].n*100)}% right).`:'Not enough answers yet to spot a weak area.'}${p.grad?' Graduated!':''}</p>
 <div style="margin-top:12px"><small class="mute" style="font-weight:800">Age group</small>${ageSeg(p)}</div><div class="row" style="margin-top:10px"><button class="btn2" data-reset="${p.id}">Reset progress</button><button class="btn2" data-del="${p.id}">Remove player</button></div></div>`}).join('')}</div>
 <div class="grid" style="margin-top:16px">
-${window.FF_ACC?FF_ACC.card():''}<div class="card"><h3>👋 Friends</h3>${swRow('socsw','Allow Friends and duels','Players can swap links with friends to compare scores and play duels. Only nickname, avatar and scores are shared. No chat.',socOn(),false)}<p class="mute" style="margin:10px 0 0;font-size:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:800">Privacy and your family</a>: what's stored and how to delete it.</p></div><div class="card"><h3>Missions to approve</h3>${pend.length?pend.map(([p,m])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}:</b> ${esc(sym(m[2]))}<div class="row" style="margin-top:6px"><button class="btn" data-appr="${p.id}:${m[0]}">Approve</button><button class="btn2" data-rej="${p.id}:${m[0]}">Not yet</button></div></div>`).join(''):'<p class="mute">Nothing waiting. Missions your children mark as done appear here.</p>'}</div>
+${window.FF_ACC?FF_ACC.card():''}<div class="card"><h3>❓ Help for grown-ups</h3><p class="mute" style="margin:4px 0 10px">A quick how-to guide and answers to common questions about progress, rewards, Friends and privacy.</p><button class="btn2" id="faqbtn">Help and FAQ</button></div><div class="card"><h3>👋 Friends</h3>${swRow('socsw','Allow Friends and duels','Players can swap links with friends to compare scores and play duels. Only nickname, avatar and scores are shared. No chat.',socOn(),false)}<p class="mute" style="margin:10px 0 0;font-size:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--ink);font-weight:800">Privacy and your family</a>: what's stored and how to delete it.</p></div><div class="card"><h3>Missions to approve</h3>${pend.length?pend.map(([p,m])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}:</b> ${esc(sym(m[2]))}<div class="row" style="margin-top:6px"><button class="btn" data-appr="${p.id}:${m[0]}">Approve</button><button class="btn2" data-rej="${p.id}:${m[0]}">Not yet</button></div></div>`).join(''):'<p class="mute">Nothing waiting. Missions your children mark as done appear here.</p>'}</div>
 <div class="card"><h3>Real-world rewards</h3><p class="mute" style="margin:4px 0 10px">Tie XP to things that matter at home. Each child sees their next reward on the map.${S.parent.sample?' These three are examples: edit or remove them.':''}</p>
 ${S.parent.rewards.map((r,i)=>`<div class="row" style="margin-bottom:8px"><input value="${esc(r.t)}" data-rt="${i}" aria-label="Reward" style="flex:1 1 180px"><input type="number" min="50" step="50" value="${r.xp}" data-rx="${i}" aria-label="XP needed" style="width:110px"><button class="btn2" data-rdel="${i}" aria-label="Remove reward">✕</button></div>`).join('')}<button class="btn2" id="radd">Add reward</button></div>
 <div class="card"><h3>Dinner-table talk</h3><p class="mute" style="margin:4px 0 8px">Ask about the subject they're on. Explaining an idea out loud is the fastest way to master it.</p>${WORLDS.map(w=>`<p style="margin:8px 0"><b style="color:${w.dk};filter:brightness(.8)">${w.name}:</b> ${esc(sym(pick(TALK[w.id])))}</p>`).join('')}</div>
@@ -1712,6 +1714,7 @@ ${swRow('snd','Sound effects','Taps, right and wrong answers',st.sound&&!m,m)}${
 <p class="mute" style="margin:6px 0 0;font-size:14px">${vs.length?`${vs.length} English voices on this device. Now using: <b style="color:var(--ink)">${esc(cur)}</b>`:'Voices are still loading. Come back in a moment.'}</p>
 <p style="margin:14px 0 0;font-weight:800">Speed</p><div class="optrow">${[['slow','🐢','Slow'],['normal','🙂','Normal'],['fast','🐇','Fast']].map(([k,e,t])=>`<button class="${(st.rate||'normal')===k?'on':''}" data-rate="${k}" aria-pressed="${(st.rate||'normal')===k}"><span>${e}</span>${t}</button>`).join('')}</div>
 <div class="row" style="margin-top:14px"><button class="btn" id="vtest">▶ Hear it</button><button class="btn2" id="vhelp">Get nicer voices</button></div>`:'<p class="mute">This browser cannot read aloud. Try Safari on iPhone or Chrome on Android.</p>'}</div>
+<div class="card"><h3>❓ Help</h3><p class="mute" style="margin:4px 0 10px">How to play, plus answers to common questions.</p><button class="btn" id="faqbtn">Help and FAQ</button></div>
 <div class="card"><h3>🔒 Privacy</h3><p class="mute" style="margin:4px 0 10px">What the app stores and how Friends works, for grown-ups.</p><a class="btn2" href="privacy.html" target="_blank" rel="noopener" style="display:inline-flex;text-decoration:none">Privacy and your family</a></div>
 <div class="card"><h3>🎨 Look</h3><p class="mute" style="margin:4px 0 0">Theme</p><div class="optrow">${Object.entries(THEMES).map(([k,[e,t]])=>`<button class="${(st.theme||'light')===k?'on':''}" data-theme-set="${k}" aria-pressed="${(st.theme||'light')===k}"><span>${e}</span>${t}</button>`).join('')}</div></div>
 </div>`}
@@ -1726,6 +1729,7 @@ if(d.rate){st.rate=d.rate;save();renderView();say('This is how fast I will read.
 if(d.themeSet){st.theme=d.themeSet;save();applyTheme();renderView();return 1}
 if(t.id==='vtest'){unlockAudio();if(!readOn()){toast('Turn on Read to me first.');return 1}say('Hi '+P().name+"! I'm your reading voice. Let's learn something awesome.");return 1}
 if(t.id==='vhelp'){vHelp();return 1}
+if(t.id==='faqbtn'){vFaq();return 1}
 return 0}
 /* ================= ACCOUNTS & ACCESS (account.js) ================= */
 const lockd=(k,a,b)=>!!window.FF_ACC&&!FF_ACC.allowed(k,a,b);
@@ -1860,6 +1864,52 @@ function fBoot(){let raw='';const h=location.hash.match(/ff=([A-Za-z0-9_\-.]+)/)
 <p class="mute" style="margin:0;max-width:42ch">Is Future Founders on your Home Screen? Copy this code, open the app from your Home Screen, go to <b>Friends</b> and paste it.</p>
 <div class="row" style="justify-content:center"><button class="btn" id="fcopy">Copy code</button><button class="btn2" id="fhere">${S.players.length?'Open it here':'Play here instead'}</button></div></div>`;return}
  setTimeout(()=>fImport(raw),300)}
+/* ================= HELP & FAQ ================= */
+const HOWTO=[['📚','Pick a subject','In <b>Learn</b>, choose one of four worlds: The Vault (money), Hustle Street (business), Mind Games (thinking) or The Grid (AI). Tap <b>Start lesson</b> to play the next one. Juniors (7–9) use the <b>Junior</b> tab and just tap <b>Play next</b>.'],
+['🎮','Play the lesson','Every lesson is a mini game: explore the maze, meet the guide who explains the idea, play a quick challenge, then beat the boss quiz. Score well to earn up to 3 stars.'],
+['⬆️','Move up','Each subject has 4 stages: Foundation, Builder, Analyst and Consultant. Finish a stage, or pass its skip test, to unlock the next.'],
+['🕹️','Practise in Play','<b>Play</b> has games like Market Mayhem and Boba Pop-up, the Daily challenge, Logic Lab and, later on, the Case Lab.'],
+['🏆','Collect rewards','Earn XP, coins, badges and streaks. Spend coins in <b>Rewards</b> on avatar gear and power-ups.'],
+['👋','Play with friends','In <b>Friends</b>, invite friends with a link, compare progress and challenge them to 5-question duels (if a grown-up has switched it on).'],
+['👪','Grown-ups','The <b>Family</b> area (PIN protected) shows progress, lets you approve real-world missions, set rewards and change settings.']];
+const FAQ=[['Getting started',[
+['How do I put the app on my Home Screen?','<b>iPhone or iPad:</b> open the link in Safari, tap the Share button (square with an arrow), then <b>Add to Home Screen</b>.<br><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Install app</b> or <b>Add to Home screen</b>.'],
+['Can more than one child play on one device?','Yes. Tap your name at the top, then <b>Add player</b>. Each player has their own progress, coins and avatar. Tap the name again to switch.'],
+['Which age group should I choose?','<b>Junior (7–9):</b> picture games with very little reading.<br><b>Explorer (10–13):</b> starts at Stage 1.<br><b>Pro (14+):</b> skips ahead to Stage 2.<br>You can change it any time: tap your name at the top, or use the Family area.'],
+['Does it work without internet?','Yes. Once it has been opened once, it works offline. Friends links need the internet to send.'],
+['Does it cost anything?','It is free while we test. Your feedback helps us make it better.']]],
+['Learning',[
+['What is a skip test?','Already know a topic? Each stage has a quick test. Pass it and that stage counts as done, so you can move on.'],
+['What are Assist and Challenge modes?','<b>Assist</b> gives a free 50/50 that removes two wrong answers. <b>Challenge</b> makes Brain Buster questions worth triple XP. Change it in <b>Learn</b>, then <b>Open Pro track</b>, under <b>Your mode</b>.'],
+['What happens when I get answers wrong?','No problem! The guide explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
+['Can the app read to me?','Yes. Tap 🔊 in a lesson, or turn on <b>Read to me</b> in Settings. You can choose the voice and speed there too.'],
+['What are real-world missions?','Small jobs to try in real life, like comparing prices in a shop. Mark one as done and a grown-up approves it in the Family area for bonus rewards.']]],
+['Rewards',[
+['What are XP, coins and stars?','<b>XP</b> raises your level. <b>Coins</b> buy avatar gear and power-ups. <b>Stars</b> (up to 3 per lesson) show how well you did.'],
+['How do streaks work?','Learn something every day to grow your 🔥 streak. A <b>Streak shield</b> (from Rewards) saves it if you miss a day.'],
+['What is the league?','Each week you race practice players for XP. The top 3 move up a league on Monday. Leagues with real players will come later.'],
+['Can we set real rewards?','Yes. Grown-ups can add rewards in the Family area, like a family film night at 500 XP.']]],
+['Friends',[
+['How do I add a friend?','Go to <b>Friends</b> and tap <b>Invite a friend</b>. Send the link in a message. When your friend opens it, you appear on their board. Ask them to send their link back so they appear on yours.'],
+['The link opened in Safari, not the app. What now?','On iPhone, links open in Safari. Tap <b>Copy code</b>, open Future Founders from your Home Screen, go to <b>Friends</b> and paste it into <b>Got a link or code?</b>'],
+['How do duels work?','Both players answer the same 5 questions. Most right answers wins. If it is a tie, the faster player wins. Winners get 10 bonus coins.'],
+['Why aren\'t my friend\'s scores up to date?','Scores update when your friend sends you a new link. Tap <b>Ask everyone for an update</b> on the Friends board.'],
+['Why can\'t I use Friends?','A grown-up needs to switch it on in the Family area. It is off unless they choose it.']]],
+['For grown-ups',[
+['Is my child\'s information safe?','Everything is saved only on this device. There are no ads, no tracking and no chat, and we only ever use a nickname. Read <a href="privacy.html" target="_blank" rel="noopener">Privacy and your family</a> for the details.'],
+['How do I see my child\'s progress?','Open the <b>Family</b> tab and enter your PIN. You will see each player\'s level, progress in every subject and the area that needs most practice.'],
+['How do I reset or delete progress?','In the Family area, use <b>Reset progress</b> or <b>Remove player</b>. To delete everything, remove the app from your Home Screen or clear this website\'s data.'],
+['We got a new phone. Can we move our progress?','Not yet. Progress is saved on each device. Family accounts with backup and sync are coming, so progress can follow you.'],
+['Are the certificates real qualifications?','They are awards inside the game that show what your child has mastered. They are not formal qualifications.']]],
+['Fixing problems',[
+['There is no sound','Check that <b>Mute</b> is off in Settings and your volume is up. On iPhone, also check the silent switch on the side of the phone.'],
+['The reading voice sounds robotic','Go to Settings and tap <b>Get nicer voices</b> for step-by-step help downloading better voices on your device.'],
+['How do I get the latest version?','Updates arrive automatically. If something looks old, close the app fully and open it again.'],
+['Something isn\'t working','Close the app fully and reopen it. If it still happens, tell us what you were doing so we can fix it.']]]];
+function vFaq(){openOv();G={type:'faq'};$('pn').innerHTML=X+`<h2 style="padding-right:50px">Help and FAQ</h2><p class="mute" style="margin:4px 0 14px">A quick guide to playing, then answers to common questions.</p>
+<h3>How to play</h3><ol class="guide">${HOWTO.map(([e,t,d])=>`<li><span>${e}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
+${FAQ.map(([h,qs])=>`<h3 style="margin-top:18px">${h}</h3><div class="faq">${qs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`).join('')}
+<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Done</button></div>`;$('ov').scrollTop=0;$('pn').scrollTop=0}
 /* ================= ROUTER ================= */
 function openOv(){$('ov').hidden=false;$('pn').className='panel'}
 function closeOv(){clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;renderView()}
@@ -1987,7 +2037,7 @@ function start(d){d=d||{};const stored=load();S=d.S||stored||fresh();if(d.S&&sto
 view=d.view||'map';worldId=d.worldId||null;tierSel=d.tierSel||null;Q=d.Q||null;G=d.G||null;
 S.players.forEach(migrate);applyTheme();renderHud();if(!S.players.length){vSetup();fBoot();return}if(!P())S.cur=S.players[0].id;if(!d.view)view=homeOf(P());leagueNews();renderHud();renderView();
 if(Q){openOv();renderQuiz()}else if(G){openOv();if(G.type==='fallacy'&&G.state==='play'&&Date.now()>G.end){fEnd()}else if(G.type==='sprint'&&G.state==='play'){G.state='ready';renderGame()}else if(G.type==='case'){Object.values(G.fb).forEach(f=>{if(f.loading){f.loading=false;f.mode='self';f.met=f.met||[]}});CASES[G.ci].steps.forEach((st,i)=>{const f=G.fb[i];if(f&&!f.met.length)f.met=st.r.map(()=>false)});renderGame()}
-else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGame();else if(G.type==='grand')gGrand();else if(G.type==='cert')showCert(G.kind);else if(G.type==='switch')vSwitch();else if(G.type==='setup')vSetup();else if(G.type==='jr')renderJr();else if(G.type==='jrstory')renderStory();else if(G.type==='jrstick')jrStick();else if(G.type==='pay')gate('lesson',99,99,G.what);else if(G.type==='duel')gDuel();else if(G.type==='consent')vConsent();else if(['fadd','fcode','fpick','fintro','fsend','fres','fland'].includes(G.type)){$('ov').hidden=true;G=null}}
+else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGame();else if(G.type==='grand')gGrand();else if(G.type==='cert')showCert(G.kind);else if(G.type==='switch')vSwitch();else if(G.type==='setup')vSetup();else if(G.type==='jr')renderJr();else if(G.type==='jrstory')renderStory();else if(G.type==='jrstick')jrStick();else if(G.type==='pay')gate('lesson',99,99,G.what);else if(G.type==='duel')gDuel();else if(G.type==='consent')vConsent();else if(G.type==='faq')vFaq();else if(['fadd','fcode','fpick','fintro','fsend','fres','fland'].includes(G.type)){$('ov').hidden=true;G=null}}
 if(S.players.length&&!S.parent.consent){vConsent();return}fBoot()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inFrame){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage?.persist?.()}catch(e){}
