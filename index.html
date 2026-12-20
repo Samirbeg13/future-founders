@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Kitelight Studios">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1717,7 +1718,7 @@ ${swRow('snd','Sound effects','Taps, right and wrong answers',st.sound&&!m,m)}${
 <p style="margin:14px 0 0;font-weight:800">Speed</p><div class="optrow">${[['slow','🐢','Slow'],['normal','🙂','Normal'],['fast','🐇','Fast']].map(([k,e,t])=>`<button class="${(st.rate||'normal')===k?'on':''}" data-rate="${k}" aria-pressed="${(st.rate||'normal')===k}"><span>${e}</span>${t}</button>`).join('')}</div>
 <div class="row" style="margin-top:14px"><button class="btn" id="vtest">▶ Hear it</button><button class="btn2" id="vhelp">Get nicer voices</button></div>`:'<p class="mute">This browser cannot read aloud. Try Safari on iPhone or Chrome on Android.</p>'}</div>
 <div class="card"><h3>❓ Help</h3><p class="mute" style="margin:4px 0 10px">How to play, plus answers to common questions.</p><button class="btn" id="faqbtn">Help and FAQ</button></div>
-<div class="card"><h3>🔒 Privacy</h3><p class="mute" style="margin:4px 0 10px">What the app stores and how Friends works, for grown-ups.</p><a class="btn2" href="privacy.html" target="_blank" rel="noopener" style="display:inline-flex;text-decoration:none">Privacy and your family</a></div>
+<div class="card"><h3>🔒 Privacy</h3><p class="mute" style="margin:4px 0 10px">What the app stores and how Friends works, for grown-ups.</p><a class="btn2" href="privacy.html" target="_blank" rel="noopener" style="display:inline-flex;text-decoration:none">Privacy and your family</a><p class="mute" style="margin:14px 0 0;font-size:14px">Made by <b style="color:var(--ink)">Kitelight Studios</b> · <a href="mailto:kitelightstudios@gmail.com" style="color:var(--ink);font-weight:800">kitelightstudios@gmail.com</a></p></div>
 <div class="card"><h3>🎨 Look</h3><p class="mute" style="margin:4px 0 0">Theme</p><div class="optrow">${Object.entries(THEMES).map(([k,[e,t]])=>`<button class="${(st.theme||'light')===k?'on':''}" data-theme-set="${k}" aria-pressed="${(st.theme||'light')===k}"><span>${e}</span>${t}</button>`).join('')}</div></div>
 </div>`}
 function vHelp(){openOv();G={type:'vhelp'};$('pn').innerHTML=X+`<h2 style="padding-right:50px">Get nicer voices</h2><p>Apps on the web can't open your phone's settings directly, so here are the steps. It takes about a minute. Then come back, close and reopen Future Founders, and pick the new voice in Settings.</p>
@@ -1907,7 +1908,7 @@ const FAQ=[['Getting started',[
 ['There is no sound','Check that <b>Mute</b> is off in Settings and your volume is up. On iPhone, also check the silent switch on the side of the phone.'],
 ['The reading voice sounds robotic','Go to Settings and tap <b>Get nicer voices</b> for step-by-step help downloading better voices on your device.'],
 ['How do I get the latest version?','Updates arrive automatically. If something looks old, close the app fully and open it again.'],
-['Something isn\'t working','Close the app fully and reopen it. If it still happens, tell us what you were doing so we can fix it.']]]];
+['Something isn\'t working','Close the app fully and reopen it. If it still happens, email <a href="mailto:kitelightstudios@gmail.com">kitelightstudios@gmail.com</a> and tell us what you were doing so we can fix it.']]]];
 function vFaq(){openOv();G={type:'faq'};$('pn').innerHTML=X+`<h2 style="padding-right:50px">Help and FAQ</h2><p class="mute" style="margin:4px 0 14px">A quick guide to playing, then answers to common questions.</p>
 <h3>How to play</h3><ol class="guide">${HOWTO.map(([e,t,d])=>`<li><span>${e}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}</ol>
 ${FAQ.map(([h,qs])=>`<h3 style="margin-top:18px">${h}</h3><div class="faq">${qs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`).join('')}

@@ -2,8 +2,8 @@
    Everything is OFF while we test. See ACCOUNTS.md for how to switch it on. */
 window.FF_CONFIG = {
   // Shown on privacy.html. Fill these in before the public launch.
-  owner: '',         // e.g. 'Your Name' or 'Your Company Ltd'
-  contact: '',       // e.g. 'privacy@yourdomain.com'
+  owner: 'Kitelight Studios',
+  contact: 'kitelightstudios@gmail.com',
 
   accounts: false,   // true = show "Sign in" in the Family area and sync progress to the cloud
   paywall: false,    // true = lock content outside the free plan for families without access
