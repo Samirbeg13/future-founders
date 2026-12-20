@@ -920,7 +920,8 @@ case'tophat':hat='<path d="M24 36 Q24 9 50 9 Q76 9 76 36Z" fill="#ff3d7f"/><path
 case'phones':hat='<path d="M22 50 Q22 14 50 14 Q78 14 78 50" fill="none" stroke="#0c0d10" stroke-width="6"/><rect x="15" y="40" width="13" height="22" rx="5" fill="#c6ff3d"/><rect x="72" y="40" width="13" height="22" rx="5" fill="#c6ff3d"/>';break;
 case'crown':hat='<path d="M30 28 L32 8 L42 18 L50 4 L58 18 L68 8 L70 28 Z" fill="#ffc93c" stroke="#b8860b" stroke-width="2"/><circle cx="50" cy="20" r="3" fill="#ff3d7f"/>';break;
 case'grad':hat='<path d="M16 20 L50 8 L84 20 L50 32 Z" fill="#0c0d10"/><rect x="34" y="22" width="32" height="10" fill="#0c0d10"/><path d="M82 20 V36" stroke="#c6ff3d" stroke-width="3"/><circle cx="82" cy="38" r="3.5" fill="#c6ff3d"/>';break}
-switch(eq.a){case'glasses':acc='<g fill="none" stroke="#fff" stroke-width="2.5"><rect x="32" y="41" width="16" height="13" rx="4"/><rect x="52" y="41" width="16" height="13" rx="4"/><path d="M48 46 H52"/></g>';break;
+switch(eq.a){case'buddy':eyes='';acc='<rect x="28" y="38" width="44" height="19" rx="9.5" fill="#22263a"/><rect x="35" y="43" width="9" height="8" rx="3" fill="#c6ff3d"/><rect x="56" y="43" width="9" height="8" rx="3" fill="#c6ff3d"/><path d="M42 64 Q50 69 58 64" stroke="#22263a" stroke-width="3" fill="none" stroke-linecap="round"/>';break;
+case'glasses':acc='<g fill="none" stroke="#fff" stroke-width="2.5"><rect x="32" y="41" width="16" height="13" rx="4"/><rect x="52" y="41" width="16" height="13" rx="4"/><path d="M48 46 H52"/></g>';break;
 case'shades':eyes='';acc='<rect x="28" y="39" width="44" height="17" rx="8.5" fill="#000"/><path d="M34 44 L44 44" stroke="#ffffff99" stroke-width="3" stroke-linecap="round"/>';break;
 case'bow':acc='<path d="M34 76 Q50 94 66 76" stroke="#ffc93c" stroke-width="4" fill="none" stroke-dasharray="4 2"/><rect x="45" y="86" width="10" height="10" rx="2" fill="#ffc93c"/>';break}
 return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M12 100 Q12 76 34 72 L66 72 Q88 76 88 100Z" fill="#2c3039"/><path d="M38 72 L50 86 L62 72" stroke="${c}" stroke-width="4" fill="none" stroke-linejoin="round"/><rect x="25" y="22" width="50" height="52" rx="17" fill="${c}"/><rect x="29" y="27" width="10" height="26" rx="5" fill="#fff" opacity=".22"/><rect x="29" y="39" width="42" height="17" rx="8.5" fill="#0c0d10"/>${eyes}<path d="M44 64 Q50 67 56 64" stroke="#0c0d10" stroke-width="3" fill="none" stroke-linecap="round"/>${acc}${hat}</svg>`}
@@ -1042,7 +1043,8 @@ const acc=w=>{const s=P().stats.w[w];return s&&s.n?Math.round(s.c/s.n*100)+'%':'
 
 /* ================= MISSION: maze, guides, final challenge, boss ================= */
 const PLAY=window.FF_PLAY||{};
-const GUIDE={m:['Penny',{c:'gold',h:'tophat',a:'glasses'}],b:['Dex',{c:'coral',h:'cap',a:'shades'}],t:['Riddle',{c:'violet',h:'phones',a:'glasses'}],a:['Byte',{c:'sky',h:'phones',a:'shades'}]};
+/* Buddy (the app's mascot, matching the logo) is the guide in every world */
+const BUDDY=['Buddy',{c:'teal',h:'grad',a:'buddy'}],GUIDE={m:BUDDY,b:BUDDY,t:BUDDY,a:BUDDY};
 const BOSS={m:['Count Debtula','$'],b:['Baron Bankrupt','%'],t:['The Fogmaster','?'],a:['GL1TCH','<>'],r:['The Forgetter','!']};
 const MGN={sort:'Sort Rush',match:'Link Up',order:'Chain It'};
 const DIRS={u:[0,-1,1],r:[1,0,2],d:[0,1,4],l:[-1,0,8]},BACK={u:'d',d:'u',l:'r',r:'l'},OPP={1:4,4:1,2:8,8:2};
@@ -1866,7 +1868,7 @@ function fBoot(){let raw='';const h=location.hash.match(/ff=([A-Za-z0-9_\-.]+)/)
  setTimeout(()=>fImport(raw),300)}
 /* ================= HELP & FAQ ================= */
 const HOWTO=[['📚','Pick a subject','In <b>Learn</b>, choose one of four worlds: The Vault (money), Hustle Street (business), Mind Games (thinking) or The Grid (AI). Tap <b>Start lesson</b> to play the next one. Juniors (7–9) use the <b>Junior</b> tab and just tap <b>Play next</b>.'],
-['🎮','Play the lesson','Every lesson is a mini game: explore the maze, meet the guide who explains the idea, play a quick challenge, then beat the boss quiz. Score well to earn up to 3 stars.'],
+['🎮','Play the lesson','Every lesson is a mini game: explore the maze, meet <b>Buddy</b>, who explains the idea, play a quick challenge, then beat the boss quiz. Score well to earn up to 3 stars.'],
 ['⬆️','Move up','Each subject has 4 stages: Foundation, Builder, Analyst and Consultant. Finish a stage, or pass its skip test, to unlock the next.'],
 ['🕹️','Practise in Play','<b>Play</b> has games like Market Mayhem and Boba Pop-up, the Daily challenge, Logic Lab and, later on, the Case Lab.'],
 ['🏆','Collect rewards','Earn XP, coins, badges and streaks. Spend coins in <b>Rewards</b> on avatar gear and power-ups.'],
@@ -1881,7 +1883,7 @@ const FAQ=[['Getting started',[
 ['Learning',[
 ['What is a skip test?','Already know a topic? Each stage has a quick test. Pass it and that stage counts as done, so you can move on.'],
 ['What are Assist and Challenge modes?','<b>Assist</b> gives a free 50/50 that removes two wrong answers. <b>Challenge</b> makes Brain Buster questions worth triple XP. Change it in <b>Learn</b>, then <b>Open Pro track</b>, under <b>Your mode</b>.'],
-['What happens when I get answers wrong?','No problem! The guide explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
+['What happens when I get answers wrong?','No problem! Buddy explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
 ['Can the app read to me?','Yes. Tap 🔊 in a lesson, or turn on <b>Read to me</b> in Settings. You can choose the voice and speed there too.'],
 ['What are real-world missions?','Small jobs to try in real life, like comparing prices in a shop. Mark one as done and a grown-up approves it in the Family area for bonus rewards.']]],
 ['Rewards',[
