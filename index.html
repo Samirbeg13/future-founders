@@ -400,6 +400,7 @@ mark{color:inherit;font-weight:800;border-radius:4px;padding:0 2px;background:li
 .setrow b{font-size:17px}
 .optrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .optrow button{display:grid;justify-items:center;padding:10px 4px;background:var(--card2);border:2px solid var(--line);color:var(--ink);line-height:1.2}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.frow:last-child{border-bottom:0}.frow>span{flex:1;min-width:0}.frow>span.fe,.frow>span.row{flex:none}.frow .fe{font-size:24px}.frow svg{flex:none}.frow.me{background:var(--hl);border-radius:12px;padding:10px 8px;margin:0 -8px}.frk{width:20px;text-align:center;flex:none}.lnk{background:none;border:0;padding:0;min-height:0;color:var(--ink);text-decoration:underline;font:inherit;font-weight:800;cursor:pointer}.fboard{margin-top:6px}
 .optrow button span{font-size:24px}.optrow button.on{border-color:#e0a100;background:var(--hl)}
 .mute-big{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;min-height:60px;background:var(--card2);color:var(--ink);border:2px solid var(--line)}
 .mute-big.on{background:var(--badbg);border-color:var(--bad)}
@@ -981,8 +982,8 @@ const ageOf=p=>AGES[(p||P()).age]?(p||P()).age:'mid';
 function setAge(p,a){p.age=a;p.junior=a==='jr'}
 const homeOf=p=>ageOf(p)==='jr'?'junior':'map';
 const ageSeg=p=>`<div class="ageseg" role="group" aria-label="Age group for ${esc(p.name)}">${Object.entries(AGES).map(([k,a])=>`<button class="${ageOf(p)===k?'on':''}" data-age="${p.id}:${k}" aria-pressed="${ageOf(p)===k}"><span>${a[0]}</span><b>${a[2]}</b><small>${a[1]}</small></button>`).join('')}</div>`;
-const TABS=[['junior','Junior',''],['map','Learn','<path d="M4 5a2 2 0 012-2h5v17H6a2 2 0 01-2-2z M20 5a2 2 0 00-2-2h-5v17h5a2 2 0 002-2z"/>'],['arcade','Play','<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5 M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>'],['badges','Rewards','<path d="M8 21h8 M12 17v4 M7 4h10v5a5 5 0 01-10 0z M7 6H4a3 3 0 003 4 M17 6h3a3 3 0 01-3 4"/>'],['family','Family','<path d="M3 11l9-7 9 7 M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],['settings','Settings','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>']];
-const TABOF={junior:'junior',map:'map',world:'map',pro:'map',missions:'map',arcade:'arcade',badges:'badges',shop:'badges',family:'family',settings:'settings'};
+const TABS=[['junior','Junior',''],['map','Learn','<path d="M4 5a2 2 0 012-2h5v17H6a2 2 0 01-2-2z M20 5a2 2 0 00-2-2h-5v17h5a2 2 0 002-2z"/>'],['arcade','Play','<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5 M4.5 12.5h5"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/>'],['friends','Friends','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c3 .2 5 2.4 5 5.8"/>'],['badges','Rewards','<path d="M8 21h8 M12 17v4 M7 4h10v5a5 5 0 01-10 0z M7 6H4a3 3 0 003 4 M17 6h3a3 3 0 01-3 4"/>'],['family','Family','<path d="M3 11l9-7 9 7 M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],['settings','Settings','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>']];
+const TABOF={junior:'junior',map:'map',world:'map',pro:'map',missions:'map',arcade:'arcade',badges:'badges',shop:'badges',family:'family',settings:'settings',friends:'friends'};
 function renderHud(){const p=P();if(!p){$('hud').innerHTML='';$('tabs').innerHTML='';return}
 const n=lvl(p.xp),lo=40*(n-1)*n,hi=40*n*(n+1),pc=Math.min(100,(p.xp-lo)/(hi-lo)*100);
 $('hud').innerHTML=`<button class="chip" id="who" aria-label="Switch player">${avatar(p.eq,36)}<span><b>${AGES[ageOf(p)][0]} ${esc(p.name)}</b><br><small>Lv ${n} ${title(n)}</small></span></button>
@@ -1565,7 +1566,7 @@ return `<div class="row" style="justify-content:space-between"><h1>Family area</
 <p class="mute" style="margin:10px 0 0">${weak?`Needs most practice: <b>${weak[0].name}</b> (${Math.round(weak[1].c/weak[1].n*100)}% right).`:'Not enough answers yet to spot a weak area.'}${p.grad?' Graduated!':''}</p>
 <div style="margin-top:12px"><small class="mute" style="font-weight:800">Age group</small>${ageSeg(p)}</div><div class="row" style="margin-top:10px"><button class="btn2" data-reset="${p.id}">Reset progress</button><button class="btn2" data-del="${p.id}">Remove player</button></div></div>`}).join('')}</div>
 <div class="grid" style="margin-top:16px">
-${window.FF_ACC?FF_ACC.card():''}<div class="card"><h3>Missions to approve</h3>${pend.length?pend.map(([p,m])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}:</b> ${esc(sym(m[2]))}<div class="row" style="margin-top:6px"><button class="btn" data-appr="${p.id}:${m[0]}">Approve</button><button class="btn2" data-rej="${p.id}:${m[0]}">Not yet</button></div></div>`).join(''):'<p class="mute">Nothing waiting. Missions your children mark as done appear here.</p>'}</div>
+${window.FF_ACC?FF_ACC.card():''}<div class="card"><h3>👋 Friends</h3>${swRow('socsw','Allow Friends and duels','Players can swap links with friends to compare scores and play duels. Only nickname, avatar and scores are shared. No chat.',socOn(),false)}</div><div class="card"><h3>Missions to approve</h3>${pend.length?pend.map(([p,m])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}:</b> ${esc(sym(m[2]))}<div class="row" style="margin-top:6px"><button class="btn" data-appr="${p.id}:${m[0]}">Approve</button><button class="btn2" data-rej="${p.id}:${m[0]}">Not yet</button></div></div>`).join(''):'<p class="mute">Nothing waiting. Missions your children mark as done appear here.</p>'}</div>
 <div class="card"><h3>Real-world rewards</h3><p class="mute" style="margin:4px 0 10px">Tie XP to things that matter at home. Each child sees their next reward on the map.${S.parent.sample?' These three are examples: edit or remove them.':''}</p>
 ${S.parent.rewards.map((r,i)=>`<div class="row" style="margin-bottom:8px"><input value="${esc(r.t)}" data-rt="${i}" aria-label="Reward" style="flex:1 1 180px"><input type="number" min="50" step="50" value="${r.xp}" data-rx="${i}" aria-label="XP needed" style="width:110px"><button class="btn2" data-rdel="${i}" aria-label="Remove reward">✕</button></div>`).join('')}<button class="btn2" id="radd">Add reward</button></div>
 <div class="card"><h3>Dinner-table talk</h3><p class="mute" style="margin:4px 0 8px">Ask about the subject they're on. Explaining an idea out loud is the fastest way to master it.</p>${WORLDS.map(w=>`<p style="margin:8px 0"><b style="color:${w.dk};filter:brightness(.8)">${w.name}:</b> ${esc(sym(pick(TALK[w.id])))}</p>`).join('')}</div>
@@ -1728,12 +1729,138 @@ window.FF_GAME={get:()=>S,toast,celebrate:()=>{sWin();confetti()},
 apply(d){if(!d||!Array.isArray(d.players))return;const pin=S&&S.parent&&S.parent.pin;S=d;S.settings=S.settings||{sym:'$',sound:true};S.parent=S.parent||{pin:'',rewards:[]};if(!S.parent.pin&&pin)S.parent.pin=pin;S.players.forEach(migrate);if(!P()&&S.players.length)S.cur=S.players[0].id;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applyTheme();if(!S.players.length){vSetup();return}if(G&&G.type==='setup'){$('ov').hidden=true;G=null}view=view==='family'?'family':homeOf(P());renderHud();renderView()},
 refresh(){if(!S||!P())return;renderHud();renderView();if(G&&G.type==='pay'&&!lockd('lesson',99,99)&&FF_ACC.full())closeOv()},
 goFamily(){closeOv();go('family')}};
+/* ================= FRIENDS & DUELS =================
+   No server: friends swap links. A link holds only a nickname, avatar and scores (no chat, no free text).
+   #ff=<code> : f = friend card, c = duel challenge, r = duel reply. */
+const socOn=()=>S.settings.social!==false;
+const FSTG={jr:['🧸','Junior'],1:['🌱','Stage 1'],2:['🛠️','Stage 2'],3:['📊','Stage 3'],4:['💼','Stage 4']};
+function fP(p=P()){p.fid=p.fid||Math.random().toString(36).slice(2,10);p.friends=p.friends||{};p.duels=p.duels||[];return p}
+const fSum=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36).slice(-4)};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const fClean=(s,n)=>String(s==null?'':s).replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n);
+const fNum=(v,mx)=>{v=Math.round(+v||0);return Math.max(0,Math.min(mx,v))};
+function fStars(p){return Object.values(p.stars||{}).reduce((a,b)=>a+(+b||0),0)+Object.values((p.jr&&p.jr.stars)||{}).reduce((a,b)=>a+(+b||0),0)}
+function fMe(p=P()){fP(p);ensureWeek(p);return {id:p.fid,n:fClean(p.name,16),eq:{c:p.eq.c,h:p.eq.h,a:p.eq.a},ag:ageOf(p),xp:p.xp,wx:(p.wk&&p.wk.xp)||0,st:fStars(p),sk:p.streak.n}}
+function fEncode(k,extra){const o={v:1,k,...fMe(),...(extra||{})},j=b64e(JSON.stringify(o));return j+'.'+fSum(j)}
+function fLink(code){return location.origin+location.pathname.replace(/index\.html$/,'')+'#ff='+code}
+function fDecode(raw){raw=String(raw||'').trim();const m=raw.match(/ff=([A-Za-z0-9_\-.]+)/);const code=m?m[1]:raw.replace(/\s/g,'');const [j,sum]=code.split('.');if(!j||!sum||fSum(j)!==sum)return null;
+ let o;try{o=JSON.parse(b64d(j))}catch(e){return null}if(!o||o.v!==1||!['f','c','r'].includes(o.k))return null;
+ const eq=o.eq||{},w=x=>fClean(x,12).replace(/[^a-z]/gi,'');
+ const r={k:o.k,id:fClean(o.id,12).replace(/[^a-z0-9]/gi,''),n:fClean(o.n,16)||'Friend',eq:{c:COLORS[w(eq.c)]?w(eq.c):'teal',h:HATS[w(eq.h)]?w(eq.h):'none',a:w(eq.a)||'none'},ag:AGES[o.ag]?o.ag:'mid',xp:fNum(o.xp,1e7),wx:fNum(o.wx,1e6),st:fNum(o.st,1e5),sk:fNum(o.sk,1e4)};
+ if(!r.id)return null;
+ if(o.k!=='f'){const d=o.d||{};r.d={id:fClean(d.id,12).replace(/[^a-z0-9]/gi,''),stg:FSTG[d.stg]?String(d.stg):'1',seed:fNum(d.seed,2**31),s:fNum(d.s,5),t:fNum(d.t,36e5)};if(!r.d.id)return null}
+ return r}
+function fUpsert(p,r){const old=p.friends[r.id]||{};p.friends[r.id]={n:r.n,eq:r.eq,ag:r.ag,xp:r.xp,wx:r.wx,st:r.st,sk:r.sk,at:Date.now(),since:old.since||Date.now()};return !old.since}
+/* bring in a link or pasted code */
+function fImport(raw,quiet){const r=fDecode(raw);if(!r){if(!quiet)toast("That code doesn't look right. Copy the whole link and try again.");return false}
+ const p=P();if(!p){try{sessionStorage.setItem('ffpend',raw)}catch(e){}return false}
+ if(!socOn()){toast('Friends is switched off. A grown-up can turn it on in the Family area.');return false}
+ fP(p);if(r.id===p.fid){toast("That's your own link. Send it to a friend instead!");return false}
+ const isNew=fUpsert(p,r);
+ if(r.k==='f'){save();renderHud();if(view==='friends')renderView();fAdded(r,isNew);return true}
+ let d=p.duels.find(x=>x.id===r.d.id);
+ if(r.k==='c'){if(!d){d={id:r.d.id,stg:r.d.stg,seed:r.d.seed,from:r.id,me:null,them:{},at:Date.now()};p.duels.unshift(d)}d.them[r.id]={s:r.d.s,t:r.d.t};p.duels=p.duels.slice(0,30);save();if(view==='friends')renderView();if(d.me)fResult(d.id,r.id);else fIntro(d.id);return true}
+ if(r.k==='r'){if(!d||!d.me){save();toast(r.n+' sent a duel score, but that duel isn\'t on this device.');if(view==='friends')renderView();return true}
+  d.them[r.id]={s:r.d.s,t:r.d.t};d.at=Date.now();save();if(view==='friends')renderView();fResult(d.id,r.id);return true}}
+function fAdded(r,isNew){G={type:'fadd',r};openOv();$('pn').innerHTML=X+`<div style="text-align:center;display:grid;gap:12px;justify-items:center">${avatar(r.eq,100)}<h2>${isNew?esc(r.n)+' is now your friend! 🎉':esc(r.n)+"'s scores are updated"}</h2>
+<p class="mute" style="margin:0;max-width:40ch">${isNew?'Send them your card too, so they can see your scores. Then challenge them to a duel!':'Their level, stars and streak are now up to date on your Friends board.'}</p>
+<div class="row" style="justify-content:center">${isNew?'<button class="btn" id="fshare">Send my card</button>':''}<button class="btn${isNew?'2':''}" data-fduel="${r.id}">⚔️ Challenge</button><button class="btn2" data-close>Done</button></div></div>`;if(isNew){sWin();confetti()}}
+/* share */
+async function fShare(kind,extra,text){const code=fEncode(kind,extra),url=fLink(code),full=text+'\n'+url;
+ try{if(navigator.share){await navigator.share({title:'Future Founders',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(full);toast('Link copied. Paste it into a message to a friend.')}catch(e){fShowCode(full)}}
+function fShowCode(t){G={type:'fcode'};openOv();$('pn').innerHTML=X+`<h2 style="padding-right:50px">Copy this link</h2><p class="mute">Select it, copy it and paste it into a message.</p><textarea readonly style="width:100%;min-height:120px;font:inherit;font-size:14px">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Done</button></div>`}
+/* duel questions: same seed = same 5 questions in the same order for both players */
+function mb32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fPool(stg){const out=[];if(stg==='jr'){JRW.forEach(w=>(JR.lessons[w]||[]).forEach(l=>(l.qs||[]).forEach(q=>out.push(q))))}else{const t=+stg;WORLDS.forEach(w=>(TL(w.id,t)||[]).forEach(l=>(l.qs||[]).forEach(q=>out.push(q))))}return out}
+function fItems(stg,seed){const r=mb32(seed),pool=fPool(stg),used=new Set(),it=[];while(it.length<5&&used.size<pool.length){const i=Math.floor(r()*pool.length);if(used.has(i))continue;used.add(i);const q=pool[i],ord=q[1].map((_,j)=>j);for(let k=ord.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}it.push({q:q[0],o:q[1],e:q[2]||'',ord})}return it}
+function fStages(p=P()){const s=['jr'];if(ageOf(p)!=='jr')for(let t=1;t<=MAXT;t++)if(hasT(t)&&WORLDS.some(w=>tierOpen(w.id,t,p)))s.push(String(t));return s}
+function fNew(fid){if(!socOn())return;const p=fP(),ss=fStages(p);G={type:'fpick',fid};openOv();const who=fid&&p.friends[fid]?p.friends[fid].n:'a friend';
+ $('pn').innerHTML=X+`<h2 style="padding-right:50px">⚔️ Challenge ${esc(who)}</h2><p class="mute">You play 5 questions first, then send your score. They get the same 5 questions. Most right wins; if it's a tie, the faster player wins.</p>
+<p style="font-weight:800;margin:14px 0 6px">Pick the questions</p><div class="optrow">${ss.map(k=>`<button data-fstg="${k}"><span>${FSTG[k][0]}</span>${FSTG[k][1]}</button>`).join('')}</div>
+<p class="mute" style="font-size:14px;margin-top:10px">Playing a younger friend? Pick Junior so it's fair.</p>`}
+function fStart(stg,id,seed){const p=fP();let d=id&&p.duels.find(x=>x.id===id);if(!d){d={id:Math.random().toString(36).slice(2,10),stg,seed:seed||Math.floor(Math.random()*2**31),from:null,me:null,them:{},at:Date.now()};p.duels.unshift(d);p.duels=p.duels.slice(0,30);save()}
+ G={type:'duel',id:d.id,items:fItems(d.stg,d.seed),i:0,ans:null,res:[],ms:0,t0:0,state:'play'};openOv();unlockAudio();sStart();G.t0=Date.now();gDuel()}
+function fIntro(id){const p=fP(),d=p.duels.find(x=>x.id===id);if(!d)return;const f=p.friends[d.from]||{n:'A friend',eq:{c:'teal',h:'none',a:'none'}},th=d.them[d.from];G={type:'fintro',id};openOv();
+ $('pn').innerHTML=X+`<div style="text-align:center;display:grid;gap:12px;justify-items:center">${avatar(f.eq,100)}<h2>${esc(f.n)} challenged you! ⚔️</h2>
+<div class="kv" style="width:100%;max-width:420px"><div><small>Questions</small><b>${FSTG[d.stg][0]} ${FSTG[d.stg][1]}</b></div><div><small>Score to beat</small><b>${th?th.s+'/5 · '+fSec(th.t):'?'}</b></div></div>
+<p class="mute" style="margin:0;max-width:40ch">5 questions. Most right wins. If it's a tie, the faster player wins. ${ageOf(p)==='jr'&&d.stg!=='jr'?'These might be tricky. Give it a go!':''}</p>
+<div class="row" style="justify-content:center"><button class="btn" data-fgo="${d.id}">Start duel</button><button class="btn2" data-close>Later</button></div></div>`}
+const fSec=ms=>(ms/1000).toFixed(1)+'s';
+function gDuel(){if(G.i>=G.items.length)return fEnd();const it=G.items[G.i],p=P(),d=p.duels.find(x=>x.id===G.id);
+ $('pn').innerHTML=X+`<small class="mute">⚔️ Duel · ${FSTG[d.stg][1]} · question ${G.i+1} of 5</small><div class="row" style="justify-content:space-between;margin-top:8px;padding-right:50px"><div class="dots">${G.items.map((_,i)=>`<i class="${i<G.res.length?(G.res[i]?'c':'w'):i===G.i?'now':''}"></i>`).join('')}</div><span class="pill">⏱ ${fSec(G.ms)}</span></div>
+<h2 class="pq">${esc(sym(it.q))}</h2>${rdBtn()}
+<div class="opts">${it.ord.map(j=>{let cl='opt';if(G.ans!==null){if(j===0)cl+=' good';else if(j===G.ans)cl+=' wrong'}return `<button class="${cl}" data-fa="${j}" ${G.ans!==null?'disabled':''}>${esc(sym(it.o[j]))}</button>`}).join('')}</div>
+${G.ans!==null?`<div class="fb ${G.ans===0?'ok':'no'}"><b>${G.ans===0?pick(['Nice!','Sharp.','Correct!','Yes!']):'Not quite.'}</b> ${esc(sym(it.e))}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="fnext">${G.i<4?'Next':'See who won'}</button></div>`:''}`;
+ if(G.ans===null&&readOn()&&G.said!==G.i){G.said=G.i;say(it.q)}}
+function fAnswer(j){if(G.ans!==null)return;G.ms+=Date.now()-G.t0;G.ans=j;const ok=j===0,p=P();G.res.push(ok);p.stats.total++;if(ok){p.stats.right++;sGood()}else sBad();gDuel()}
+function fNext(){G.i++;G.ans=null;G.t0=Date.now();gDuel()}
+function fEnd(){const p=P(),d=p.duels.find(x=>x.id===G.id),s=G.res.filter(Boolean).length;if(!d.me){d.me={s,t:G.ms};d.at=Date.now();const xp=s*6,c=s*2;grant(xp,c);touchStreak(p);G.xp=xp;G.c=c}save();hush();
+ if(d.from)return fResult(d.id,d.from,true);
+ G={type:'fsend',id:d.id};$('pn').innerHTML=X+`<div style="text-align:center;display:grid;gap:12px;justify-items:center">${avatar(p.eq,100)}<h2>${d.me.s} of 5 in ${fSec(d.me.t)}</h2>
+<p class="mute" style="margin:0;max-width:40ch">Now send it! Your friends get the same 5 questions. When they reply, their score shows on your Friends board.</p>
+<div class="row" style="justify-content:center"><button class="btn" data-fsend="${d.id}">📨 Send challenge</button><button class="btn2" data-close>Later</button></div></div>`;if(s>=4){sWin();confetti()}}
+function fWinner(me,th){if(!me||!th)return 0;if(me.s!==th.s)return me.s>th.s?1:-1;if(me.t!==th.t)return me.t<th.t?1:-1;return 0}
+function fResult(id,fid,fresh){const p=fP(),d=p.duels.find(x=>x.id===id);if(!d)return;const f=p.friends[fid]||{n:'Friend',eq:{c:'teal',h:'none',a:'none'}},th=d.them[fid],w=fWinner(d.me,th);
+ if(!d.paid&&w===1&&th){d.paid=1;grant(0,10);save()}
+ G={type:'fres',id,fid};openOv();const col=(eq,n,r,me)=>`<div style="display:grid;justify-items:center;gap:4px">${avatar(eq,80)}<b>${esc(n)}</b><span class="pill"${me?' style="background:var(--hl)"':''}>${r?r.s+'/5 · '+fSec(r.t):'not played'}</span></div>`;
+ $('pn').innerHTML=X+`<div style="text-align:center;display:grid;gap:14px;justify-items:center"><small class="mute">⚔️ Duel · ${FSTG[d.stg][1]}</small>
+<div class="row" style="justify-content:center;gap:22px;align-items:center">${col(p.eq,p.name,d.me,1)}<b style="font-size:26px">vs</b>${col(f.eq,f.n,th)}</div>
+<h2>${!th||!d.me?'Waiting for both scores':w===1?'You won! 🏆':w===-1?esc(f.n)+' won this one':'A perfect tie!'}</h2>
+<p class="mute" style="margin:0;max-width:42ch">${w===1?'+10 bonus coins. Good game!':w===-1?'Good game! Review the questions you missed and ask for a rematch.':w===0&&th&&d.me?'Same score, same time. Rematch?':''}</p>
+<div class="row" style="justify-content:center">${d.from===fid?`<button class="btn" data-freply="${d.id}">📨 Send my score back</button>`:''}<button class="btn${d.from===fid?'2':''}" data-fduel="${fid}">Rematch</button><button class="btn2" data-close>Done</button></div></div>`;if(w===1){sWin();confetti()}}
+function fAgo(t){const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function fRecord(p,fid){let w=0,l=0;p.duels.forEach(d=>{const r=fWinner(d.me,d.them[fid]);if(r===1)w++;else if(r===-1)l++});return [w,l]}
+let fRm='';
+function vFriends(){const p=fP();if(!socOn())return `<div class="card" style="max-width:520px"><h1>Friends</h1><p>A grown-up has switched Friends off on this device. It can be turned back on in the Family area.</p></div>`;
+ const me=fMe(p),rows=[{...me,me:1,at:Date.now()},...Object.entries(p.friends).map(([id,f])=>({...f,id}))].sort((a,b)=>b.xp-a.xp);
+ const incoming=p.duels.filter(d=>d.from&&!d.me),done=p.duels.filter(d=>d.me);
+ const dRow=d=>{const ids=Object.keys(d.them);if(!ids.length)return `<div class="frow"><span class="fe">${FSTG[d.stg][0]}</span><span><b>You: ${d.me.s}/5 · ${fSec(d.me.t)}</b><br><small class="mute">Waiting for a friend to play</small></span><button class="btn2 sm" data-fsend="${d.id}">Send</button></div>`;
+  return ids.map(fid=>{const f=p.friends[fid]||{n:'Friend'},w=fWinner(d.me,d.them[fid]);return `<div class="frow"><span class="fe">${w===1?'🏆':w===-1?'🥈':'🤝'}</span><span><b>You ${d.me.s} – ${d.them[fid].s} ${esc(f.n)}</b><br><small class="mute">${FSTG[d.stg][1]} · ${w===1?'you won':w===-1?esc(f.n)+' won':'tie'} · ${fSec(d.me.t)} vs ${fSec(d.them[fid].t)}</small></span><button class="btn2 sm" data-fres="${d.id}:${fid}">View</button></div>`}).join('')};
+ return `<h1>Friends</h1><p class="mute" style="margin:6px 0 16px">Add friends, compare progress and challenge them to duels. Only your nickname, avatar and scores are shared. No chat.</p>
+<div class="grid">
+<div class="card"><div class="row">${avatar(p.eq,60)}<div><h3>${esc(p.name)}</h3><small class="mute">Lv ${lvl(p.xp)} · ⭐ ${me.st} · 🔥 ${me.sk}</small></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="fshare">👋 Invite a friend</button><button class="btn2" id="fnew">⚔️ Start a duel</button></div>
+<form id="fcodef" style="margin-top:14px"><label class="l">Got a link or code from a friend?<div class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="fcode" placeholder="Paste it here" autocomplete="off" style="flex:1;min-width:0"><button class="btn2">Add</button></div></label></form></div>
+${incoming.length?`<div class="card"><h3>⚔️ Challenges for you</h3>${incoming.map(d=>{const f=p.friends[d.from]||{n:'Friend',eq:{c:'teal',h:'none',a:'none'}},th=d.them[d.from];return `<div class="frow">${avatar(f.eq,40)}<span><b>${esc(f.n)}</b><br><small class="mute">${FSTG[d.stg][1]} · scored ${th?th.s+'/5':'?'}</small></span><button class="btn sm" data-fgo="${d.id}">Play</button></div>`}).join('')}</div>`:''}
+<div class="card"><h3>🏅 Friends board</h3>${rows.length<2?`<p class="mute" style="margin:8px 0 0">No friends yet. Tap <b>Invite a friend</b> and send the link. When they open it, ask them to send theirs back.</p>`:''}
+<div class="fboard">${rows.map((r,i)=>{const rec=r.me?null:fRecord(p,r.id);return `<div class="frow${r.me?' me':''}"><b class="frk">${i+1}</b>${avatar(r.eq,40)}<span><b>${esc(r.n)}${r.me?' (you)':''}</b><br><small class="mute">Lv ${lvl(r.xp)} · ${r.xp} XP · ⭐ ${r.st} · 🔥 ${r.sk}${rec&&(rec[0]||rec[1])?` · duels ${rec[0]}–${rec[1]}`:''}${r.me?'':' · '+fAgo(r.at)}</small></span>${r.me?'':`<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn2 sm" data-fduel="${r.id}" aria-label="Challenge ${esc(r.n)}">⚔️</button><button class="btn2 sm" data-frm="${r.id}" aria-label="Remove ${esc(r.n)}">${fRm===r.id?'Remove?':'✕'}</button></span>`}</div>`}).join('')}</div>
+${rows.length>1?`<p class="mute" style="font-size:13px;margin:10px 0 0">Scores update when a friend sends you a new link. <button class="lnk" id="fask">Ask everyone for an update</button></p>`:''}</div>
+${done.length?`<div class="card"><h3>📜 Recent duels</h3>${done.slice(0,8).map(dRow).join('')}</div>`:''}
+</div>`}
+function fClick(t,d){
+ if(t.id==='fshare'){fShare('f',null,'👋 Add me as a friend on Future Founders! Tap the link to see my scores and challenge me.');return 1}
+ if(t.id==='fask'){fShare('f',null,'📈 Here are my latest Future Founders scores. Send me your link back so I can see yours!');return 1}
+ if(t.id==='fnew'){fNew(null);return 1}
+ if(d.fduel!==undefined){fNew(d.fduel);return 1}
+ if(d.fstg){fStart(d.fstg);return 1}
+ if(d.fgo){fStart(null,d.fgo);return 1}
+ if(d.fa!==undefined&&G&&G.type==='duel'){fAnswer(+d.fa);return 1}
+ if(t.id==='fnext'&&G&&G.type==='duel'){fNext();return 1}
+ if(d.fsend){const p=P(),x=p.duels.find(y=>y.id===d.fsend);if(x&&x.me)fShare('c',{d:{id:x.id,stg:x.stg,seed:x.seed,s:x.me.s,t:x.me.t}},`⚔️ ${p.name} challenged you to a Future Founders duel! ${FSTG[x.stg][1]}: ${x.me.s}/5 in ${fSec(x.me.t)}. Can you beat it?`);return 1}
+ if(d.freply){const p=P(),x=p.duels.find(y=>y.id===d.freply);if(x&&x.me)fShare('r',{d:{id:x.id,stg:x.stg,seed:x.seed,s:x.me.s,t:x.me.t}},`⚔️ My duel score: ${x.me.s}/5 in ${fSec(x.me.t)}. Tap to see who won!`);return 1}
+ if(d.fres){const [id,fid]=d.fres.split(':');fResult(id,fid);return 1}
+ if(d.frm){const p=P();if(fRm!==d.frm){fRm=d.frm;renderView();setTimeout(()=>{if(fRm===d.frm){fRm='';if(view==='friends'&&$('ov').hidden)renderView()}},4000);return 1}delete p.friends[d.frm];fRm='';save();renderView();toast('Friend removed.');return 1}
+ if(t.id==='fcopy'){const c=G&&G.code;navigator.clipboard?.writeText(c).then(()=>toast('Code copied. Open Future Founders from your Home Screen, go to Friends and paste it.'),()=>fShowCode(c));return 1}
+ if(t.id==='fhere'){const c=G&&G.code;closeOv();if(!S.players.length){try{sessionStorage.setItem('ffpend',c)}catch(e){}vSetup()}else fImport(c);return 1}
+ return 0}
+/* a link opened the app */
+addEventListener('hashchange',()=>{if(S&&/ff=/.test(location.hash))fBoot()});
+function fBoot(){let raw='';const h=location.hash.match(/ff=([A-Za-z0-9_\-.]+)/);if(h){raw=h[1];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ if(!raw){try{raw=sessionStorage.getItem('ffpend')||''}catch(e){}if(raw&&S.players.length){try{sessionStorage.removeItem('ffpend')}catch(e){}setTimeout(()=>fImport(raw,1),400)}return}
+ const r=fDecode(raw);if(!r)return;
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(!S.players.length||(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))){G={type:'fland',code:raw};openOv();$('pn').innerHTML=X+`<div style="text-align:center;display:grid;gap:12px;justify-items:center">${avatar(r.eq,100)}<h2>${r.k==='f'?esc(r.n)+' wants to be friends':esc(r.n)+' sent you a duel ⚔️'}</h2>
+<p class="mute" style="margin:0;max-width:42ch">Is Future Founders on your Home Screen? Copy this code, open the app from your Home Screen, go to <b>Friends</b> and paste it.</p>
+<div class="row" style="justify-content:center"><button class="btn" id="fcopy">Copy code</button><button class="btn2" id="fhere">${S.players.length?'Open it here':'Play here instead'}</button></div></div>`;return}
+ setTimeout(()=>fImport(raw),300)}
 /* ================= ROUTER ================= */
 function openOv(){$('ov').hidden=false;$('pn').className='panel'}
 function closeOv(){clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;renderView()}
 function renderView(){const m=$('main');if(!P()){m.innerHTML='';return}
 if(view==='world'&&!worldId)view='map';
-m.innerHTML=({settings:vSettings,junior:vJunior,map:vMap,world:vWorld,pro:vPro,arcade:vArcade,missions:vMissions,badges:vBadges,shop:vShop,family:vFamily})[view]()}
+m.innerHTML=({friends:vFriends,settings:vSettings,junior:vJunior,map:vMap,world:vWorld,pro:vPro,arcade:vArcade,missions:vMissions,badges:vBadges,shop:vShop,family:vFamily})[view]()}
 function go(v){const pp=P();if(pp){if(ageOf(pp)==='jr'&&(v==='map'||v==='arcade'))v='junior';if(ageOf(pp)!=='jr'&&v==='junior')v='map'}view=v;if(v!=='family')parentOK=false;renderHud();renderView();scrollTo(0,0)}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-world],[data-grand],[data-jsay]');if(!t)return;const d=t.dataset,p=P();
@@ -1742,6 +1869,7 @@ if(d.close!==undefined){closeOv();return}
 if(window.FF_ACC&&/^(acc|pay)/.test(t.id||'')){FF_ACC.handle(t);return}
 if(jrClick(t,d))return;
 if(setClick(t,d))return;
+if(fClick(t,d))return;
 if(d.world&&!t.disabled){worldId=d.world;tierSel=null;go('world');return}
 if(d.grand){startGrand();return}
 if(d.play){const [w,l,tt]=d.play.split(':');if(Q||G){stopFx();$('ov').hidden=true;Q=null;G=null}if(view!=='world'||worldId!==w){worldId=w;tierSel=+(tt||1);go('world')}startLevel(w,+l,+(tt||1));return}
@@ -1839,9 +1967,10 @@ if(G&&G.type==='case'&&t.dataset.rb!==undefined){G.fb[G.si].met[+t.dataset.rb]=t
 if(G&&G.type==='grand'&&t.dataset.pl){P().plan[t.dataset.pl]=t.value;save();planCalc();return}
 if(t.dataset.rt!==undefined){S.parent.rewards[+t.dataset.rt].t=t.value;S.parent.sample=false;save();return}
 if(t.dataset.rx!==undefined){S.parent.rewards[+t.dataset.rx].xp=Math.max(1,+t.value||1);save();return}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='cur'){S.settings.sym=t.value;save();renderView()}if(t.id==='rdset'){P().read=t.checked;save();if(!t.checked)hush();else say('Read to me is on.');return}if(t.id==='vsel'){S.settings.voice=t.value;save();ttsV=null;ttsV=pickV();say('Hi! This is my new voice.');renderView();return}if(t.id==='snd'){S.settings.sound=t.checked;save();if(t.checked){unlockAudio();sGood()}else musicStop()}if(t.id==='hap'){S.settings.hap=t.checked;save();if(t.checked)haptic(2)}if(t.id==='mus'){S.settings.music=t.checked;save();if(!t.checked)musicStop()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='socsw'){S.settings.social=t.checked;save();renderView();toast(t.checked?'Friends is on.':'Friends is off.');return}if(t.id==='cur'){S.settings.sym=t.value;save();renderView()}if(t.id==='rdset'){P().read=t.checked;save();if(!t.checked)hush();else say('Read to me is on.');return}if(t.id==='vsel'){S.settings.voice=t.value;save();ttsV=null;ttsV=pickV();say('Hi! This is my new voice.');renderView();return}if(t.id==='snd'){S.settings.sound=t.checked;save();if(t.checked){unlockAudio();sGood()}else musicStop()}if(t.id==='hap'){S.settings.hap=t.checked;save();if(t.checked)haptic(2)}if(t.id==='mus'){S.settings.music=t.checked;save();if(!t.checked)musicStop()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(window.FF_ACC&&/^acc/.test(f.id)){FF_ACC.submit(f);return}
-if(f.id==='setup'){const ps=[0,1].map(i=>[$('nm'+i)?.value.trim(),document.querySelector('input[name=ag'+i+']:checked')?.value]).filter(x=>x[0]);ps.forEach(([n,a])=>{const np=newPlayer(n);setAge(np,AGES[a]?a:'mid');S.players.push(np)});S.cur=S.players[S.players.length-ps.length].id;save();closeOv();go(homeOf(P()));if(ageOf(P())!=='jr')toast('You\'re in, '+P().name+'. Tap "Start lesson" to begin.')}
+if(f.id==='fcodef'){const v=$('fcode').value;if(v.trim()&&fImport(v))$('fcode').value='';return}
+if(f.id==='setup'){const ps=[0,1].map(i=>[$('nm'+i)?.value.trim(),document.querySelector('input[name=ag'+i+']:checked')?.value]).filter(x=>x[0]);ps.forEach(([n,a])=>{const np=newPlayer(n);setAge(np,AGES[a]?a:'mid');S.players.push(np)});S.cur=S.players[S.players.length-ps.length].id;save();closeOv();go(homeOf(P()));if(ageOf(P())!=='jr')toast('You\'re in, '+P().name+'. Tap "Start lesson" to begin.');fBoot()}
 if(f.id==='pinset'){const v=$('pin1').value;if(/^\d{4}$/.test(v)){S.parent.pin=v;parentOK=true;save();renderView()}else toast('Use 4 digits.')}
 if(f.id==='pinin'){if($('pin2').value===S.parent.pin){parentOK=true;renderView()}else{$('pinmsg').textContent='That PIN isn\'t right.';$('pin2').value=''}}
 if(f.id==='cnum'&&G&&G.type==='case'){const st=CASES[G.ci].steps[G.si],v=$('cval').value,n=parseNum(v);if(isNaN(n)){toast('Type a number, like 300000 or 300k.');return}G.nv[G.si]=v;const ok=Math.abs(n-st.a)<=Math.abs(st.a)*st.tol+1e-9;G.pts[G.si]=ok?10:0;ok?sGood():sBad();save();gCase()}
@@ -1850,12 +1979,13 @@ if(f.id==='spf'&&G&&G.type==='sprint'&&G.state==='play'){spAnswer($('spin').valu
 /* ================= BOOT (with hot-reload state) ================= */
 function start(d){d=d||{};const stored=load();S=d.S||stored||fresh();if(d.S&&stored)S.parent.pin=stored.parent.pin;
 view=d.view||'map';worldId=d.worldId||null;tierSel=d.tierSel||null;Q=d.Q||null;G=d.G||null;
-S.players.forEach(migrate);applyTheme();renderHud();if(!S.players.length){vSetup();return}if(!P())S.cur=S.players[0].id;if(!d.view)view=homeOf(P());leagueNews();renderHud();renderView();
+S.players.forEach(migrate);applyTheme();renderHud();if(!S.players.length){vSetup();fBoot();return}if(!P())S.cur=S.players[0].id;if(!d.view)view=homeOf(P());leagueNews();renderHud();renderView();
 if(Q){openOv();renderQuiz()}else if(G){openOv();if(G.type==='fallacy'&&G.state==='play'&&Date.now()>G.end){fEnd()}else if(G.type==='sprint'&&G.state==='play'){G.state='ready';renderGame()}else if(G.type==='case'){Object.values(G.fb).forEach(f=>{if(f.loading){f.loading=false;f.mode='self';f.met=f.met||[]}});CASES[G.ci].steps.forEach((st,i)=>{const f=G.fb[i];if(f&&!f.met.length)f.met=st.r.map(()=>false)});renderGame()}
-else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGame();else if(G.type==='grand')gGrand();else if(G.type==='cert')showCert(G.kind);else if(G.type==='switch')vSwitch();else if(G.type==='setup')vSetup();else if(G.type==='jr')renderJr();else if(G.type==='jrstory')renderStory();else if(G.type==='jrstick')jrStick();else if(G.type==='pay')gate('lesson',99,99,G.what)}}
+else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGame();else if(G.type==='grand')gGrand();else if(G.type==='cert')showCert(G.kind);else if(G.type==='switch')vSwitch();else if(G.type==='setup')vSetup();else if(G.type==='jr')renderJr();else if(G.type==='jrstory')renderStory();else if(G.type==='jrstick')jrStick();else if(G.type==='pay')gate('lesson',99,99,G.what);else if(G.type==='duel')gDuel();else if(['fadd','fcode','fpick','fintro','fsend','fres','fland'].includes(G.type)){$('ov').hidden=true;G=null}}
+fBoot()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inFrame){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage?.persist?.()}catch(e){}
-if(/[?&]fftest\b/.test(location.search))window.__ff={gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz};
+if(/[?&]fftest\b/.test(location.search))window.__ff={fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S:S?{...S,parent:{...S.parent,pin:''}}:null,view,worldId,tierSel,Q,G}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
