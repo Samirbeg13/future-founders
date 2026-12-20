@@ -901,7 +901,7 @@ mus.step++;mus.next+=sp}}
 /* READ TO ME: the guide reads lesson lines, questions and explanations aloud using the phone's built-in voice. On by default; the 🔊 button switches it per player. */
 const TTS='speechSynthesis' in window;let ttsV=null,ttsU=null;
 const readOn=()=>{const p=P();return TTS&&!!p&&p.read!==false&&!S.settings.mute};
-/* Buddy can be a boy or a girl (per player, in Settings). The automatic voice matches: female voice for girl Buddy, male for boy Buddy. */
+/* Each player picks their guide in Settings: Buddy (boy) or Bestie (girl). The automatic voice matches: male for Buddy, female for Bestie. */
 const bGirl=()=>{const p=S&&S.players&&P();return !!p&&p.buddy==='girl'};
 const FEM=/female|samantha|karen|serena|moira|tessa|fiona|victoria|allison|\bava\b|susan|zira|hazel|kate|catherine|veena|lekha|isha|martha|nicky|zoe|libby|sonia|jenny|aria|emma|natasha|clara|kathy|vicki|shelley|sandy|flo\b|grandma|google us english$|siri.*(voice 1|voice 4)/i,MAL=/\bmale|daniel|\balex\b|fred|\btom\b|aaron|arthur|oliver|rishi|gordon|\blee\b|david|\bmark\b|george|james|ravi|ryan|\bguy\b|brian|eddy|reed|rocko|grandpa|evan|nathan|thomas|william|ralph|albert|siri.*(voice 2|voice 3)/i;
 const vSex=v=>v?(FEM.test(v.name)?'f':MAL.test(v.name)?'m':''):'';let ttsK='';
@@ -1050,7 +1050,7 @@ const acc=w=>{const s=P().stats.w[w];return s&&s.n?Math.round(s.c/s.n*100)+'%':'
 /* ================= MISSION: maze, guides, final challenge, boss ================= */
 const PLAY=window.FF_PLAY||{};
 /* Buddy (the app's mascot, matching the logo) is the guide in every world */
-const BUDDY=['Buddy',{c:'teal',h:'grad',a:'buddy'}],BUDDY_G=['Buddy',{c:'violet',h:'grad',a:'buddyg'}],GUIDE={};
+const BUDDY=['Buddy',{c:'teal',h:'grad',a:'buddy'}],BUDDY_G=['Bestie',{c:'violet',h:'grad',a:'buddyg'}],GUIDE={};
 ['m','b','t','a'].forEach(k=>Object.defineProperty(GUIDE,k,{get:()=>bGirl()?BUDDY_G:BUDDY}));
 const BOSS={m:['Count Debtula','$'],b:['Baron Bankrupt','%'],t:['The Fogmaster','?'],a:['GL1TCH','<>'],r:['The Forgetter','!']};
 const MGN={sort:'Sort Rush',match:'Link Up',order:'Chain It'};
@@ -1617,6 +1617,8 @@ function vSwitch(){openOv();G={type:'switch'};$('pn').innerHTML=X+`<h2>Who's pla
 
 /* ================= JUNIOR CLUB (ages 7-9) ================= */
 const JR=window.FF_JR||{lessons:{m:[],b:[],t:[],a:[]},story:[]},JRW=['m','b','t','a'];
+/* Story pages that mention the guide use the player's choice (Buddy or Bestie) */
+JR.story.forEach(pg=>{const t=pg[1];if(/\bBuddy\b/.test(t))Object.defineProperty(pg,1,{get:()=>t.replace(/\bBuddy\b/g,GUIDE.m[0]),enumerable:true})});
 const JRN={m:['Money','💰'],b:['Business','🍋'],t:['Thinking','🧩'],a:['AI','🤖']};
 const JRM={m:['🐲','Spendo the Dragon'],b:['🦖','Grumblesaurus'],t:['🐙','Muddle the Octopus'],a:['👾','Glitchy']};
 const jrP=p=>{p=p||P();p.jr=p.jr||{done:{},stars:{}};return p.jr};
@@ -1718,9 +1720,9 @@ function vSettings(){const p=P(),st=S.settings,m=!!st.mute,vs=TTS?speechSynthesi
 return `<h1>Settings</h1><p class="mute" style="margin:6px 0 16px">Sound, voice and look. Changes save straight away.</p><div class="grid">
 <div class="card"><h3>🔊 Sound</h3><button class="mute-big${m?' on':''}" id="smute" aria-pressed="${m}">${m?'🔇 Muted · tap to turn sound on':'🔈 Mute everything'}</button>
 ${swRow('snd','Sound effects','Taps, right and wrong answers',st.sound&&!m,m)}${swRow('mus','Background music','Plays during lessons',st.music!==false&&!m,m)}${swRow('hap','Vibration','Buzz on taps (phones that support it)',st.hap!==false,false)}</div>
-<div class="card"><h3>🤖 Your Buddy</h3><p class="mute" style="margin:4px 0 0">Who guides ${esc(p.name)} through lessons. The voice changes to match.</p><div class="optrow">${[['boy',BUDDY,'Boy Buddy'],['girl',BUDDY_G,'Girl Buddy']].map(([k,b,t])=>{const on=(p.buddy==='girl'?'girl':'boy')===k;return `<button class="${on?'on':''}" data-buddy="${k}" aria-pressed="${on}"><span>${avatar(b[1],44)}</span>${t}</button>`}).join('')}</div></div>
+<div class="card"><h3>🤖 Your guide</h3><p class="mute" style="margin:4px 0 0">Who guides ${esc(p.name)} through lessons. The voice changes to match.</p><div class="optrow">${[['boy',BUDDY,'Buddy (boy)'],['girl',BUDDY_G,'Bestie (girl)']].map(([k,b,t])=>{const on=(p.buddy==='girl'?'girl':'boy')===k;return `<button class="${on?'on':''}" data-buddy="${k}" aria-pressed="${on}"><span>${avatar(b[1],44)}</span>${t}</button>`}).join('')}</div></div>
 <div class="card"><h3>🗣️ Voice</h3>${TTS?`${swRow('rdset','Read to me','Reads lessons and questions out loud for '+esc(p.name),p.read!==false&&!m,m)}
-<label class="l" style="margin-top:12px">Voice<select id="vsel"><option value="">Automatic (matches ${p.buddy==='girl'?'girl':'boy'} Buddy)</option>${vs.map(v=>`<option value="${esc(v.name)}" ${st.voice===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select></label>
+<label class="l" style="margin-top:12px">Voice<select id="vsel"><option value="">Automatic (matches ${p.buddy==='girl'?'Bestie':'Buddy'})</option>${vs.map(v=>`<option value="${esc(v.name)}" ${st.voice===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select></label>
 <p class="mute" style="margin:6px 0 0;font-size:14px">${vs.length?`${vs.length} English voices on this device. Now using: <b style="color:var(--ink)">${esc(cur)}</b>`:'Voices are still loading. Come back in a moment.'}</p>
 <p style="margin:14px 0 0;font-weight:800">Speed</p><div class="optrow">${[['slow','🐢','Slow'],['normal','🙂','Normal'],['fast','🐇','Fast']].map(([k,e,t])=>`<button class="${(st.rate||'normal')===k?'on':''}" data-rate="${k}" aria-pressed="${(st.rate||'normal')===k}"><span>${e}</span>${t}</button>`).join('')}</div>
 <div class="row" style="margin-top:14px"><button class="btn" id="vtest">▶ Hear it</button><button class="btn2" id="vhelp">Get nicer voices</button></div>`:'<p class="mute">This browser cannot read aloud. Try Safari on iPhone or Chrome on Android.</p>'}</div>
@@ -1736,7 +1738,7 @@ function vHelp(){openOv();G={type:'vhelp'};$('pn').innerHTML=X+`<h2 style="paddi
 function setClick(t,d){const st=S.settings;
 if(t.id==='smute'){st.mute=!st.mute;save();if(st.mute){musicStop();hush()}else{unlockAudio();sGood()}renderView();toast(st.mute?'All sound is off.':'Sound is back on.');return 1}
 if(d.rate){st.rate=d.rate;save();renderView();say('This is how fast I will read.');return 1}
-if(d.buddy){const p=P();p.buddy=d.buddy;if(st.voice){const vs=TTS?speechSynthesis.getVoices():[],c=vs.find(v=>v.name===st.voice),g=vSex(c);if(g!==(d.buddy==='girl'?'f':'m'))st.voice=''}save();ttsV=null;renderView();renderHud();unlockAudio();say("Hi "+p.name+"! I'm Buddy. Let's learn something awesome together.");toast((d.buddy==='girl'?'Girl':'Boy')+' Buddy is your guide now.');return 1}
+if(d.buddy){const p=P();p.buddy=d.buddy;if(st.voice){const vs=TTS?speechSynthesis.getVoices():[],c=vs.find(v=>v.name===st.voice),g=vSex(c);if(g!==(d.buddy==='girl'?'f':'m'))st.voice=''}save();ttsV=null;renderView();renderHud();unlockAudio();const gn=d.buddy==='girl'?'Bestie':'Buddy';say("Hi "+p.name+"! I'm "+gn+". Let's learn something awesome together.");toast(gn+' is your guide now.');return 1}
 if(d.themeSet){st.theme=d.themeSet;save();applyTheme();renderView();return 1}
 if(t.id==='vtest'){unlockAudio();if(!readOn()){toast('Turn on Read to me first.');return 1}say('Hi '+P().name+"! I'm your reading voice. Let's learn something awesome.");return 1}
 if(t.id==='vhelp'){vHelp();return 1}
@@ -1877,7 +1879,7 @@ function fBoot(){let raw='';const h=location.hash.match(/ff=([A-Za-z0-9_\-.]+)/)
  setTimeout(()=>fImport(raw),300)}
 /* ================= HELP & FAQ ================= */
 const HOWTO=[['📚','Pick a subject','In <b>Learn</b>, choose one of four worlds: The Vault (money), Hustle Street (business), Mind Games (thinking) or The Grid (AI). Tap <b>Start lesson</b> to play the next one. Juniors (7–9) use the <b>Junior</b> tab and just tap <b>Play next</b>.'],
-['🎮','Play the lesson','Every lesson is a mini game: explore the maze, meet <b>Buddy</b>, who explains the idea, play a quick challenge, then beat the boss quiz. Score well to earn up to 3 stars.'],
+['🎮','Play the lesson','Every lesson is a mini game: explore the maze, meet your guide (<b>Buddy</b> or <b>Bestie</b>), who explains the idea, play a quick challenge, then beat the boss quiz. Score well to earn up to 3 stars.'],
 ['⬆️','Move up','Each subject has 4 stages: Foundation, Builder, Analyst and Consultant. Finish a stage, or pass its skip test, to unlock the next.'],
 ['🕹️','Practise in Play','<b>Play</b> has games like Market Mayhem and Boba Pop-up, the Daily challenge, Logic Lab and, later on, the Case Lab.'],
 ['🏆','Collect rewards','Earn XP, coins, badges and streaks. Spend coins in <b>Rewards</b> on avatar gear and power-ups.'],
@@ -1892,9 +1894,9 @@ const FAQ=[['Getting started',[
 ['Learning',[
 ['What is a skip test?','Already know a topic? Each stage has a quick test. Pass it and that stage counts as done, so you can move on.'],
 ['What are Assist and Challenge modes?','<b>Assist</b> gives a free 50/50 that removes two wrong answers. <b>Challenge</b> makes Brain Buster questions worth triple XP. Change it in <b>Learn</b>, then <b>Open Pro track</b>, under <b>Your mode</b>.'],
-['What happens when I get answers wrong?','No problem! Buddy explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
+['What happens when I get answers wrong?','No problem! Your guide explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
 ['Can the app read to me?','Yes. Tap 🔊 in a lesson, or turn on <b>Read to me</b> in Settings. You can choose the voice and speed there too.'],
-['Can Buddy be a girl?','Yes. In ⚙️ Settings, under <b>Your Buddy</b>, pick Boy Buddy or Girl Buddy. Each player can choose their own, and the reading voice switches to a matching male or female voice automatically.'],
+['Can I have a girl guide?','Yes. In ⚙️ Settings, under <b>Your guide</b>, pick <b>Buddy (boy)</b> or <b>Bestie (girl)</b>. Each player can choose their own, and the reading voice switches to a matching male or female voice automatically.'],
 ['What are real-world missions?','Small jobs to try in real life, like comparing prices in a shop. Mark one as done and a grown-up approves it in the Family area for bonus rewards.']]],
 ['Rewards',[
 ['What are XP, coins and stars?','<b>XP</b> raises your level. <b>Coins</b> buy avatar gear and power-ups. <b>Stars</b> (up to 3 per lesson) show how well you did.'],
