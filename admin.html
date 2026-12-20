@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Future Founders admin</title>
+<style>
+@font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--bg:#f6f3ee;--card:#fff;--card2:#f4efe6;--ink:#22263a;--mute:#666c80;--line:#e6dfd2;--sun:#ffc531;--ok:#1d9d63;--okbg:#e5f8ee;--bad:#d93f44;--badbg:#fdeaea;--hl:#fff3cc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.01em}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:40px;padding:8px 14px;font-weight:800;background:var(--card2);color:var(--ink);border:2px solid var(--line)}
+button.p{background:var(--sun);border-color:var(--sun);box-shadow:0 3px 0 #e0a100}
+button.d{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+input,select{border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink);min-height:40px;width:100%}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:30px;line-height:1.1}.stat small{color:var(--mute);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:var(--card2)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--badbg);color:var(--bad)}.pill.hl{background:var(--hl)}
+.mute{color:var(--mute)}
+.msg{margin:10px 0 0;font-weight:700}.msg.err{color:var(--bad)}.msg.good{color:var(--ok)}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.grantbox{background:var(--card2);border-radius:12px;padding:10px;margin-top:8px}
+.signin{max-width:420px;margin:10vh auto}
+code{background:var(--card2);padding:2px 6px;border-radius:6px;font-weight:800}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block}thead{display:none}
+  tr{border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:10px;background:#fff}
+  td{border:0;padding:4px 0}td[data-k]::before{content:attr(data-k);display:block;font-size:11px;text-transform:uppercase;color:var(--mute);font-weight:800}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="mute">Loading…</p></div>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script>
+(function(){
+const B=window.FF_BACKEND,{hasAccess,day}=window.FF_ACCESS,app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DUR=[['30','1 month'],['90','3 months'],['180','6 months'],['365','1 year'],['','Forever']];
+const durSel=(id,def='')=>`<select id="${id}">${DUR.map(([v,t])=>`<option value="${v}" ${v===def?'selected':''}>${t}</option>`).join('')}</select>`;
+const days=v=>v===''?null:+v;
+const durTxt=d=>d==null?'Forever':d%365===0?(d/365)+' year'+(d>365?'s':''):d%30===0?(d/30)+' month'+(d>30?'s':''):d+' days';
+const ago=t=>{if(!t)return '–';const m=(Date.now()-new Date(t))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const AGE={jr:'🧸',mid:'🚀',teen:'🎓'};
+const S={tab:'overview',user:null,email:'',step:'email',msg:'',err:false,q:'',open:null,data:{}};
+function say(m,err){S.msg=m;S.err=!!err}
+const msg=()=>S.msg?`<p class="msg ${S.err?'err':'good'}" role="status">${esc(S.msg)}</p>`:'';
+
+if(!B){app.innerHTML=`<div class="card signin"><h1>Admin</h1><p>Accounts are not set up yet. Add your Supabase details to <code>config.js</code> (see <code>ACCOUNTS.md</code>), then reload this page.</p></div>`;return}
+
+async function boot(){try{const u=await B.session();if(u&&await B.isAdmin()){S.user=u;await load()}else if(u){S.user=u;S.notAdmin=true}}catch(e){say(e.message,true)}render()}
+async function load(){const t=S.tab,d=S.data;
+  if(t==='overview')d.stats=await B.stats();
+  if(t==='families')d.fam=await B.families(S.q);
+  if(t==='email')d.pre=await B.preapproved();
+  if(t==='codes')d.codes=await B.codes();
+  if(t==='log')d.log=await B.log()}
+
+function render(){
+  if(!S.user)return app.innerHTML=`<div class="card signin"><h1>Future Founders admin</h1><p class="mute">Sign in with your admin email. We'll email you a code.</p>
+${S.step==='email'?`<form id="fem" class="row"><label style="flex:1">Email<input id="em" type="email" required autocomplete="email" value="${esc(S.email)}"></label><button class="p">Send code</button></form>`
+:`<p>Code sent to <b>${esc(S.email)}</b>.</p><form id="fcode" class="row"><label style="flex:1">Code<input id="otp" inputmode="numeric" autocomplete="one-time-code" required></label><button class="p">Sign in</button></form><p><button id="back">Use a different email</button></p>`}
+${msg()}${B.kind==='mock'?'<p class="mute">Test mode: admin@test.com, code 123456.</p>':''}</div>`;
+  if(S.notAdmin)return app.innerHTML=`<div class="card signin"><h1>Not an admin</h1><p><b>${esc(S.user.email)}</b> is signed in but is not an admin. Add it with the SQL in <code>ACCOUNTS.md</code>.</p><button id="out">Sign out</button></div>`;
+  const T=[['overview','Overview'],['families','Families'],['email','Free access by email'],['codes','Gift codes'],['log','Activity']];
+  app.innerHTML=`<div class="top"><div><h1>Future Founders admin</h1><small class="mute">Signed in as ${esc(S.user.email)}${B.kind==='mock'?' · TEST MODE':''}</small></div><button id="out">Sign out</button></div>
+<div class="tabs" role="tablist">${T.map(([k,t])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${t}</button>`).join('')}</div>${msg()}<div id="body">${body()}</div>`}
+
+function body(){const d=S.data;
+  if(S.tab==='overview'){const s=d.stats||{};return `<div class="stats">${[['families','Families signed up'],['with_access','With full access'],['paid','Paying'],['free_given','Free access given'],['active_7d','Active this week'],['new_7d','New this week'],['players','Players'],['codes_active','Gift codes live'],['preapproved','Emails waiting to sign up']].map(([k,t])=>`<div class="stat"><b>${s[k]??'–'}</b><small>${t}</small></div>`).join('')}</div>
+<div class="card" style="margin-top:16px"><h3>Quick: give someone free access</h3><p class="mute" style="margin:4px 0 10px">Works whether or not they have signed up yet.</p>${grantForm()}</div>`}
+  if(S.tab==='email')return `<div class="card"><h3>Give free access by email</h3><p class="mute" style="margin:4px 0 10px">If they already have an account it starts now. If not, it is waiting for them and starts when they sign up with this email.</p>${grantForm()}</div>
+<div class="card"><h3>Waiting to sign up (${(d.pre||[]).length})</h3>${(d.pre||[]).length?`<table><thead><tr><th>Email</th><th>Free access</th><th>Note</th><th>Added</th><th></th></tr></thead><tbody>${d.pre.map(p=>`<tr><td data-k="Email"><b>${esc(p.email)}</b></td><td data-k="Free access">${durTxt(p.days)}</td><td data-k="Note">${esc(p.note||'')}</td><td data-k="Added">${day(p.created_at)}</td><td><button class="d" data-unpre="${esc(p.email)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nobody waiting.</p>'}</div>`;
+  if(S.tab==='families'){const F=d.fam||[];return `<div class="card"><form id="fsearch" class="row"><label style="flex:1">Search by email or child's nickname<input id="q" value="${esc(S.q)}" placeholder="e.g. smith or Zara"></label><button class="p">Search</button></form></div>
+<div class="card"><h3>${F.length} famil${F.length===1?'y':'ies'}</h3>${F.length?`<table><thead><tr><th>Email</th><th>Players</th><th>Access</th><th>Last seen</th><th>Actions</th></tr></thead><tbody>${F.map(f=>{const acc=f.has_access;return `<tr><td data-k="Email"><b>${esc(f.email)}</b><br><small class="mute">Joined ${day(f.created_at)}</small></td>
+<td data-k="Players">${(f.players||[]).map(p=>`${AGE[p.age]||''} ${esc(p.name)}`).join('<br>')||'<span class="mute">none yet</span>'}</td>
+<td data-k="Access"><span class="pill ${acc?'ok':''}">${acc?{paid:'Paying',comp:'Free access',trial:'Trial'}[f.plan]||f.plan:'Free plan'}</span><br><small class="mute">${acc?(f.expires_at?'until '+day(f.expires_at):'no end date'):''}${f.note?' · '+esc(f.note):''}</small></td>
+<td data-k="Last seen">${ago(f.last_seen)}</td>
+<td><div class="act"><button data-give="${f.id}">Give free access</button>${acc&&f.plan!=='paid'?`<button class="d" data-revoke="${f.id}">Remove access</button>`:''}</div>
+${S.open===f.id?`<div class="grantbox"><div class="form"><label>How long${durSel('gd','90')}</label><label>Note (optional)<input id="gn" placeholder="e.g. beta tester"></label><button class="p" data-grant="${f.id}">Give access</button></div></div>`:''}</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">No families found.</p>'}</div>`}
+  if(S.tab==='codes'){const C=d.codes||[];return `<div class="card"><h3>Create a gift code</h3><p class="mute" style="margin:4px 0 10px">Share the code with families. They type it in the Family area of the app (after signing in) to get free access.</p>
+<form id="fcode2" class="form"><label>Code (leave blank for a random one)<input id="cc" maxlength="32" placeholder="e.g. TESTERS2027" style="text-transform:uppercase"></label><label>Free access for${durSel('cd','90')}</label><label>How many families can use it<input id="cu" type="number" min="1" value="1"></label><label>Last day to redeem (optional)<input id="cv" type="date"></label><label>Note (optional)<input id="cn" placeholder="e.g. school pilot"></label><button class="p">Create code</button></form></div>
+<div class="card"><h3>Codes (${C.length})</h3>${C.length?`<table><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>Redeem by</th><th>Status</th><th></th></tr></thead><tbody>${C.map(c=>{const live=c.active&&c.uses<c.max_uses&&(!c.valid_until||new Date(c.valid_until)>new Date());return `<tr><td data-k="Code"><code>${esc(c.code)}</code> <button data-copy="${esc(c.code)}" style="min-height:30px;padding:2px 8px">Copy</button><br><small class="mute">${esc(c.note||'')}</small></td><td data-k="Gives">${durTxt(c.days)}</td><td data-k="Used">${c.uses} of ${c.max_uses}</td><td data-k="Redeem by">${c.valid_until?day(c.valid_until):'Any time'}</td><td data-k="Status"><span class="pill ${live?'ok':'no'}">${live?'Live':!c.active?'Switched off':c.uses>=c.max_uses?'Used up':'Expired'}</span></td><td><button data-codeact="${esc(c.code)}:${c.active?0:1}">${c.active?'Switch off':'Switch on'}</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mute">No codes yet.</p>'}</div>`}
+  if(S.tab==='log'){const L=d.log||[];return `<div class="card"><h3>Admin activity</h3>${L.length?`<table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody>${L.map(l=>`<tr><td data-k="When">${new Date(l.at).toLocaleString()}</td><td data-k="Who">${esc(l.admin_email)}</td><td data-k="What"><b>${esc({grant:'Gave free access',revoke:'Removed access',preapprove:'Pre-approved email',unpreapprove:'Removed pre-approval',create_code:'Created code',enable_code:'Switched code on',disable_code:'Switched code off'}[l.action]||l.action)}</b> ${esc(l.target||'')}</td><td data-k="Details">${l.detail?esc((l.detail.days!==undefined?durTxt(l.detail.days):'')+(l.detail.note?' · '+l.detail.note:'')+(l.detail.max_uses?' · '+l.detail.max_uses+' uses':'')):''}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nothing yet.</p>'}</div>`}
+}
+const grantForm=()=>`<form id="fgrant" class="form"><label>Parent's email<input id="ge" type="email" required placeholder="name@example.com"></label><label>How long${durSel('gd2','90')}</label><label>Note (optional)<input id="gn2" placeholder="e.g. friend, beta tester"></label><button class="p">Give free access</button></form>`;
+
+async function act(fn){try{await fn()}catch(e){say(e.message||'Something went wrong',true)}try{if(S.user&&!S.notAdmin)await load()}catch(e){}render()}
+const v=id=>(document.getElementById(id)||{}).value||'';
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+  if(f==='fem')act(async()=>{S.email=v('em').trim();await B.sendCode(S.email);S.step='code';say('')});
+  if(f==='fcode')act(async()=>{S.user=await B.verify(S.email,v('otp').trim());S.notAdmin=!(await B.isAdmin());S.step='email';say('')});
+  if(f==='fsearch')act(async()=>{S.q=v('q').trim();say('')});
+  if(f==='fgrant')act(async()=>{const em=v('ge').trim(),r=await B.grantEmail(em,days(v('gd2')),v('gn2').trim());say(r==='granted'?`Done: ${em} now has free access (${durTxt(days(v('gd2')))}).`:`Saved: ${em} gets free access (${durTxt(days(v('gd2')))}) as soon as they sign up.`)});
+  if(f==='fcode2')act(async()=>{const vu=v('cv');const c=await B.createCode(v('cc').trim(),days(v('cd')),+v('cu')||1,vu?new Date(vu+'T23:59:59').toISOString():null,v('cn').trim());say('Created code '+c.code+'. Use Copy to share it.')});
+});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.type==='submit'&&t.form)return;const d=t.dataset;
+  if(t.id==='back'){S.step='email';say('');render()}
+  if(t.id==='out')act(async()=>{await B.signOut();S.user=null;S.notAdmin=false;S.data={};say('Signed out.')});
+  if(d.tab){S.tab=d.tab;S.open=null;say('');act(async()=>{})}
+  if(d.give){S.open=S.open===d.give?null:d.give;render()}
+  if(d.grant)act(async()=>{await B.grant(d.grant,days(v('gd')),v('gn').trim());S.open=null;say('Free access given.')});
+  if(d.revoke){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to confirm';return}act(async()=>{await B.revoke(d.revoke);say('Access removed. They are back on the free plan.')})}
+  if(d.unpre)act(async()=>{await B.removePreapproved(d.unpre);say('Removed '+d.unpre+'.')});
+  if(d.codeact){const [c,on]=d.codeact.split(':');act(async()=>{await B.setCodeActive(c,on==='1');say('Code '+c+(on==='1'?' switched on.':' switched off.'))})}
+  if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>{say('Copied '+d.copy+'.');render()},()=>{say('Copy failed. The code is '+d.copy,true);render()})}
+});
+boot();
+})();
+</script>
+</body>
+</html>

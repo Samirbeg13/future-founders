@@ -1,0 +1,22 @@
+/* Future Founders settings for accounts and paid access.
+   Everything is OFF while we test. See ACCOUNTS.md for how to switch it on. */
+window.FF_CONFIG = {
+  accounts: false,   // true = show "Sign in" in the Family area and sync progress to the cloud
+  paywall: false,    // true = lock content outside the free plan for families without access
+
+  // From Supabase: Project Settings > API. The anon key is safe to publish.
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+
+  // What the free plan includes when the paywall is on
+  free: {
+    stages: [1],          // Stage 1 (Foundation) in every subject
+    tasteLessons: 1,      // plus the first lesson of every other stage, as a taster
+    juniorPerSubject: 2,  // Junior Club: first 2 games in each subject
+    proTrack: false       // Case Lab, Maths Sprint and Reef Builder
+  },
+
+  // Optional: a payment page for parents (for example a Stripe payment link). Leave '' to hide the button.
+  buyUrl: '',
+  price: '£4.99 a month or £39.99 a year'
+};
