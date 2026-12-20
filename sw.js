@@ -1,5 +1,5 @@
 // Offline support: keeps the game playable without internet once installed.
-const CACHE='founders-v21';
+const CACHE='founders-v22';
 const FILES=['./','index.html','config.js','account.js','tier2.js','cases.js','logic.js','play.js','tier3.js','tier4.js','junior.js','manifest.webmanifest','fonts/manrope.woff2','fonts/manrope-ext.woff2','icons/apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
