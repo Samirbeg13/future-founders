@@ -448,6 +448,7 @@ html[data-stage="4"] .card,html[data-stage="4"] .lv{box-shadow:none}
 .mtin{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:82dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .mtsec{border-top:1px solid var(--line);padding:10px 0}.mtsec summary{cursor:pointer;font-size:17px}.mtrow{padding:8px 0 4px}.mtrow p{margin:4px 0}
 .mtb{min-width:44px;padding:0 10px}.x.mtx{right:62px}
+.btn.mtgo{background:#7c5cff;color:#fff;box-shadow:0 4px 0 #5a3fd6}[data-stage="4"] .btn.mtgo{background:#4c3bb3;color:#fff;box-shadow:none}
 </style>
 </head>
 <body>
@@ -1121,7 +1122,7 @@ const reviewOk=Object.keys(p.stars).length>0||Object.keys(p.miss).length>0,due=d
 const cont=nu?`<div class="card cont" style="border-left:10px solid ${nu[0].hex}"><small class="mute">${started?'Next lesson':'Start here'} · ${nu[0].ico} ${nu[0].tag} · Stage ${nu[2]}, lesson ${nu[1]+1}</small><h2 style="margin:6px 0 8px">${esc(nu[3].t)}</h2><p class="mute" style="margin:0 0 14px">You'll learn: <b style="color:var(--ink)">${learnList(nu[3])}</b></p><button class="btn" data-play="${nu[0].id}:${nu[1]}:${nu[2]}">${started?'Continue':'Start lesson'} ▶</button></div>`
 :`<div class="card cont"><small class="mute">All open stages done</small><h2 style="margin:6px 0 8px">Try the Pro track</h2><p class="mute" style="margin:0 0 14px">Practise real case-interview problems.</p><button class="btn" data-tab="pro">Open Pro track ▶</button></div>`;
 const open=allDone();
-return `${installHint()}<h1>Hi ${esc(p.name)} 👋</h1><p class="mute" style="margin:6px 0 16px">Learn a little every day: play a lesson, then try it in real life.</p>${cont}<div class="card drow mtcard"><span class="ico2">🧮</span><div><h3>Quick maths tips</h3><small class="mute">Percentages, discounts, interest and fast mental tricks. Also in every quiz: tap 🧮</small></div><button class="btn2" data-tab="maths">Open</button></div>
+return `${installHint()}<h1>Hi ${esc(p.name)} 👋</h1><p class="mute" style="margin:6px 0 16px">Learn a little every day: play a lesson, then try it in real life.</p>${cont}<div class="card drow mtcard"><span class="ico2">🧮</span><div><h3>Quick maths tips</h3><small class="mute">Percentages, discounts, interest and fast mental tricks. Also in every quiz: tap 🧮</small></div><button class="btn mtgo" data-tab="maths">Open</button></div>
 <h2 class="sec">Your 4 subjects</h2><div class="subjects">${WORLDS.map(w=>{const ct=curTier(w.id),n=tierCount(w.id,ct);return `<button class="subj" data-world="${w.id}"><span class="ico" style="background:${w.hex}">${w.ico}</span><span class="st"><b>${w.tag}</b><small class="mute">${esc(w.what)}</small><span class="pbar"><i style="width:${n/6*100}%;background:${w.dk}"></i></span><small><b>Stage ${ct}: ${TIERS[ct][0]}</b> · ${n} of 6 lessons</small></span></button>`}).join('')}
 <button class="subj" data-grand="1"><span class="ico" style="background:${open?'#ff6b6b':'var(--line)'}">🚀</span><span class="st"><b>Launch Day: your own business plan</b><small class="mute">${open?'Unlocked! Put everything together and earn your certificate.':'The final project. Unlocks when you finish Stage 1 in all 4 subjects.'}</small></span></button></div>
 <h2 class="sec">Every day</h2><div class="daily">
