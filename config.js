@@ -7,6 +7,7 @@ window.FF_CONFIG = {
 
   accounts: false,   // true = show "Sign in" in the Family area and sync progress to the cloud
   paywall: false,    // true = lock content outside the free plan for families without access
+  friendsFinder: false, // true = "Find a friend" by friend code in the Friends tab (needs supabase/friends.sql; see ACCOUNTS.md)
 
   // From Supabase: Project Settings > API. The anon key is safe to publish.
   supabaseUrl: '',

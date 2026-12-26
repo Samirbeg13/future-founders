@@ -74,13 +74,20 @@ a{color:var(--ink);font-weight:700}
 <p>Friends works <b>without any server</b>. When your child taps <b>Invite a friend</b> or <b>Send challenge</b>, your phone's normal share menu opens with a link. The link contains only:</p>
 <ul><li>the player's nickname and Buddy or Bestie character,</li><li>their age group, level, XP, stars and streak,</li><li>for a duel: which question set, and the score and time.</li></ul>
 <p>Your child chooses who to send it to, using your own messaging apps. We never see these links and we don't store them. The person who receives it sees only what's listed above. There is no free text and no way to chat.</p>
+<h3>Find a friend by code <span class="tag later">not switched on yet</span></h3>
+<p>When we switch this on, players who already use the app can add each other inside the app with a short <b>friend code</b> (for example K7Q2-M9XD), instead of sending a link. To make this work:</p>
+<ul><li>Each device signs in to our database provider, Supabase, <b>anonymously</b>: no email, no password and no name are needed.</li>
+<li>For each player, Supabase stores the nickname, Buddy or Bestie look, age group, level, XP, stars and streak, plus their friend code and friend list.</li>
+<li>There is <b>no search by name</b> and no list of players to browse. Someone can only find your child with the code your child gave them, and only friends can see each other's scores.</li>
+<li>A friend request has to be accepted, and by default a grown-up types the Family PIN to approve each new friend.</li>
+<li>A grown-up can switch Find a friend off in the Family area. Removing a friend removes the link on the server too.</li></ul>
 <p><b>Friends is off until a grown-up switches it on</b>, during setup or in the Family area (protected by your PIN). Children can remove friends at any time.</p>
 
 <h2>Other services</h2>
 <h3>Hosting <span class="tag">active</span></h3>
 <p>The app is hosted on GitHub Pages. Like any website host, GitHub may briefly log technical details such as IP addresses to keep the service secure. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub's privacy statement</a>.</p>
 <h3>Read to me <span class="tag">active</span></h3>
-<p>Reading aloud uses the voices built into your device. On iPhone and iPad this happens on the device. Some browsers, such as Chrome, offer online voices from Google: if you pick one of those in Settings, the text being read is sent to Google to turn into speech. No personal information is included.</p>
+<p>Reading aloud uses natural voices (Michael for Buddy, Heart for Bestie) from the open Kokoro voice model. The first time something is read aloud, the model (about 90 MB) downloads once from the jsDelivr and Hugging Face websites, and then runs <b>on your device</b>: the text being read never leaves it. Those websites may briefly log technical details such as IP addresses, like any website. You can switch natural voices off in Settings.</p><p>Until the natural voice is ready, or if it is switched off, reading aloud uses the voices built into your device. On iPhone and iPad this happens on the device. Some browsers, such as Chrome, offer online voices from Google: if you pick one of those in Settings, the text being read is sent to Google to turn into speech. No personal information is included.</p>
 <h3>Feedback form <span class="tag">active</span></h3>
 <p>During testing we may ask grown-ups for feedback through a Google Form. It's optional and separate from the app. Please don't put a child's personal details in it.</p>
 <h3>Family accounts <span class="tag later">not switched on yet</span></h3>

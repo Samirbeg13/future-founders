@@ -27,6 +27,24 @@ Only parents have accounts. Children never sign in and never give an email. The 
    Then open `https://samirbeg13.github.io/future-founders/admin.html` and sign in with the same email.
 8. **Later, turn on the paywall.** Set `paywall: true` once payments are ready. The free plan is set in `config.js` under `free`.
 
+## Find a friend (in-app friend codes)
+
+Lets players who already use the app add each other inside the app with a friend code such as `K7Q2-M9XD`, instead of sending a link. It works on its own: family accounts and the paywall can stay off.
+
+1. Do steps 1, 4 and 5 above (create the Supabase project, allow your website, copy the Project URL and anon key into `config.js`).
+2. In **SQL Editor**, run `supabase/schema.sql`, then `supabase/friends.sql`.
+3. Go to **Authentication**, then **Sign In / Providers**, and switch on **Allow anonymous sign-ins**. Each device then gets a private, anonymous login: no email or password.
+4. In `config.js`, set `friendsFinder: true`.
+
+How it keeps children safe:
+- There is no search by name and no list of players. A player can only be found with the code they gave out.
+- A request must be accepted. By default a grown-up types the Family PIN to approve each new friend (Family area, "A grown-up approves new friends").
+- Only friends see each other's scores. No chat and no free text.
+- Look-ups are limited to 30 an hour and requests to 20 a day per device. Supabase also limits anonymous sign-ins per IP address.
+- Grown-ups can switch it off in the Family area ("Find a friend by code").
+
+Local test without Supabase: open `http://localhost:8765/index.html?ffmock`. Make two players on the device, open Friends as each, and add one by the other's code.
+
 ## Giving free access
 
 | Way | Best for | How |
