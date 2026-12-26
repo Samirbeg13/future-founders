@@ -430,6 +430,18 @@ mark{color:inherit;font-weight:800;border-radius:4px;padding:0 2px;background:li
 [data-theme=dark] .tabs button.jrtab,[data-theme=dark] .tabs button.jrtab[role][aria-selected=true]{color:#22263a}
 [data-theme=dark] .lv,[data-theme=dark] .card{box-shadow:none}
 [data-theme=dark] img,[data-theme=dark] .mapwrap svg{filter:brightness(.92)}
+/* The look grows up with the stage: Stage 1 playful, Stage 4 calm and professional. html[data-stage] is set by setStage(). */
+.lv.preview{opacity:.7}.lv.deep .n{font-size:22px}
+html[data-stage="2"] .card{border-radius:18px}html[data-stage="2"] .lv,html[data-stage="2"] .whead{border-radius:18px}
+html[data-stage="3"] .card,html[data-stage="3"] .lv{border-radius:14px}html[data-stage="3"] .whead{border-radius:16px}html[data-stage="3"] .tchip,html[data-stage="3"] .how{border-radius:10px}
+html[data-stage="3"] h1,html[data-stage="3"] h2{letter-spacing:-.015em}html[data-stage="3"] .btn{box-shadow:0 2px 0 var(--sunsh)}
+html[data-stage="3"]:not([data-theme=dark]){--bg:#f5f4f1;--card2:#f0eee9;--hl:#eef1f5}
+html[data-stage="4"]:not([data-theme=dark]){--bg:#f2f3f5;--card2:#eceef2;--line:#dfe3ea;--ink:#1b2233;--hl:#eef0f4}
+html[data-stage="4"] .card,html[data-stage="4"] .lv,html[data-stage="4"] .whead,html[data-stage="4"] .btn,html[data-stage="4"] .btn2{border-radius:10px}html[data-stage="4"] .tchip,html[data-stage="4"] .how,html[data-stage="4"] .lv .n{border-radius:8px}
+html[data-stage="4"] h1,html[data-stage="4"] h2,html[data-stage="4"] h3,html[data-stage="4"] .lct{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:0}
+html[data-stage="4"] .whead{background-image:linear-gradient(135deg,#0f172acc,#0f172a55)!important;color:#fff}html[data-stage="4"] .whead h1,html[data-stage="4"] .whead small,html[data-stage="4"] .whead p{color:#fff}
+html[data-stage="4"] .btn{background:#1e293b;color:#f8d77a;box-shadow:none}html[data-stage="4"] .how{border-left:3px solid var(--gold)}
+html[data-stage="4"] .card,html[data-stage="4"] .lv{box-shadow:none}
 </style>
 </head>
 <body>
@@ -449,6 +461,7 @@ mark{color:inherit;font-weight:800;border-radius:4px;padding:0 2px;background:li
 <script src="play.js"></script>
 <script src="tier3.js"></script>
 <script src="tier4.js"></script>
+<script src="deep.js"></script>
 <script src="junior.js"></script>
 <script>
 {
@@ -1023,15 +1036,17 @@ if(eq.bow&&eq.a!=='buddyg')hat+='<path d="M20 26 L8 19 L9 35 Z M20 26 L31 17 L31
 /* ================= PROGRESS HELPERS ================= */
 const key=(w,l,t=1)=>t>1?w+t+'-'+l:w+l;
 const TL=(w,t)=>t===1?WORLDS.find(x=>x.id===w).levels:(window.FF_TIERS&&window.FF_TIERS[t]&&window.FF_TIERS[t][w])||null;
+/* Deep dives (deep.js): track j's Stage k lesson becomes level 6+j of that subject's Stage k. Levels 0-5 are the core path. */
+const CORE=6;Object.entries(window.FF_DEEP||{}).forEach(([w,tracks])=>tracks.forEach((tr,j)=>{for(let k=1;k<=4;k++){const L=TL(w,k),les=tr.lessons[k];if(L&&les){les.dd={id:tr.id,ico:tr.ico,name:tr.name,j};L[CORE+j]=les}}}));
 const hasT=t=>t===1||!!(window.FF_TIERS&&window.FF_TIERS[t]);
-const tierCount=(w,t,p=P())=>(TL(w,t)||[]).filter((_,i)=>(p.stars[key(w,i,t)]||0)>=1).length;
+const tierCount=(w,t,p=P())=>(TL(w,t)||[]).filter((_,i)=>i<CORE&&(p.stars[key(w,i,t)]||0)>=1).length;
 const tierDone=(w,t,p=P())=>hasT(t)&&(tierCount(w,t,p)===6||!!p.tested[w+t]);
 const tierOpen=(w,t,p=P())=>t===1||(t===2&&ageOf(p)==='teen')||tierDone(w,t-1,p);
 const curTier=(w,p=P())=>{let t=1;while(t<MAXT&&hasT(t+1)&&tierOpen(w,t+1,p))t++;return t};
-const tierScore=(w,t,p=P())=>{const L=TL(w,t);if(!L)return 0;const s=L.reduce((a,_,i)=>a+(p.stars[key(w,i,t)]||0),0)/18;return Math.max(s,p.tested[w+t]?.67:0)};
+const tierScore=(w,t,p=P())=>{const L=TL(w,t);if(!L)return 0;const s=L.reduce((a,_,i)=>a+(i<CORE?p.stars[key(w,i,t)]||0:0),0)/18;return Math.max(s,p.tested[w+t]?.67:0)};
 const worldDone=w=>tierDone(w,1);
 const worldCount=w=>tierCount(w,1);
-const unlocked=(w,i,t=1)=>i===0||(P().stars[key(w,i-1,t)]||0)>=1||!!P().tested[w+t];
+const unlocked=(w,i,t=1)=>i===0||i>=CORE||(P().stars[key(w,i-1,t)]||0)>=1||!!P().tested[w+t];
 const gameOpen=w=>(P().stars[key(w,1)]||0)>=1;
 const allDone=()=>WORLDS.every(w=>worldDone(w.id));
 const totalStars=()=>Object.values(P().stars).reduce((a,b)=>a+b,0);
@@ -1118,13 +1133,23 @@ function installHint(){if(!isIOS||isApp||inFrame||S.settings.hideInstall)return 
 
 /* ================= WORLD ================= */
 const starStr=n=>`<span class="stars" aria-label="${n} of 3 stars">${[0,1,2].map(i=>i<n?'★':'<span class="e">★</span>').join('')}</span>`;
+/* Deep-dive lessons for a stage, shown under the core path (open) or as a preview (locked). */
+function deepHtml(w,t,open){const L=TL(w.id,t)||[],p=P(),ds=L.map((Lv,i)=>[Lv,i]).filter(x=>x[1]>=CORE);if(!ds.length)return '';
+return `<h3 style="margin:18px 4px 8px">🔎 Deep dives</h3><div class="path">${ds.map(([Lv,i])=>{const s=p.stars[key(w.id,i,t)]||0;return `<${open?`button data-play="${w.id}:${i}:${t}"`:'div'} class="lv deep${open?'':' lock preview'}"><span class="n" style="background:var(--card2)">${Lv.dd.ico}</span><span style="flex:1"><small class="mute" style="font-weight:800">${esc(Lv.dd.name)} · part ${t} of 4</small><br><b class="f" style="font-size:18px">${esc(Lv.t)}</b><br><small class="mute">${open?"You'll learn: ":''}${learnList(Lv)}</small></span>${open?starStr(s):''}</${open?'button':'div'}>`}).join('')}</div>`}
+/* Jump test: unlock a locked stage by passing questions from every unfinished stage below it. */
+const jumpStages=(w,t,p=P())=>{const o=[];for(let k=1;k<t;k++)if(hasT(k)&&!tierDone(w,k,p))o.push(k);return o.length?o:[t-1]};
+const jumpNeed=n=>Math.ceil(n*.85);
+function startJump(w,t){if(!hasT(t)||tierOpen(w,t))return;if(!gate('prove',t,0,'The Stage '+t+' jump test'))return;const ks=jumpStages(w,t),items=[];
+ks.forEach(k=>{const L=TL(w,k),per=shuffle([0,1,2,3,4,5]).map(l=>[w,l,k,Math.floor(Math.random()*5)]),tk=new Set(per.map(x=>x.join()));items.push(...per,...shuffle(L.slice(0,CORE).flatMap((Lv,l)=>Lv.qs.map((_,i)=>[w,l,k,i]))).filter(x=>!tk.has(x.join())).slice(0,2))});
+const n=items.length,need=jumpNeed(n);Q={kind:'prove',jump:t,ks,need,hmax:n-need+1,w,t:t-1,step:'q',bi:1,qi:0,res:[],combo:0,xp:0,ans:null,cut:[],second:false,fiftyFree:0,items:shuffle(items).map(x=>mkItem(...x))};openOv();renderQuiz()}
 function vWorld(){const w=WORLDS.find(x=>x.id===worldId),p=P(),g=GAMES.find(x=>x[2]===w.id),ms=MISSIONS.filter(m=>m[1]===w.id);
 let t=tierSel&&tierSel<=MAXT?tierSel:curTier(w.id);const L=TL(w.id,t),open=tierOpen(w.id,t),done=tierDone(w.id,t);
 const chips=[1,2,3,4].map(k=>{const o=hasT(k)&&tierOpen(w.id,k),d=tierDone(w.id,k);return `<button class="tchip ${k===t?'on':''}" data-tier="${k}" aria-pressed="${k===t}"><b>Stage ${k}: ${TIERS[k][0]}</b><small>${!hasT(k)?'Coming soon':!o?'🔒 Locked':d?'✓ Done':tierCount(w.id,k)+' of 6 done'}</small></button>`}).join('');
 let body;
 if(!hasT(t))body=`<div class="card"><h3>Stage ${t} is coming soon</h3><p class="mute" style="margin:6px 0 0">${TIERS[t][1]}. Until then, the Pro track trains the same skills.</p><button class="btn" data-tab="pro" style="margin-top:12px">Open Pro track</button></div>`;
-else if(!open)body=`<div class="card"><h3>🔒 Stage ${t} is locked</h3><p class="mute" style="margin:6px 0 12px">Finish Stage ${t-1} first, or pass its skip test to jump here.</p><button class="btn" data-tier="${t-1}">Go to Stage ${t-1}</button></div>`;
-else body=`<div class="path">${L.map((Lv,i)=>{const s=p.stars[key(w.id,i,t)]||0,u=unlocked(w.id,i,t);return `<button class="lv ${u?'':'lock'}" ${u?`data-play="${w.id}:${i}:${t}"`:'disabled'}><span class="n" style="background:${i===5?'var(--coral)':w.hex};${i===5?'color:#fff':''}">${u?(i===5?'★':i+1):'🔒'}</span><span style="flex:1"><b class="f" style="font-size:18px">${u&&lockd('lesson',t,i)?'🔓 ':''}${i===5?'Final test: ':''}${esc(Lv.t.replace(/^Boss: /,''))}</b><br><small class="mute">You'll learn: ${learnList(Lv)}</small></span>${starStr(s)}</button>`}).join('')}</div>`;
+else if(!open){const skip=jumpStages(w.id,t);body=`<div class="card"><h3>🔒 Stage ${t} is locked</h3><p class="mute" style="margin:6px 0 12px">Finish Stage ${t-1} first, or jump ahead now by passing a test.</p><div class="row"><button class="btn" data-jump="${w.id}:${t}">⏩ Take the jump test</button><button class="btn2" data-tier="${t-1}">Go to Stage ${t-1}</button></div><small class="mute" style="display:block;margin-top:8px">${skip.length*8} questions from Stage ${skip.join(' and ')}. Get ${jumpNeed(skip.length*8)} right to unlock Stage ${t}.${p.pro['jp'+w.id+t]!=null?' Last try: '+p.pro['jp'+w.id+t]+'.':''}</small></div>
+<h3 style="margin:18px 4px 8px">What you'll learn in Stage ${t}: ${TIERS[t][0]}</h3><div class="path">${L.slice(0,CORE).map((Lv,i)=>`<div class="lv lock preview"><span class="n" style="background:${i===5?'var(--coral)':w.hex};${i===5?'color:#fff':''}">${i===5?'★':i+1}</span><span style="flex:1"><b class="f" style="font-size:18px">${i===5?'Final test: ':''}${esc(Lv.t.replace(/^Boss: /,''))}</b><br><small class="mute">${learnList(Lv)}</small></span></div>`).join('')}</div>${deepHtml(w,t,false)}`}
+else body=`<div class="path">${L.slice(0,CORE).map((Lv,i)=>{const s=p.stars[key(w.id,i,t)]||0,u=unlocked(w.id,i,t);return `<button class="lv ${u?'':'lock'}" ${u?`data-play="${w.id}:${i}:${t}"`:'disabled'}><span class="n" style="background:${i===5?'var(--coral)':w.hex};${i===5?'color:#fff':''}">${u?(i===5?'★':i+1):'🔒'}</span><span style="flex:1"><b class="f" style="font-size:18px">${u&&lockd('lesson',t,i)?'🔓 ':''}${i===5?'Final test: ':''}${esc(Lv.t.replace(/^Boss: /,''))}</b><br><small class="mute">You'll learn: ${learnList(Lv)}</small></span>${starStr(s)}</button>`}).join('')}</div>${deepHtml(w,t,true)}`;
 const prove=hasT(t)&&open&&!done?`<div class="card"><h3>⏩ Already know this?</h3><p class="mute" style="margin:6px 0 12px">Get 7 of 8 questions right to skip Stage ${t}.</p><button class="btn2" data-prove="${w.id}:${t}">Take the skip test</button>${p.pro['pv'+w.id+t]?`<small class="mute" style="display:block;margin-top:8px">Last try: ${p.pro['pv'+w.id+t]}/8</small>`:''}</div>`:'';
 return `<button class="btn2" data-tab="map">← All subjects</button>
 <div class="whead" style="background:${w.hex};margin-top:12px"><small style="font-weight:800">${w.ico} ${w.name}</small><h1>${w.tag}</h1><p style="margin:0;max-width:60ch;font-weight:600">${esc(w.what)}</p></div>
@@ -1209,7 +1234,7 @@ const open=m.st>=3,[ex,ey]=xyOf(m,m.exit),[px,py]=xyOf(m,m.pos);
 const door=`<g transform="translate(${ex} ${ey})" class="door${open?' open':''}"><rect x="1.6" y="1" width="6.8" height="8.6" rx="3.4" fill="${open?'#3ddc84':'#ddd6c8'}" stroke="${open?'#1fa971':'#a8a090'}" stroke-width=".6"/>${open?'<path d="M5 3.4v3.8M3.4 5.6L5 7.2 6.6 5.6" stroke="#0c0d10" stroke-width=".8" fill="none" stroke-linecap="round"/>':'<rect x="3.5" y="4.8" width="3" height="2.4" rx=".4" fill="#9aa0ab"/><path d="M4.1 4.8v-.9a.9.9 0 0 1 1.8 0v.9" stroke="#9aa0ab" stroke-width=".5" fill="none"/>'}</g>`;
 return `<svg id="mz" style="--fogc:${T[5]}" viewBox="-1.5 -1.5 ${W*10+3} ${H*10+3}" role="img" aria-label="Maze. Swipe, tap a direction, or use the arrow keys or the pad to move."><rect x="-1.5" y="-1.5" width="${W*10+3}" height="${H*10+3}" fill="${T[2]}"/><path d="${fl}" stroke="${T[3]}" stroke-width="1" stroke-linecap="round"/><rect x=".5" y=".5" width="9" height="9" rx="2" fill="${w.hex}" opacity=".22"/>${dec}${gem}<path class="wl${T[11]?' glow':''}" d="${wl}" stroke="${T[4]}" style="--wc:${T[4]}"/>${fog}<g class="ambs" aria-hidden="true">${amb}</g>${npc}${door}<g id="mzp" style="transform:translate(${px}px,${py}px)">${avatar(p.eq,10)}</g></svg>`}
 function renderMission(){const m=Q.mz,pn=$('pn'),w=WORLDS.find(x=>x.id===Q.w),L=TL(Q.w,Q.t||1)[Q.l],g=GUIDE[Q.w],bo=BOSS[Q.w],close='<button class="x" data-close aria-label="Close">✕</button>';
-if(m.intro){pn.innerHTML=close+`<div class="mzi"><small class="mute" style="padding:0 44px">${w.ico} ${w.tag} · Stage ${Q.t||1} · Lesson ${Q.l+1}</small><h2 style="font-size:clamp(22px,6vw,30px)">${esc(L.t.replace(/^Boss: /,''))}</h2><span class="pill" style="justify-self:center;background:${mzTheme(m)[2]};color:${mzTheme(m)[11]?'#fff':'#22263a'};border:1px solid ${mzTheme(m)[4]}">${mzTheme(m)[1]} Today's maze: ${mzTheme(m)[0]}</span>
+if(m.intro){pn.innerHTML=close+`<div class="mzi"><small class="mute" style="padding:0 44px">${w.ico} ${w.tag} · Stage ${Q.t||1} · ${L.dd?L.dd.ico+' '+esc(L.dd.name):'Lesson '+(Q.l+1)}</small><h2 style="font-size:clamp(22px,6vw,30px)">${esc(L.t.replace(/^Boss: /,''))}</h2><span class="pill" style="justify-self:center;background:${mzTheme(m)[2]};color:${mzTheme(m)[11]?'#fff':'#22263a'};border:1px solid ${mzTheme(m)[4]}">${mzTheme(m)[1]} Today's maze: ${mzTheme(m)[0]}</span>
 <div class="learn"><small class="mute">In this lesson you'll learn</small><ul>${L.cards.map(c=>`<li>${esc(c[0])}</li>`).join('')}</ul></div>
 <button class="btn" id="mzgo" style="min-width:200px">Start lesson ▶</button>
 <details class="hw"><summary>How it works</summary><ol class="brief"><li>Walk the maze and find <b>${g[0]}</b> 3 times. Each time ${g[0]} explains one idea. Read it, then fill the gap to win a 🔑 key (bonus coins).</li><li>Play ${g[0]}'s quick game to open the exit.</li><li>Beat <b>${bo[0]}</b> by answering 5 questions.</li></ol><p class="mute" style="margin:8px 0 0;font-size:14px">Move by swiping, tapping the maze or using the arrow buttons. Collect 💎 gems for bonus coins.</p></details>
@@ -1305,11 +1330,11 @@ h+=`<ol class="chain">${d[2].map((s,j)=>`<li class="${j<g.n?'on':''}">${j<g.n?es
 /* boss arena */
 const bossOf=()=>BOSS[Q.kind==='review'?'r':Q.w];
 const bossCol=()=>Q.kind==='review'?'#9d7bff':WORLDS.find(x=>x.id===Q.w).hex;
-const maxH=()=>Q.kind==='level'?3:Q.kind==='prove'?2:0;
+const maxH=()=>Q.kind==='level'?3:Q.kind==='prove'?(Q.hmax||2):0;
 function heartsLeft(){const H=maxH();if(!H)return 0;const wr=Q.res.filter(x=>!x).length+(Q.ans!==null&&Q.ans!==0?1:0);return Math.max(0,H-Math.max(0,wr-(Q.mz&&Q.mz.shield?1:0)))}
 function arena(){const p=P(),bo=bossOf(),n=Q.items.length,hit=Q.res.filter(Boolean).length+(Q.ans===0?1:0),H=maxH(),hl=heartsLeft(),fx=Q.fx||'';Q.fx=null;
 return `<div class="arena ${fx}"><div class="ftr me">${avatar(p.eq,60)}<div class="hearts" aria-label="${H?hl+' hearts left':'Practice round'}">${H?'♥'.repeat(hl)+'<span class="e">'+'♥'.repeat(H-hl)+'</span>':'∞'}</div><small>${esc(p.name)}${Q.mz&&Q.mz.shield&&Q.res.every(Boolean)&&!(Q.ans!==null&&Q.ans!==0)?' 🛡':''}</small></div><b class="vs">VS</b><div class="ftr bo${hit>=n?' ko':''}">${bossSvg(bossCol(),72,bo[1])}<div class="hp" role="img" aria-label="Boss health ${n-hit} of ${n}"><i style="width:${(n-hit)/n*100}%"></i></div><small>${bo[0]}</small></div>${fx==='hit'||fx==='crit'?`<b class="dmg">${fx==='crit'?'CRIT!':'HIT!'}</b>`:fx==='hurt'?'<b class="dmg ow">−♥</b>':fx==='block'?'<b class="dmg">BLOCKED 🛡</b>':''}</div>`}
-function bossIntro(){const bo=bossOf(),H=maxH();return `<button class="x" data-close aria-label="Close">✕</button><div class="mzi"><small class="mute">${Q.kind==='prove'?'Prove it · '+TIERS[Q.t][0]:Q.kind==='review'?'Daily review':esc(TL(Q.w,Q.t||1)[Q.l].t)}</small><div class="big" style="color:var(--bad)">Question time!</div><div class="ftr bo">${bossSvg(bossCol(),120,bo[1])}</div><h2>${bo[0]}</h2><p class="mute" style="margin:0;max-width:42ch">${Q.kind==='review'?'It feeds on things you forgot. Answer right to knock it out.':`${Q.items.length} questions. Every right answer is a hit. Every wrong answer costs a heart: lose ${H===3?'all 3':'both'} and you're out.`}${Q.mz&&Q.mz.shield?' Your 🛡 shield blocks the first hit.':''}</p><button class="btn btnc" id="bfight" style="min-width:170px">Fight! ⚔</button></div>`}
+function bossIntro(){const bo=bossOf(),H=maxH();return `<button class="x" data-close aria-label="Close">✕</button><div class="mzi"><small class="mute">${Q.kind==='prove'?(Q.jump?'Jump test · Stage '+Q.jump:'Prove it · '+TIERS[Q.t][0]):Q.kind==='review'?'Daily review':esc(TL(Q.w,Q.t||1)[Q.l].t)}</small><div class="big" style="color:var(--bad)">Question time!</div><div class="ftr bo">${bossSvg(bossCol(),120,bo[1])}</div><h2>${bo[0]}</h2><p class="mute" style="margin:0;max-width:42ch">${Q.kind==='review'?'It feeds on things you forgot. Answer right to knock it out.':`${Q.items.length} questions. Every right answer is a hit. Every wrong answer costs a heart: lose ${H===3?'all 3':'both'} and you're out.`}${Q.mz&&Q.mz.shield?' Your 🛡 shield blocks the first hit.':''}</p><button class="btn btnc" id="bfight" style="min-width:170px">Fight! ⚔</button></div>`}
 
 /* ================= QUIZ ================= */
 function startLevel(w,l,t=1){const L=(TL(w,t)||[])[l];if(!L||!tierOpen(w,t)||!unlocked(w,l,t))return;if(!gate('lesson',t,l,'Stage '+t+' ('+TIERS[t][0]+')'))return;stopFx();Q={kind:'level',w,l,t,step:'mission',mz:newMz(w,l,t),qi:0,res:[],combo:0,xp:0,ans:null,cut:[],second:false,fiftyFree:challenge()?0:1,items:L.qs.map((q,i)=>({w,l,t,i,ord:shuffle(q[1].map((_,j)=>j))}))};openOv();renderQuiz()}
@@ -1321,10 +1346,10 @@ for(let t=1;t<=MAXT;t++)if(hasT(t))WORLDS.forEach(w=>TL(w.id,t).forEach((L,l)=>{
 const picks=[...miss,...shuffle(pool).slice(0,5-miss.length)];if(!picks.length){toast('Finish a level first, then review it here.');return}
 Q={kind:'review',step:'q',bi:1,qi:0,res:[],combo:0,xp:0,ans:null,cut:[],second:false,fiftyFree:0,items:shuffle(picks).map(x=>mkItem(...x))};openOv();renderQuiz()}
 function startProve(w,t){if(!tierOpen(w,t)||!hasT(t))return;if(!gate('prove',t,0,'The Stage '+t+' skip test'))return;const L=TL(w,t),per=shuffle([0,1,2,3,4,5]).map(l=>[w,l,t,Math.floor(Math.random()*5)]);
-const taken=new Set(per.map(x=>x.join())),rest=shuffle(L.flatMap((Lv,l)=>Lv.qs.map((_,i)=>[w,l,t,i]))).filter(x=>!taken.has(x.join())).slice(0,2);
+const taken=new Set(per.map(x=>x.join())),rest=shuffle(L.slice(0,CORE).flatMap((Lv,l)=>Lv.qs.map((_,i)=>[w,l,t,i]))).filter(x=>!taken.has(x.join())).slice(0,2);
 Q={kind:'prove',w,t,step:'q',bi:1,qi:0,res:[],combo:0,xp:0,ans:null,cut:[],second:false,fiftyFree:0,items:shuffle([...per,...rest]).map(x=>mkItem(...x))};openOv();renderQuiz()}
 const qOf=it=>TL(it.w,it.t||1)[it.l].qs[it.i];
-function renderQuiz(){const pn=$('pn');const close='<button class="x" data-close aria-label="Close">✕</button>';
+function renderQuiz(){const pn=$('pn');setStage();const close='<button class="x" data-close aria-label="Close">✕</button>';
 pn.className='panel gm';if(Q.step==='cards'){Q.mz=newMz(Q.w,Q.l,Q.t||1);Q.step='mission'}
 if(Q.step==='mission')return renderMission();
 if(Q.step==='end')return renderEnd();
@@ -1350,13 +1375,15 @@ if(ok){p.stats.right++;sw.c++;Q.combo++;p.bestCombo=Math.max(p.bestCombo,Q.combo
 renderQuiz();const fbx=document.querySelector('#qgo');if(fbx)requestAnimationFrame(()=>fbx.scrollIntoView({block:'end',behavior:RM()?'auto':'smooth'}))}
 function nextQ(){Q.res.push(Q.ans===0);Q.ans=null;Q.cut=[];Q.second=false;if(maxH()&&!heartsLeft()&&Q.res.length<Q.items.length){Q.ko=1;while(Q.res.length<Q.items.length)Q.res.push(false)}if(Q.res.length<Q.items.length){Q.qi++;renderQuiz()}else finishQuiz()}
 function finishQuiz(){musicStop();const p=P(),right=Q.res.filter(Boolean).length;let coins=right*2,extra='';
-if(Q.kind==='prove'){const pass=right>=7,k=Q.w+Q.t;p.pro['pv'+k]=right;Q.passed=pass;if(pass&&!p.tested[k]){p.tested[k]=today();Q.xp+=100;coins+=50;touchStreak(p)}}
+if(Q.kind==='prove'&&Q.jump){const pass=right>=Q.need;p.pro['jp'+Q.w+Q.jump]=right+'/'+Q.items.length;Q.passed=pass;if(pass){Q.ks.forEach(k=>{if(!p.tested[Q.w+k])p.tested[Q.w+k]=today()});Q.xp+=100*Q.ks.length;coins+=50*Q.ks.length;touchStreak(p)}}
+else if(Q.kind==='prove'){const pass=right>=7,k=Q.w+Q.t;p.pro['pv'+k]=right;Q.passed=pass;if(pass&&!p.tested[k]){p.tested[k]=today();Q.xp+=100;coins+=50;touchStreak(p)}}
 else if(Q.kind==='level'){const k=key(Q.w,Q.l,Q.t||1),wasDone=tierDone(Q.w,Q.t||1),stars=right>=5?3:right>=4?2:right>=3?1:0,prev=p.stars[k]||0;Q.stars=stars;if(stars>=1)bump('levels');if(stars===3&&prev<3)bump('three');if(stars>prev){const gain=stars-prev;Q.xp+=gain*20;coins+=gain*15;p.stars[k]=stars;extra=prev?'New best!':''}if(stars){touchStreak(p)}Q.passed=stars>=1;if(!wasDone&&tierDone(Q.w,Q.t||1)){extra+=' Stage complete!';const nt=(Q.t||1)+1;if(nt<=MAXT&&hasT(nt))setTimeout(()=>toast(TIERS[nt][0]+' stage unlocked in '+WORLDS.find(x=>x.id===Q.w).name+'!'),1200)}}
 else{const t=today();if(p.daily.review!==t){p.daily.review=t;coins+=right*3;touchStreak(p)}else{Q.xp=0;coins=0}Q.passed=true}
 if(Q.mz){Q.gemC=Q.mz.got.length*2+(Q.mz.perfect?10:0)+(Q.mz.keys||0)*3;coins+=Q.gemC}
 Q.coins=coins;Q.extra=extra;grant(Q.xp,coins);Q.step='end';if(Q.passed&&right>=3){sWin();confetti()}commit();renderQuiz()}
 function renderEnd(){const p=P(),right=Q.res.filter(Boolean).length;let msg,act='';
-if(Q.kind==='prove'){const nt=Q.t+1;msg=Q.passed?`Proved! Every ${TIERS[Q.t][0]} level is open and ${nt<=MAXT?TIERS[nt][0]+' is unlocked.':'you are at the top stage.'}`:'You need 7 of 8 to skip. No problem: play the levels and the gaps will close fast.';act=Q.passed&&nt<=MAXT&&hasT(nt)?`<button class="btn" data-play="${Q.w}:0:${nt}">Start ${TIERS[nt][0]}</button>`:''}
+if(Q.kind==='prove'&&Q.jump){const nt=Q.jump;msg=Q.passed?`Jumped! Stage ${nt}: ${TIERS[nt][0]} is unlocked. You can still go back and play the earlier lessons any time.`:`You need ${Q.need} of ${Q.items.length} to jump ahead. No problem: play the lessons and try again when you're ready.`;act=Q.passed?`<button class="btn" data-play="${Q.w}:0:${nt}">Start ${TIERS[nt][0]}</button>`:''}
+else if(Q.kind==='prove'){const nt=Q.t+1;msg=Q.passed?`Proved! Every ${TIERS[Q.t][0]} level is open and ${nt<=MAXT?TIERS[nt][0]+' is unlocked.':'you are at the top stage.'}`:'You need 7 of 8 to skip. No problem: play the levels and the gaps will close fast.';act=Q.passed&&nt<=MAXT&&hasT(nt)?`<button class="btn" data-play="${Q.w}:0:${nt}">Start ${TIERS[nt][0]}</button>`:''}
 else if(Q.kind==='level'){const w=WORLDS.find(x=>x.id===Q.w);msg=Q.stars===3?'Flawless. Level mastered.':Q.stars===2?'Solid. One more run for 3 stars?':Q.stars===1?'Passed. Replay to stack more stars.':Q.ko?'The boss knocked you out this time. Replay the mission: your guide will remind you, then strike back.':'So close! You need 3 hits to pass. Replay the mission and strike back.';
 const T=Q.t||1,nx=Q.l<5&&Q.stars?`<button class="btn" data-play="${Q.w}:${Q.l+1}:${T}">Next level</button>`:'';act=`<button class="btn2" data-play="${Q.w}:${Q.l}:${T}">Try again</button>${nx}`}
 else{msg=Q.xp?'Daily review done. Coming back to old ideas is how they stick!':'Practice round complete. Rewards return tomorrow.';act='<button class="btn2" id="review2">Another round</button>'}
@@ -2147,7 +2174,7 @@ const FAQ=[['Getting started',[
 ['What are Assist and Challenge modes?','<b>Assist</b> gives a free 50/50 that removes two wrong answers. <b>Challenge</b> makes Brain Buster questions worth triple XP. Change it in <b>Learn</b>, then <b>Open Pro track</b>, under <b>Your mode</b>.'],
 ['What happens when I get answers wrong?','No problem! Your guide explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
 ['Can the app read to me?','Yes. Tap 🔊 in a lesson, or turn on <b>Read to me</b> in Settings. You can choose the voice and speed there too.'],
-['How do I add a friend who already plays?','Open <b>Friends</b>. Under <b>Find a friend</b>, type your friend\'s code and tap <b>Find</b>, then <b>Add friend</b>. They accept it in their Friends tab (a grown-up types the Family PIN to approve). Your own code is shown there too. There is no name search, so only people you give your code to can find you.'],['Why does the voice sound different now?','Future Founders uses natural voices: <b>Michael</b> for Buddy and <b>Heart</b> for Bestie. Each line is a small download the first time it is read, and the phone\'s own voice reads any line that is not ready yet. You can switch them off in ⚙️ Settings, under Voice.'],['Can I have a girl guide?','Yes. In ⚙️ Settings, under <b>Your guide</b>, pick <b>Buddy (boy)</b> or <b>Bestie (girl)</b>. Each player can choose their own, and the reading voice switches to a matching male or female voice automatically. Your guide wears the colour, hat and clothes you choose in the Shop.'],
+['How do I add a friend who already plays?','Open <b>Friends</b>. Under <b>Find a friend</b>, type your friend\'s code and tap <b>Find</b>, then <b>Add friend</b>. They accept it in their Friends tab (a grown-up types the Family PIN to approve). Your own code is shown there too. There is no name search, so only people you give your code to can find you.'],['Can I jump ahead to a later stage?','Yes. Open a subject and tap a locked stage: you can see every lesson in it, then tap <b>Take the jump test</b>. It asks 8 questions for each stage you would skip. Get 85% right and the stage opens straight away. You can still go back and play the earlier lessons.'],['What are deep dives?','Extra topic tracks inside a subject, with one lesson in every stage that gets more detailed as you go up. The Vault has <b>Trusts</b> (wills, kinds of trust, tax). Hustle Street has <b>Company types</b> (sole trader to plc) and <b>Organisation skills</b>. Rules on trusts and tax differ by country, so the lessons use clearly labelled examples.'],['Why does the voice sound different now?','Future Founders uses natural voices: <b>Michael</b> for Buddy and <b>Heart</b> for Bestie. Each line is a small download the first time it is read, and the phone\'s own voice reads any line that is not ready yet. You can switch them off in ⚙️ Settings, under Voice.'],['Can I have a girl guide?','Yes. In ⚙️ Settings, under <b>Your guide</b>, pick <b>Buddy (boy)</b> or <b>Bestie (girl)</b>. Each player can choose their own, and the reading voice switches to a matching male or female voice automatically. Your guide wears the colour, hat and clothes you choose in the Shop.'],
 ['What are real-world missions?','Small jobs to try in real life, like comparing prices in a shop. Mark one as done and a grown-up approves it in the Family area for bonus rewards.']]],
 ['Rewards',[
 ['Can I give a friend a present?','Yes. In <b>Friends</b>, tap 🎁 next to a friend. Send coins (up to 500) or buy them a Buddy or Bestie colour, hat, accessory or app colours. It is paid from your coins and sent as a link, like a duel. Each gift opens once. If they already own it, they get the coins instead.'],
@@ -2181,9 +2208,11 @@ ${FAQ.map(([h,qs])=>`<h3 style="margin-top:18px">${h}</h3><div class="faq">${qs.
 /* ================= ROUTER ================= */
 function openOv(){$('ov').hidden=false;$('pn').className='panel'}
 function closeOv(){clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;renderView()}
+/* Which stage's look to show: the lesson being played, the stage being viewed, or the player's highest open stage. Junior stays playful. */
+function setStage(){let n=1;try{if(Q&&Q.t&&!$('ov').hidden)n=Q.t;else if(view==='junior')n=0;else if(view==='world'&&worldId)n=tierSel&&tierSel<=MAXT?tierSel:curTier(worldId);else n=Math.max(...WORLDS.map(w=>curTier(w.id)))}catch(e){}document.documentElement.dataset.stage=n}
 function renderView(){const m=$('main');if(!P()){m.innerHTML='';return}
 if(view==='world'&&!worldId)view='map';
-m.innerHTML=({friends:vFriends,settings:vSettings,junior:vJunior,map:vMap,world:vWorld,pro:vPro,arcade:vArcade,missions:vMissions,badges:vBadges,shop:vShop,family:vFamily})[view]()}
+m.innerHTML=({friends:vFriends,settings:vSettings,junior:vJunior,map:vMap,world:vWorld,pro:vPro,arcade:vArcade,missions:vMissions,badges:vBadges,shop:vShop,family:vFamily})[view]();setStage()}
 function go(v){const pp=P();if(pp){if(ageOf(pp)==='jr'&&(v==='map'||v==='arcade'))v='junior';if(ageOf(pp)!=='jr'&&v==='junior')v='map'}view=v;if(v!=='family')parentOK=false;renderHud();renderView();scrollTo(0,0)}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-world],[data-grand],[data-jsay]');if(!t)return;const d=t.dataset,p=P();
@@ -2197,6 +2226,7 @@ if(d.world&&!t.disabled){worldId=d.world;tierSel=null;go('world');return}
 if(d.grand){startGrand();return}
 if(d.play){const [w,l,tt]=d.play.split(':');if(Q||G){stopFx();$('ov').hidden=true;Q=null;G=null}if(view!=='world'||worldId!==w){worldId=w;tierSel=+(tt||1);go('world')}startLevel(w,+l,+(tt||1));return}
 if(d.prove){const [w,tt]=d.prove.split(':');startProve(w,+tt);return}
+if(d.jump){const [w,tt]=d.jump.split(':');startJump(w,+tt);return}
 if(d.tier){tierSel=+d.tier;renderView();return}
 if(d.game){startGame(d.game);return}
 if(t.id==='who'){vSwitch();return}
