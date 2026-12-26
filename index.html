@@ -198,7 +198,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px so
 .gem.got{animation:gemgot .45s forwards}
 @keyframes gem{50%{transform:scale(1.25)}}
 @keyframes gemgot{to{transform:translateY(-7px) scale(1.8);opacity:0}}
-.npc.done{opacity:.45}
+.npc.done{opacity:.25}
 .npc .bub{animation:bob .9s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-1.6px)}}
 .door.open{animation:glow 1.1s ease-in-out infinite}
@@ -915,31 +915,26 @@ const FEM=/female|samantha|karen|serena|moira|tessa|fiona|victoria|allison|\bava
 const vSex=v=>v?(FEM.test(v.name)?'f':MAL.test(v.name)?'m':''):'';let ttsK='';
 function pickV(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;ttsK=bGirl()?'f':'m';if(S&&S.settings.voice){const c=vs.find(v=>v.name===S.settings.voice);if(c)return c}const want=ttsK,sx=v=>{const g=vSex(v);return g===want?6:g?-6:0};const pref=S.settings.sym==='£'?/GB/i:S.settings.sym==='₹'?/IN/i:S.settings.sym==='A$'?/AU/i:/US/i,rank=v=>(/premium|enhanced|natural|neural/i.test(v.name)?4:0)+(/samantha|daniel|karen|serena|google/i.test(v.name)?2:0)+(pref.test(v.lang)?1:0)+(v.localService?0:-1)+sx(v);return vs.sort((a,b)=>rank(b)-rank(a))[0]}
 if(TTS){speechSynthesis.onvoiceschanged=()=>{ttsV=pickV();if(view==='settings'&&$('ov').hidden&&!document.activeElement?.matches?.('select'))renderView()}}
-const speakTxt=t=>String(t).replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/[−–]/g,' minus ').replace(/≈/g,' about ').replace(/→/g,', then ').replace(/=/g,' equals ').replace(/\bvs\b\.?/g,'versus').replace(/\be\.g\./g,'for example').replace(/_+/g,' blank ').replace(/[“”"]/g,'');
-/* NATURAL VOICES: the same open "Kokoro" voices as Bloom. Michael reads for Buddy, Heart reads for Bestie. The voice model (about 90 MB) downloads once from the web the first time read-aloud is used, then stays on the phone; lesson text never leaves the device. Until it is ready, or if it can't run, the phone's own voice reads instead. On by default; Settings > Voice switches it off. */
-const NAT_LIB='https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
-const NAT_SRC=`import { KokoroTTS } from "${NAT_LIB}";
-let tts=null;const files={};
-async function load(){if(tts)return tts;tts=await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:p=>{if(p&&p.status==="progress"&&p.file){files[p.file]=[p.loaded||0,p.total||0];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}postMessage({type:"progress",percent:t?Math.round(l/t*100):null})}}});return tts}
-onmessage=async e=>{const {id,kind,text,voice,speed}=e.data;try{const t=await load();if(kind==="load"){postMessage({id,type:"ready"});return}const a=await t.generate(text,{voice,speed});const pcm=a.audio;postMessage({id,type:"audio",pcm,rate:a.sampling_rate||24000},[pcm.buffer])}catch(err){postMessage({id,type:"error",message:String(err&&err.message||err)})}};`;
-const NAT={w:null,st:'off',pct:null,seq:0,slow:0,id:1,wait:new Map(),cache:new Map(),src:null};
-const natOK=()=>!isIOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined'&&!!(window.AudioContext||window.webkitAudioContext);
+const speakTxt=t=>String(t).replace(/\s*\|\s*/g,' ').replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/[−–]/g,' minus ').replace(/≈/g,' about ').replace(/→/g,', then ').replace(/=/g,' equals ').replace(/\bvs\b\.?/g,'versus').replace(/\be\.g\./g,'for example').replace(/_+/g,' blank ').replace(/[“”"]/g,'');
+/* Natural voices: every line the app reads is pre-recorded in two voices (Michael for Buddy, Heart for Bestie) by tools/record-voices.py
+   and served from this site as small MP3 clips. A line is split at "|" into pieces, each piece is one clip. If any piece has no clip,
+   or the first clip is slow to arrive, the phone voice reads the whole line instead. */
+const NAT={st:'off',ids:null,seq:0,src:null,cache:new Map()};
+const natOK=()=>typeof fetch!=='undefined'&&!!(window.AudioContext||window.webkitAudioContext);
 const natOn=()=>natOK()&&S&&S.settings&&S.settings.nat!==false&&NAT.st!=='failed';
-const natVoice=()=>bGirl()?'af_heart':'am_michael';
-function natFail(){NAT.st='failed';NAT.wait.forEach(w=>w.no(new Error('stopped')));NAT.wait.clear();try{NAT.w&&NAT.w.terminate()}catch(e){}NAT.w=null;if(view==='settings')renderView()}
-function natWorker(){if(NAT.w)return NAT.w;try{NAT.w=window.__ffNatWorker?window.__ffNatWorker():new Worker(URL.createObjectURL(new Blob([NAT_SRC],{type:'text/javascript'})),{type:'module'})}catch(e){natFail();return null}
-NAT.w.onmessage=e=>{const m=e.data;if(m.type==='progress'){NAT.pct=m.percent;if(view==='settings'){const x=$('natst');if(x)x.textContent=natLabel()}return}const w=NAT.wait.get(m.id);if(!w)return;NAT.wait.delete(m.id);m.type==='error'?w.no(new Error(m.message)):w.ok(m)};
-NAT.w.onerror=()=>natFail();return NAT.w}
-function natAsk(msg){const id=NAT.id++,w=natWorker();if(!w)return Promise.reject(new Error('no worker'));return new Promise((ok,no)=>{NAT.wait.set(id,{ok,no});w.postMessage({id,...msg})})}
-function natLoad(){if(NAT.st!=='off')return;NAT.st='loading';NAT.pct=0;natAsk({kind:'load'}).then(()=>{NAT.st='ready';if(view==='settings')renderView()}).catch(natFail)}
-const natLabel=()=>isIOS?'On iPhone and iPad the phone voice reads for now.':!natOK()?'This browser cannot run natural voices, so the phone voice reads.':NAT.st==='ready'?'✅ Natural voice ready: '+bn()+' is reading.':NAT.st==='loading'?'⏳ Downloading the natural voice'+(NAT.pct!=null?' · '+NAT.pct+'%':'')+'. The phone voice reads until it is ready.':NAT.st==='failed'?'The natural voice could not load on this device, so the phone voice reads.':'Downloads the first time something is read aloud.';
-function natPieces(t){const out=[];let buf='';for(const x of(t.match(/[^.!?]+[.!?]*\s*/g)||[t])){if((buf+x).length>220&&buf){out.push(buf.trim());buf=''}buf+=x}if(buf.trim())out.push(buf.trim());return out}
-function natGet(text,voice,speed){const k=voice+'|'+speed+'|'+text;if(NAT.cache.has(k))return Promise.resolve(NAT.cache.get(k));return natAsk({kind:'speak',text,voice,speed}).then(m=>{const a=audio();if(!a)throw new Error('no audio');const b=a.createBuffer(1,m.pcm.length,m.rate);b.getChannelData(0).set(m.pcm);NAT.cache.set(k,b);if(NAT.cache.size>60)NAT.cache.delete(NAT.cache.keys().next().value);return b})}
+const natVoice=()=>bGirl()?'heart':'michael';
+function clipId(s){s=s.trim().replace(/\s+/g,' ');let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+function natLoad(){if(NAT.st!=='off')return;NAT.st='loading';fetch('voice/manifest.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{NAT.ids={michael:new Set(m.michael||[]),heart:new Set(m.heart||[])};NAT.st='ready';if(view==='settings')renderView()}).catch(()=>{NAT.st='failed';if(view==='settings')renderView()})}
+const natLabel=()=>!natOK()?'This browser cannot play natural voices, so the phone voice reads.':NAT.st==='ready'?'✅ Natural voice ready: '+bn()+' is reading.':NAT.st==='failed'?'The natural voices could not load just now, so the phone voice reads. They will try again next time the app opens.':'⏳ Getting the natural voices ready…';
+const natPieces=t=>String(t).split('|').map(x=>speakTxt(noEmo(x)).trim()).filter(Boolean);
+function natGet(id,voice){const k=voice+'/'+id;if(NAT.cache.has(k))return NAT.cache.get(k);const a=audio();const p=fetch('voice/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error('missing');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no)));p.catch(()=>NAT.cache.delete(k));NAT.cache.set(k,p);if(NAT.cache.size>80)NAT.cache.delete(NAT.cache.keys().next().value);return p}
 function natStop(){NAT.seq++;if(NAT.src){try{NAT.src.onended=null;NAT.src.stop()}catch(e){}NAT.src=null}}
-/* Speak with the natural voice: every sentence is made in order and each plays as soon as it is ready. Returns false when the phone voice should read instead. */
+/* Plays the clips in order; returns false when the phone voice should read instead. */
 function natSay(t,done){if(!natOn())return false;if(NAT.st!=='ready'){natLoad();return false}const a=audio();if(!a)return false;
-const seq=++NAT.seq,voice=natVoice(),speed=RATES[S.settings.rate]||.95,jobs=natPieces(speakTxt(t)).map(x=>natGet(x,voice,speed)),talk=on=>document.querySelectorAll('.talking').forEach(x=>x.classList.toggle('on',on));let i=0;const st=Date.now();ttsU={nat:1};
-const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=null;talk(false);setTimeout(duck,50);if(done&&Date.now()-st>400)done();return}const job=jobs[i++],first=i===1;(first?Promise.race([job,new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),4000))]):job).then(b=>{if(seq!==NAT.seq)return;NAT.slow=0;const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.onended=next;NAT.src=s;if(i===1){duck();talk(true)}s.start()}).catch(e=>{if(seq!==NAT.seq)return;if(e&&e.message==='slow'){if(++NAT.slow>=2)NAT.st='failed'}else NAT.st='failed';NAT.seq++;talk(false);ttsU=null;sayPhone(t,done)})};next();return true}
+const voice=natVoice(),ids=natPieces(t).map(clipId);if(!ids.length||!ids.every(id=>NAT.ids[voice].has(id)))return false;
+const seq=++NAT.seq,rate=Math.min(1.15,Math.max(.86,(RATES[S.settings.rate]||.95)/.95)),jobs=ids.map(id=>natGet(id,voice)),talk=on=>document.querySelectorAll('.talking').forEach(x=>x.classList.toggle('on',on));let i=0;const st=Date.now();ttsU={nat:1};
+const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=null;talk(false);setTimeout(duck,50);if(done&&Date.now()-st>400)done();return}const job=jobs[i++],first=i===1;
+(first?Promise.race([job,new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),5000))]):job).then(b=>{if(seq!==NAT.seq)return;const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(a.destination);s.onended=()=>setTimeout(next,i<jobs.length?120:0);NAT.src=s;if(i===1){duck();talk(true)}s.start()}).catch(()=>{if(seq!==NAT.seq)return;NAT.seq++;talk(false);ttsU=null;sayPhone(t,done)})};next();return true}
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
@@ -1207,7 +1202,7 @@ if(!(o[i]&1))wl+=`M${x} ${y}h10`;if(!(o[i]&8))wl+=`M${x} ${y}v10`;if(i%W===W-1)w
 fl+=`M${x+5} ${y+5}h.01`;
 fog+=`<rect id="fg${i}" class="fog${m.seen[i]?' off':''}" x="${x-.4}" y="${y-.4}" width="10.8" height="10.8"/>`}
 m.gems.forEach(i=>{if(m.got.includes(i))return;const [x,y]=xyOf(m,i);gem+=`<g transform="translate(${x+5} ${y+5})"><g class="gem" id="gm${i}"><path d="M0 -3.4 L2.8 0 L0 3.4 L-2.8 0Z" fill="${T[6]}"/><path d="M0 -3.4 L1 0 L0 3.4Z" fill="#fff" opacity=".55"/></g></g>`});
-m.stn.forEach((c,i)=>{const [x,y]=xyOf(m,c);if(i<m.st)return;npc+=`<g transform="translate(${x} ${y})" class="npc${i===m.st?' next':''}">${avatar(g[1],10)}${i===m.st?'<g class="bub"><circle cx="8.6" cy="1.4" r="2.5" fill="#ffc93c"/><text x="8.6" y="2.6" font-size="3.6" text-anchor="middle" font-weight="900" fill="#0c0d10">!</text></g>':i<m.st?'<circle cx="8.6" cy="1.4" r="2.3" fill="#3ddc84"/><path d="M7.5 1.4l.8.8 1.5-1.6" stroke="#0c0d10" stroke-width=".6" fill="none"/>':''}</g>`});
+m.stn.forEach((c,i)=>{const [x,y]=xyOf(m,c);npc+=`<g transform="translate(${x} ${y})" class="npc${i<m.st?' done':i===m.st?' next':''}">${avatar(g[1],10)}${i===m.st?'<g class="bub"><circle cx="8.6" cy="1.4" r="2.5" fill="#ffc93c"/><text x="8.6" y="2.6" font-size="3.6" text-anchor="middle" font-weight="900" fill="#0c0d10">!</text></g>':i<m.st?'<circle cx="8.6" cy="1.4" r="2.3" fill="#3ddc84"/><path d="M7.5 1.4l.8.8 1.5-1.6" stroke="#0c0d10" stroke-width=".6" fill="none"/>':''}</g>`});
 {const busy=new Set([0,m.exit,...m.stn,...m.gems]),em=T[7].split(' '),pickD=k=>em.length?em[k%em.length]:'';let k=0;for(let i=3;i<W*H&&k<7;i+=Math.max(3,Math.floor(W*H/7))){const c=(i*7+m.exit)%(W*H);if(busy.has(c))continue;busy.add(c);const [x,y]=xyOf(m,c);dec+=`<text x="${x+5}" y="${y+6.8}" font-size="5" text-anchor="middle" opacity=".55">${pickD(k++)}</text>`}}
 if(T[10]){const sym={snow:'❄',twinkle:'✦',bubbles:'○',embers:'•',leaves:'🍂',petals:'🌸'}[T[10]],col={snow:'#9ccbe8',twinkle:'#fff',bubbles:'#1f8fa6',embers:'#ffb13d',leaves:'',petals:''}[T[10]];for(let i=0;i<8;i++){const x=((i*37+11)%(W*10)),y=((i*53+7)%(H*10));amb+=`<text class="amb amb-${T[10]}" x="${x}" y="${y}" font-size="${T[10]==='leaves'?3.4:3}" fill="${col}" style="animation-delay:-${(i*0.9).toFixed(1)}s">${sym}</text>`}}
 const open=m.st>=3,[ex,ey]=xyOf(m,m.exit),[px,py]=xyOf(m,m.pos);
@@ -1264,9 +1259,9 @@ else if(checking)low=`<div class="ck"><small class="mute">🔑 Quick check: fill
 else{const ok=ck&&ck.opts[ck.pick]===ck.a;low=(ck?`<div class="ck" style="text-align:center"><div>${ok?'<span class="key">🔑</span>':''}</div><b>${ok?(ck.peek?'Key collected!':pick(['Sharp! Key collected.','Nailed it. Key collected!','Yes! Key collected.'])):'Not quite. Here it is:'}</b><p>${esc(ck.pre)}<mark>${esc(ck.a)}</mark>${esc(ck.post)}</p></div>`:'')+`<button class="btn" id="dlgok" style="justify-self:center;min-width:220px">${m.st<2?'Next idea ▶':'Final challenge ▶'}</button>`}
 pn.innerHTML=close+hud+`<div class="lc"><div class="lch"><span class="talking">${avatar(g[1],44)}</span><div class="who"><b>${g[0]}</b> · ${m.st===0?"Hey! Here's idea 1 of 3":'Idea '+(m.st+1)+' of 3'}</div><div class="lcd">${[0,1,2].map(i=>`<i class="${i<=m.st?'on':''}"></i>`).join('')}</div></div>
 <h2 class="lct">${esc(c[0])}</h2><div class="lcb${checking&&!ck.peek?' blur':''}" id="lcb">${ss.slice(0,lc.n).map((x,i)=>`<p class="ln${i===lc.n-1&&!allIn||i===lc.n-1&&lc.fresh?' new':''}${allIn||i===lc.n-1?'':' old'}">${hlTxt(x,terms)}</p>`).join('')}</div>${low}</div>`;lc.fresh=0;if(readOn()){let k=null,t,cb;
-if((lc.read||0)<lc.n){k='L'+lc.n;t=(lc.n===1&&m.st===0?"Hi, I'm "+g[0]+'. ':'')+ss[lc.n-1];const n=lc.n;cb=()=>{lc.read=Math.max(lc.read||0,n);setTimeout(()=>{if(!Q||Q.mz!==m||m.lc!==lc||lc.n!==n)return;if(lc.n<ss.length)lcNext();else renderQuiz()},450)};const ln=pn.querySelector('.ln:last-child');if(ln)ln.classList.add('reading')}
-else if(checking){k='C';t='Quick check. Fill the gap. '+ck.pre+' blank '+ck.post+' Is it: '+ck.opts.join(', or ')+'?'}
-else if(allIn&&ck){k='R'+ck.pick;t=(ck.opts[ck.pick]===ck.a?'Yes! ':'Not quite. ')+ck.pre+' '+ck.a+' '+ck.post}
+if((lc.read||0)<lc.n){k='L'+lc.n;t=(lc.n===1&&m.st===0?"Hi, I'm "+g[0]+'.|':'')+ss[lc.n-1];const n=lc.n;cb=()=>{lc.read=Math.max(lc.read||0,n);setTimeout(()=>{if(!Q||Q.mz!==m||m.lc!==lc||lc.n!==n)return;if(lc.n<ss.length)lcNext();else renderQuiz()},450)};const ln=pn.querySelector('.ln:last-child');if(ln)ln.classList.add('reading')}
+else if(checking){k='C';t='Quick check. Fill the gap.|'+ck.pre+' blank '+ck.post+'|Is it:|'+ck.opts.map(o=>o+'?').join('|')}
+else if(allIn&&ck){k='R'+ck.pick;t=(ck.opts[ck.pick]===ck.a?'Yes!|':'Not quite.|')+ck.pre+' '+ck.a+' '+ck.post}
 if(k&&lc.said!==k){lc.said=k;say(t,cb)}}
 const fo=pn.querySelector(allIn?'.ck,#dlgok':'.ln:last-child');if(fo&&lc.n>1)requestAnimationFrame(()=>fo.scrollIntoView({block:allIn?'end':'nearest',behavior:RM()?'auto':'smooth'}))}
 function lcNext(){const m=Q&&Q.mz;if(!m||!m.lc||!mzAt())return;const c=TL(Q.w,Q.t||1)[Q.l].cards[m.st],n=splitS(sym(c[1])).length;if(m.lc.n>=n)return;m.lc.n++;if(m.lc.n>=n)m.lc.fresh=1;tone(520+m.lc.n*60,.06,'sine',0,.05);save();renderQuiz()}
@@ -1295,7 +1290,7 @@ function mgInit(){const d=mgData();if(!d)return null;const ix=()=>shuffle([...Ar
 return d[0]==='sort'?{ty:'sort',ord:ix(),i:0,miss:0,fb:null}:d[0]==='match'?{ty:'match',L:ix(),R:ix(),sel:null,done:[],miss:0,bad:null}:{ty:'order',ord:ix(),n:0,miss:0,bad:null}}
 function mgFin(g){g.fin=1;if(!g.miss&&!Q.mz.perfect){Q.mz.perfect=1;Q.mz.shield=1}if(g.miss<=2){sWin();if(!g.miss)confetti()}else sBad()}
 function mgSort(j){const g=Q.mz.mg,d=mgData();if(!g||g.fb||g.fin)return;const it=d[3][g.ord[g.i]],ok=j===it[1];g.fb={ok,j};if(ok)sGood();else{g.miss++;sBad()}save();renderQuiz()}
-function renderMg(){const g=Q.mz.mg,d=mgData(),w=WORLDS.find(x=>x.id===Q.w),pn=$('pn'),n=mgLen(d);clearTimeout(mgT);if(!g.said){g.said=1;say(GUIDE[Q.w][0]+"'s final challenge. "+sym(d[1]))}
+function renderMg(){const g=Q.mz.mg,d=mgData(),w=WORLDS.find(x=>x.id===Q.w),pn=$('pn'),n=mgLen(d);clearTimeout(mgT);if(!g.said){g.said=1;say(GUIDE[Q.w][0]+"'s final challenge.|"+sym(d[1]))}
 const doneN=g.fin?n:g.ty==='sort'?g.i:g.ty==='match'?g.done.length:g.n;
 let h=`<button class="x" data-close aria-label="Close">✕</button><div class="mgh"><div class="row" style="justify-content:space-between;padding-right:48px"><small class="mute">Final challenge · ${GUIDE[Q.w][0]}'s test</small>${rdBtn()}</div><div class="big" style="color:${w.dk}">${MGN[g.ty]}</div><p class="mgq">${esc(sym(d[1]))}</p><div class="row" style="margin-top:8px"><span class="pill">${doneN}/${n} done</span><span class="pill${g.miss>2?' bad':''}">Slips ${g.miss} · max 2</span></div><div class="mgbar"><i style="width:${doneN/n*100}%;background:${w.hex}"></i></div></div>`;
 if(g.fin){const pass=g.miss<=2,perf=!g.miss;
@@ -1344,8 +1339,8 @@ ${Q.ans===null?`<div class="row" style="margin-top:14px"><button class="btn2" id
 <div class="row" style="margin-top:14px;justify-content:flex-end">${Q.ans!==0&&p.power.second>0&&!Q.second&&Q.kind!=='prove'?`<button class="btn2" id="retry">Use second chance (${p.power.second})</button>`:''}<button class="btn${Date.now()<(Q.rdy||0)?' wait':''}" id="qgo" style="--d:${Math.max(0,(Q.rdy||0)-Date.now())}ms">${Q.qi<Q.items.length-1?(Q.ans!==0&&maxH()&&!heartsLeft()?'Knocked out: see results':'Next question ▶'):'See results'}</button></div>`}`;quizSay(q,it)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function quizSay(q,it){if(!readOn())return;const k=Q.qi+':'+Q.ans+':'+Q.items.length;if(Q.said===k)return;Q.said=k;
-if(Q.ans===null){const live=it.ord.filter(j=>!Q.cut.includes(j)).map(j=>sym(q[1][j]));say(sym(q[0])+' ... '+live.join('. Or, ')+'.')}
-else say((Q.ans===0?'Correct! ':'Not this time. The answer is: '+sym(q[1][0])+'. ')+sym(q[2]))}
+if(Q.ans===null){const live=it.ord.filter(j=>!Q.cut.includes(j)).map(j=>sym(q[1][j]));say(sym(q[0])+'|Is it:|'+live.map(x=>x+'?').join('|'))}
+else say((Q.ans===0?'Correct!|':'Not this time. The answer is:|'+sym(q[1][0])+'.|')+sym(q[2]))}
 function answer(j){const it=Q.items[Q.qi],p=P(),ok=j===0,bb=Q.kind==='level'&&it.i===4;Q.ans=j;{const q=qOf(it),n=(q[2]||'').length+(ok?0:q[1][0].length);Q.rdy=Date.now()+(Q.kind==='review'||!ok?Math.min(3000,Math.max(1400,n*30)):Math.min(1800,Math.max(700,n*15)))}
 const sw=p.stats.w[it.w]||(p.stats.w[it.w]={c:0,n:0}),qid=key(it.w,it.l,it.t||1)+':'+it.i;
 if(!Q.second){if(!ok)p.miss[qid]={n:0,due:today()};else if(Q.kind==='review'&&p.miss[qid]){const m=p.miss[qid];m.n++;bump('fixes');if(m.n>=3)delete p.miss[qid];else m.due=addDays(today(),[1,3,7][m.n])}}
@@ -1805,7 +1800,7 @@ const hint=G.fb!==null?`<p class="jrhint" role="status">${esc(G.hint)}</p>`:'';
 if(G.step==='do'){const ty=d[0];
 if(ty==='sort'){const it=G.items[G.k];
 if(!it)h+=`<div class="jrwin"><span>🎉</span>All sorted!</div>`;
-else{jrSay('s'+G.k,(G.k?'':d[1]+' ')+it[1]+'. '+d[2][0][1]+', or '+d[2][1][1]+'?');
+else{jrSay('s'+G.k,(G.k?'':d[1]+'|')+it[1]+'.|'+d[2][0][1]+', or '+d[2][1][1]+'?');
 h+=`<p class="jrq">${esc(d[1])}</p><div class="jrprog">${G.items.map((_,n)=>`<i class="${n<G.k?'d':''}"></i>`).join('')}</div>
 <button class="jritem${G.fb==='no'?' wob':''}" data-jsay="${esc(it[1])}" aria-label="${esc(it[1])}. Tap to hear it again"><span>${it[0]}</span><b>${esc(it[1])}</b></button>
 <div class="jrbins">${d[2].map((b,n)=>`<button class="jrbin" data-jbin="${n}" style="--c:${c}"><span>${b[0]}</span><b>${esc(b[1])}</b></button>`).join('')}</div>${hint}`}}
@@ -1820,14 +1815,14 @@ h+=`<div class="jrlearn"><div class="jrguide"><span class="talking">${avatar(GUI
 <div class="jrprog">${L.lines.map((_,n)=>`<i class="${n<=G.li?'d':''}"></i>`).join('')}</div>
 <button class="btn jrnext" id="jrnext">${G.li<L.lines.length-1?'Next ▶':'Quiz time! ⭐'}</button></div>`}
 else if(G.step==='quiz'){const q=L.qs[G.qi],o=G.opts[G.qi],mo=JRM[G.w];
-if(G.ans===null)jrSay('q'+G.qi,q[0]+' '+o.map(x=>x[0]).join('? Or, ')+'?');
+if(G.ans===null)jrSay('q'+G.qi,q[0]+'|Is it:|'+o.map(x=>x[0]+'?').join('|'));
 h+=`<div class="jrmon${G.hit?' hit':''}"><span>${mo[0]}</span><small>${mo[1]}</small><div class="jrhp" aria-label="${G.hp} hearts left">${[0,1,2].map(n=>n<G.hp?'❤️':'🤍').join('')}</div></div>
 <div class="jrprog">${L.qs.map((_,n)=>`<i class="${n<G.qi||(n===G.qi&&G.ans!==null)?'d':''}"></i>`).join('')}</div>
 <p class="jrq">${esc(q[0])}</p>
 <div class="jropts${G.ans!==null?' ans':''}">${o.map(([t,n])=>{let cl='';if(G.ans!==null){if(n===0)cl=' ok';else if(n===G.ans)cl=' no'}return `<button class="jropt${cl}" data-jq="${n}" ${G.ans!==null?'disabled':''}>${esc(t)}${cl===' ok'?' ✓':''}</button>`}).join('')}</div>
 ${G.ans!==null?`<div class="jrfb ${G.ans===0?'ok':'no'}" role="status"><b>${G.ans===0?'Yes! 🎉':'Nice try!'}</b> ${G.ans===0?'':'The answer is <b>'+esc(q[1][0])+'</b>. '}${esc(q[2])}</div><button class="btn jrnext" id="jqn">${G.qi<L.qs.length-1?'Next ▶':'Finish! 🏁'}</button>`:''}`}
 else{const nx=jrNext(),pg=G.page>=0?JR.story[G.page]:null;
-jrSay('d',(G.right===3?'Amazing! ':'Well done! ')+'You won '+G.st+(G.st>1?' stars':' star')+(G.first?', and a new sticker':'')+'!'+(pg?' Story time. '+pg[1]:''));
+jrSay('d',(G.right===3?'Amazing!|':'Well done!|')+'You won '+G.st+(G.st>1?' stars':' star')+(G.first?', and a new sticker':'')+'!'+(pg?'|Story time.|'+pg[1]:''));
 h+=`<div class="jrdone"><div class="jrstars">${[1,2,3].map(n=>`<span class="${n<=G.st?'on':''}">⭐</span>`).join('')}</div><h2 style="font-size:30px">${G.right===3?'Amazing!':'Well done!'}</h2>
 <div class="jrwon">${G.first?`<div class="jrsticker"><span>${L.ico}</span><small>New sticker!</small></div>`:''}${pg?`<div class="jrpage"><small>📖 Story page ${G.page+1} of ${JR.story.length}</small><span>${pg[0]}</span><p>${esc(pg[1])}</p></div>`:''}</div>
 <div class="jrend">${nx?`<button class="btn" data-jr="${nx[0]}:${nx[1]}">Play next ▶</button>`:''}<button class="btn2" id="jrhome">🏠 Home</button></div>
@@ -1860,7 +1855,7 @@ if(d.jbin!==undefined){if(G.lock||G.step!=='do')return 1;const it=G.items[G.k];i
 if(d.jord!==undefined){if(G.lock||G.step!=='do')return 1;if(+d.jord===G.k){sGood();G.fb=null;G.k++;if(G.k>=G.items.length)jrDoneDo()}else{sBump();haptic(1);G.fb=+d.jord;G.hint=G.k?'Not yet! What comes next?':'Not yet! What comes first?';jrSpeak(G.hint)}renderJr();return 1}
 if(d.jpk!==undefined){if(G.lock||G.step!=='do')return 1;const n=+d.jpk,x=G.items[n];if(G.got.includes(n))return 1;if(x[2]){sGood();G.got.push(n);G.fb=null;if(G.got.length>=G.items.filter(y=>y[2]).length)jrDoneDo()}else{sBump();haptic(1);G.fb=n;G.hint='Not that one. Try another!';jrSpeak(G.hint)}renderJr();return 1}
 if(t.id==='jrnext'&&G.step==='learn'){if(G.li<L.lines.length-1)G.li++;else{G.step='quiz';G.qi=0;G.ans=null;sMeet()}renderJr();$('pn').scrollTop=0;return 1}
-if(d.jq!==undefined&&G.step==='quiz'){if(G.ans!==null)return 1;const n=+d.jq,q=L.qs[G.qi];G.ans=n;G.rdy=Date.now()+900;if(n===0){G.right++;G.hp--;G.hit=1;sHit(false);jrSpeak('Yes! '+q[2])}else{G.hit=0;sBump();jrSpeak('Nice try! The answer is '+q[1][0]+'. '+q[2])}renderJr();setTimeout(()=>$('jqn')?.scrollIntoView({block:'nearest',behavior:'smooth'}),80);return 1}
+if(d.jq!==undefined&&G.step==='quiz'){if(G.ans!==null)return 1;const n=+d.jq,q=L.qs[G.qi];G.ans=n;G.rdy=Date.now()+900;if(n===0){G.right++;G.hp--;G.hit=1;sHit(false);jrSpeak('Yes!|'+q[2])}else{G.hit=0;sBump();jrSpeak('Nice try! The answer is:|'+q[1][0]+'.|'+q[2])}renderJr();setTimeout(()=>$('jqn')?.scrollIntoView({block:'nearest',behavior:'smooth'}),80);return 1}
 if(t.id==='jqn'&&G.step==='quiz'){if(Date.now()<G.rdy)return 1;G.qi++;G.ans=null;G.hit=0;if(G.qi>=L.qs.length)jrFinish();else renderJr();$('pn').scrollTop=0;return 1}
 return 0}
 
@@ -1884,7 +1879,7 @@ return `<h1>Settings</h1><p class="mute" style="margin:6px 0 16px">Sound, voice 
 <div class="card"><h3>🔊 Sound</h3><button class="mute-big${m?' on':''}" id="smute" aria-pressed="${m}">${m?'🔇 Muted · tap to turn sound on':'🔈 Mute everything'}</button>
 ${swRow('snd','Sound effects','Taps, right and wrong answers',st.sound&&!m,m)}${swRow('mus','Background music','Plays during lessons',st.music!==false&&!m,m)}${swRow('hap','Vibration','Buzz on taps (phones that support it)',st.hap!==false,false)}</div>
 <div class="card"><h3>🤖 Your guide</h3><p class="mute" style="margin:4px 0 0">Who guides ${esc(p.name)} through lessons. The voice changes to match. Your guide wears the colour, hat and clothes you pick in the Shop.</p><div class="optrow">${[['boy',BUDDY,'Buddy (boy)'],['girl',BUDDY_G,'Bestie (girl)']].map(([k,b,t])=>{const on=(p.buddy==='girl'?'girl':'boy')===k;return `<button class="${on?'on':''}" data-buddy="${k}" aria-pressed="${on}"><span>${avatar({...p.eq,a:b[1].a,h:p.eq.h&&p.eq.h!=='none'?p.eq.h:'grad'},44)}</span>${t}</button>`}).join('')}</div></div>
-<div class="card"><h3>🗣️ Voice</h3>${swRow('natv','Natural voices','Michael reads for Buddy and Heart reads for Bestie, the same soothing voices as Bloom. Downloads once, about 90 MB (Wi-Fi is best).',S.settings.nat!==false&&natOK()&&NAT.st!=='failed',!natOK())}<p class="mute" id="natst" style="margin:4px 0 12px;font-size:14px">${S.settings.nat===false?'Off: the phone voice reads.':natLabel()}</p>${TTS?`${swRow('rdset','Read to me','Reads lessons and questions out loud for '+esc(p.name),p.read!==false&&!m,m)}
+<div class="card"><h3>🗣️ Voice</h3>${swRow('natv','Natural voices','Buddy and Bestie read with soothing natural voices, the same as Bloom. Each line is a small download the first time it is read.',S.settings.nat!==false&&natOK()&&NAT.st!=='failed',!natOK())}<p class="mute" id="natst" style="margin:4px 0 12px;font-size:14px">${S.settings.nat===false?'Off: the phone voice reads.':natLabel()}</p>${TTS?`${swRow('rdset','Read to me','Reads lessons and questions out loud for '+esc(p.name),p.read!==false&&!m,m)}
 <label class="l" style="margin-top:12px">Phone voice<small class="mute" style="display:block;font-weight:600">Used when natural voices are off or still downloading.</small><select id="vsel"><option value="">Automatic (matches ${p.buddy==='girl'?'Bestie':'Buddy'})</option>${vs.map(v=>`<option value="${esc(v.name)}" ${st.voice===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select></label>
 <p class="mute" style="margin:6px 0 0;font-size:14px">${vs.length?`${vs.length} English voices on this device. Now using: <b style="color:var(--ink)">${esc(cur)}</b>`:'Voices are still loading. Come back in a moment.'}</p>
 <p style="margin:14px 0 0;font-weight:800">Speed</p><div class="optrow">${[['slow','🐢','Slow'],['normal','🙂','Normal'],['fast','🐇','Fast']].map(([k,e,t])=>`<button class="${(st.rate||'normal')===k?'on':''}" data-rate="${k}" aria-pressed="${(st.rate||'normal')===k}"><span>${e}</span>${t}</button>`).join('')}</div>
@@ -1901,9 +1896,9 @@ function vHelp(){openOv();G={type:'vhelp'};$('pn').innerHTML=X+`<h2 style="paddi
 function setClick(t,d){const st=S.settings;
 if(t.id==='smute'){st.mute=!st.mute;save();if(st.mute){musicStop();hush()}else{unlockAudio();sGood()}renderView();toast(st.mute?'All sound is off.':'Sound is back on.');return 1}
 if(d.rate){st.rate=d.rate;save();renderView();say('This is how fast I will read.');return 1}
-if(d.buddy){const p=P();p.buddy=d.buddy;if(st.voice){const vs=TTS?speechSynthesis.getVoices():[],c=vs.find(v=>v.name===st.voice),g=vSex(c);if(g!==(d.buddy==='girl'?'f':'m'))st.voice=''}save();ttsV=null;renderView();renderHud();unlockAudio();const gn=d.buddy==='girl'?'Bestie':'Buddy';say("Hi "+p.name+"! I'm "+gn+". Let's learn something awesome together.");toast(gn+' is your guide now.');return 1}
+if(d.buddy){const p=P();p.buddy=d.buddy;if(st.voice){const vs=TTS?speechSynthesis.getVoices():[],c=vs.find(v=>v.name===st.voice),g=vSex(c);if(g!==(d.buddy==='girl'?'f':'m'))st.voice=''}save();ttsV=null;renderView();renderHud();unlockAudio();const gn=d.buddy==='girl'?'Bestie':'Buddy';say("Hi! I'm "+gn+".|Let's learn something awesome together.");toast(gn+' is your guide now.');return 1}
 if(d.themeSet){st.theme=d.themeSet;save();applyTheme();renderView();return 1}
-if(t.id==='vtest'){unlockAudio();if(!readOn()){toast('Turn on Read to me first.');return 1}say('Hi '+P().name+"! I'm your reading voice. Let's learn something awesome.");return 1}
+if(t.id==='vtest'){unlockAudio();if(!readOn()){toast('Turn on Read to me first.');return 1}say("Hi! I'm "+bn()+".|Let's learn something awesome together.");return 1}
 if(t.id==='vhelp'){vHelp();return 1}
 if(t.id==='faqbtn'){vFaq();return 1}
 return 0}
@@ -2073,6 +2068,19 @@ ${L.out.length?`<h3 style="margin:16px 0 4px">⏳ Waiting for them</h3>${L.out.m
 /* Accepting a friend: a grown-up types the Family PIN first, if the family has set one and kept this on */
 function fsAccept(code,ok){if(S.parent.pin&&S.parent.fsPin!==false&&!ok){openOv();G={type:'fspin',code};$('pn').innerHTML=X+`<h2 style="padding-right:50px">Ask a grown-up</h2><p>New friends need a grown-up's OK. Please type the Family PIN.</p><form id="fspinf"><input id="fspin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Family PIN" style="font-size:24px;letter-spacing:8px;text-align:center"><p class="mute" id="fspinmsg" role="alert" style="min-height:22px;margin:8px 0"></p><button class="btn" style="width:100%">Approve friend</button></form>`;setTimeout(()=>$('fspin')?.focus(),50);return}
  const p=P();fsApi('ff_respond',{p_player:p.fs.id,p_code:code,p_accept:true}).then(()=>{FSD.at=0;fsSync(true)}).catch(e=>toast(e.message))}
+/* Every line the app can read aloud, split at the "|" dividers exactly as say() splits them. Used to make the pre-recorded Heart and Michael clips (tools/record-voices.py). */
+function voiceLines(){const out=new Set(),add=t=>String(t).split('|').forEach(x=>{x=speakTxt(noEmo(x)).trim();if(x)out.add(x)}),p=P(),keepSym=S.settings.sym,keepB=p&&p.buddy;
+['Buddy','Bestie'].forEach(n=>{add("Hi, I'm "+n+".");add(n+"'s final challenge.");add("Hi! I'm "+n+".")});
+["Let's learn something awesome together.",'Quick check. Fill the gap.','Is it:','Yes!','Not quite.','Correct!','Not this time. The answer is:','This is how fast I will read.','Read to me is on.','Amazing!','Well done!','Story time.','Nice try! The answer is:','Hmm… try the other one!','Not yet! What comes next?','Not yet! What comes first?','Not that one. Try another!'].forEach(add);
+for(let st=1;st<=3;st++)[0,1].forEach(f=>add('You won '+st+(st>1?' stars':' star')+(f?', and a new sticker':'')+'!'));
+for(const c of ['$','£','€','₹','A$','C$','R','¥']){S.settings.sym=c;
+ WORLDS.forEach(w=>{for(let t=1;t<=4;t++){const L=TL(w.id,t);if(!L)continue;L.forEach((lv,l)=>{(lv.cards||[]).forEach((cd,ci)=>{splitS(sym(cd[1])).forEach(add);for(let k=0;k<12;k++){let ck=null;try{ck=mkCheck(w.id,t,l,ci)}catch(e){}if(!ck)break;add(ck.pre+' blank '+ck.post);add(ck.pre+' '+ck.a+' '+ck.post);ck.opts.forEach(o=>add(o+'?'))}});
+  (lv.qs||[]).forEach(q=>{add(sym(q[0]));q[1].forEach(o=>add(sym(o)+'?'));add(sym(q[1][0])+'.');add(sym(q[2]))});const d=PLAY[key(w.id,l,t)];if(d&&d[1])add(sym(d[1]))})}})}
+S.settings.sym=keepSym;
+['1','2','3','4','jr'].forEach(stg=>fPool(stg).forEach(q=>add(q[0])));
+JRW.forEach(w=>(JR.lessons[w]||[]).forEach(L=>{const d=L.do||[];add(d[1]);if(d[0]==='sort'){(d[3]||[]).forEach(it=>{add(it[1]);add(it[1]+'.')});if(d[2])add(d[2][0][1]+', or '+d[2][1][1]+'?')}(L.lines||[]).forEach(ln=>add(ln[1]));(L.qs||[]).forEach(q=>{add(q[0]);q[1].forEach(o=>add(o+'?'));add(q[1][0]+'.');add(q[2])})}));
+if(p){['boy','girl'].forEach(b=>{p.buddy=b;JR.story.forEach(pg=>add(pg[1]))});p.buddy=keepB}
+return [...out]}
 function vFriends(){const p=fP();if(fsOn())setTimeout(()=>fsSync(),0);if(!socOn())return `<div class="card" style="max-width:520px"><h1>Friends</h1><p>A grown-up has switched Friends off on this device. It can be turned back on in the Family area.</p></div>`;
  const me=fMe(p),rows=[{...me,me:1,at:Date.now()},...Object.entries(p.friends).map(([id,f])=>({...f,id}))].sort((a,b)=>b.xp-a.xp);
  const incoming=p.duels.filter(d=>d.from&&!d.me),done=p.duels.filter(d=>d.me);
@@ -2139,7 +2147,7 @@ const FAQ=[['Getting started',[
 ['What are Assist and Challenge modes?','<b>Assist</b> gives a free 50/50 that removes two wrong answers. <b>Challenge</b> makes Brain Buster questions worth triple XP. Change it in <b>Learn</b>, then <b>Open Pro track</b>, under <b>Your mode</b>.'],
 ['What happens when I get answers wrong?','No problem! Your guide explains the right answer, and questions you miss come back later in <b>Review</b> so they stick.'],
 ['Can the app read to me?','Yes. Tap 🔊 in a lesson, or turn on <b>Read to me</b> in Settings. You can choose the voice and speed there too.'],
-['How do I add a friend who already plays?','Open <b>Friends</b>. Under <b>Find a friend</b>, type your friend\'s code and tap <b>Find</b>, then <b>Add friend</b>. They accept it in their Friends tab (a grown-up types the Family PIN to approve). Your own code is shown there too. There is no name search, so only people you give your code to can find you.'],['Why does the voice sound different now?','Future Founders uses natural voices: <b>Michael</b> for Buddy and <b>Heart</b> for Bestie. They download once (about 90 MB) the first time something is read aloud, and the phone\'s own voice reads until they are ready. You can switch them off in ⚙️ Settings, under Voice.'],['Can I have a girl guide?','Yes. In ⚙️ Settings, under <b>Your guide</b>, pick <b>Buddy (boy)</b> or <b>Bestie (girl)</b>. Each player can choose their own, and the reading voice switches to a matching male or female voice automatically. Your guide wears the colour, hat and clothes you choose in the Shop.'],
+['How do I add a friend who already plays?','Open <b>Friends</b>. Under <b>Find a friend</b>, type your friend\'s code and tap <b>Find</b>, then <b>Add friend</b>. They accept it in their Friends tab (a grown-up types the Family PIN to approve). Your own code is shown there too. There is no name search, so only people you give your code to can find you.'],['Why does the voice sound different now?','Future Founders uses natural voices: <b>Michael</b> for Buddy and <b>Heart</b> for Bestie. Each line is a small download the first time it is read, and the phone\'s own voice reads any line that is not ready yet. You can switch them off in ⚙️ Settings, under Voice.'],['Can I have a girl guide?','Yes. In ⚙️ Settings, under <b>Your guide</b>, pick <b>Buddy (boy)</b> or <b>Bestie (girl)</b>. Each player can choose their own, and the reading voice switches to a matching male or female voice automatically. Your guide wears the colour, hat and clothes you choose in the Shop.'],
 ['What are real-world missions?','Small jobs to try in real life, like comparing prices in a shop. Mark one as done and a grown-up approves it in the Family area for bonus rewards.']]],
 ['Rewards',[
 ['Can I give a friend a present?','Yes. In <b>Friends</b>, tap 🎁 next to a friend. Send coins (up to 500) or buy them a Buddy or Bestie colour, hat, accessory or app colours. It is paid from your coins and sent as a link, like a duel. Each gift opens once. If they already own it, they get the coins instead.'],
@@ -2314,7 +2322,8 @@ else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGa
 if(S.players.length&&!S.parent.consent){vConsent();return}const fl=/ff=/.test(location.hash);fBoot();if(!d.view&&!Q&&!G&&!fl&&S.players.length>1&&$('ov').hidden)vSwitch()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inFrame){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage?.persist?.()}catch(e){}
-if(/[?&]fftest\b/.test(location.search))window.__ff={GUIDE,avatar,NAT,say,fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz,newMz};
+setTimeout(()=>{if(S&&S.settings&&S.settings.nat!==false)natLoad()},800);
+if(/[?&]fftest\b/.test(location.search))window.__ff={GUIDE,avatar,NAT,say,voiceLines,clipId,natPieces,fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz,newMz};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S:S?{...S,parent:{...S.parent,pin:''}}:null,view,worldId,tierSel,Q,G}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
