@@ -1,5 +1,5 @@
 // Offline support: keeps the game playable without internet once installed.
-const CACHE='founders-v52';
+const CACHE='founders-v53';
 const FILES=['./','index.html','config.js','account.js','tier2.js','cases.js','logic.js','play.js','tier3.js','tier4.js','junior.js','deep.js','manifest.webmanifest','fonts/manrope.woff2','fonts/manrope-ext.woff2','icons/apple-touch-icon-v2.png','icons/icon-192-v2.png','icons/icon-512-v2.png','icons/icon-maskable-512-v2.png'];
 // Install: fetch every file fresh (skip the browser's HTTP cache) so a new version never mixes in old files.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
