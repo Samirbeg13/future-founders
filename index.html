@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Founders">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" href="icons/icon-192-v2.png">
 <title>Future Founders Academy</title>
 <meta name="claude:search" content="A friendly, game-style learning app for teens, installable on iPhone as a home-screen app, that teaches money and investing, business skills, critical and logical thinking and AI from the basics towards consulting-level problem solving. A bright, simple home screen shows the next lesson and four subjects (money, business, critical thinking, AI), each with clear lists of what every lesson teaches. Players move up four mastery-based stages per subject, from Foundation through Builder and Analyst to Consultant level, 96 lessons in all. Every lesson is a mini video game: a maze where a guide character teaches each idea on a full-screen lesson card that reveals one line at a time with key words highlighted, followed by a quick fill-the-gap check that wins a key; then an arcade-style sort, match or sequence challenge, then a boss fight answered with multiple-choice questions, with highlighted explanations after each answer. Taps give soft click sounds and phone vibration. It also has Prove it tests to skip ahead, spaced review of mistakes, mini-games, a Logic Lab of puzzles, a daily challenge with a shareable result, weekly quests, a practice league and family leaderboard, a Pro track with case-interview practice marked by Claude, an ecosystem puzzle, a mental-maths sprint, a consultant readiness score, badges, certificates and a parent area. Similar to a gamified course or Duolingo-style trainer.">
 <style>
@@ -1673,7 +1673,7 @@ function vSetup(){openOv();G={type:'setup'};const two=!S.players.length;$('pn').
 <form id="setup" style="display:grid;gap:12px">${(two?[0,1]:[0]).map(i=>`<label class="l">${two?(i?'Player 2 name (optional)':'Player 1 name'):'Name'}<input id="nm${i}" maxlength="20" placeholder="${['e.g. Aisha','Leave blank to play solo'][i]}" ${i===0?'required':''}></label><div class="seg" role="radiogroup" aria-label="Age group${two?' for player '+(i+1):''}">${Object.entries(AGES).map(([k,a])=>`<label><input type="radio" name="ag${i}" value="${k}" ${k==='mid'?'checked':''}><span style="font-size:24px;line-height:1.1">${a[0]}</span><b>${a[2]}</b><small class="mute" style="font-weight:700">${a[1]}</small></label>`).join('')}</div>`).join('')}
 <p class="mute" style="margin:0">No age limits. You move up by mastering skills: four stages per subject, from Foundation to Consultant. Already know a topic? Take the <b style="color:var(--ink)">skip test</b> in any subject.</p>
 ${two&&!S.parent.consent?guBox():''}<button class="btn">Let's go</button></form></div>`}
-function vSwitch(){openOv();G={type:'switch'};$('pn').innerHTML=X+`<h2>Who's playing?</h2><div class="grid" style="margin-top:14px">${S.players.map(p=>`<button class="lv" data-pick="${p.id}">${avatar(p.eq,56)}<span><b class="f" style="font-size:20px">${esc(p.name)}</b><br><small class="mute">Level ${lvl(p.xp)} ${title(lvl(p.xp))}</small></span></button>`).join('')}<button class="lv" id="addp"><span class="n" style="background:var(--sun)">+</span><b>Add player</b></button></div>
+function vSwitch(){openOv();G={type:'switch'};$('pn').innerHTML=X+`<h2>Who's playing?</h2><p class="mute" style="margin:4px 0 0">Tap your name. You can switch any time by tapping your name at the top.</p><div class="grid" style="margin-top:14px">${S.players.map(p=>`<button class="lv" data-pick="${p.id}">${avatar(p.eq,56)}<span><b class="f" style="font-size:20px">${esc(p.name)}</b><br><small class="mute">Level ${lvl(p.xp)} ${title(lvl(p.xp))}</small></span></button>`).join('')}<button class="lv" id="addp"><span class="n" style="background:var(--sun)">+</span><b>Add a new player</b></button></div>
 <h3 style="margin:20px 0 4px">Age group</h3><p class="mute" style="margin:0 0 10px">Juniors get picture games with less reading. Pros skip ahead to Stage 2.</p><div style="display:grid;gap:12px">${S.players.map(p=>`<div><b>${esc(p.name)}</b>${ageSeg(p)}</div>`).join('')}</div>`}
 
 /* ================= JUNIOR CLUB (ages 7-9) ================= */
@@ -1781,7 +1781,7 @@ function applyTheme(){const t=(S&&S.settings.theme)||'light',dark=t==='dark'||(t
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.settings.theme==='auto')applyTheme()})}catch(e){}
 const swRow=(id,title,sub,on,dis)=>`<label class="setrow" for="${id}"><span><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><input type="checkbox" class="sw" id="${id}" ${on?'checked':''} ${dis?'disabled':''}></label>`;
 function vSettings(){const p=P(),st=S.settings,m=!!st.mute,vs=TTS?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[],cur=(ttsV||pickV())?.name||'';
-return `<h1>Settings</h1><p class="mute" style="margin:6px 0 16px">Sound, voice and look. Changes save straight away.</p><div class="grid">
+return `<h1>Settings</h1><p class="mute" style="margin:6px 0 16px">Sound, voice and look. Changes save straight away.</p><div class="grid"><div class="card"><h3>👥 Players on this device</h3><p class="mute" style="margin:4px 0 10px">Playing as <b>${esc(p.name)}</b>. ${S.players.length>1?S.players.length+' players use this device.':'Brothers, sisters or parents can have their own player too.'}</p><div class="row"><button class="btn2" id="swp">🔁 Switch player</button><button class="btn2" id="addp">+ Add a new player</button></div></div>
 <div class="card"><h3>🔊 Sound</h3><button class="mute-big${m?' on':''}" id="smute" aria-pressed="${m}">${m?'🔇 Muted · tap to turn sound on':'🔈 Mute everything'}</button>
 ${swRow('snd','Sound effects','Taps, right and wrong answers',st.sound&&!m,m)}${swRow('mus','Background music','Plays during lessons',st.music!==false&&!m,m)}${swRow('hap','Vibration','Buzz on taps (phones that support it)',st.hap!==false,false)}</div>
 <div class="card"><h3>🤖 Your guide</h3><p class="mute" style="margin:4px 0 0">Who guides ${esc(p.name)} through lessons. The voice changes to match.</p><div class="optrow">${[['boy',BUDDY,'Buddy (boy)'],['girl',BUDDY_G,'Bestie (girl)']].map(([k,b,t])=>{const on=(p.buddy==='girl'?'girl':'boy')===k;return `<button class="${on?'on':''}" data-buddy="${k}" aria-pressed="${on}"><span>${avatar(b[1],44)}</span>${t}</button>`}).join('')}</div></div>
@@ -2047,6 +2047,7 @@ if(d.tier){tierSel=+d.tier;renderView();return}
 if(d.game){startGame(d.game);return}
 if(t.id==='who'){vSwitch();return}
 if(t.id==='addp'){vSetup();return}
+if(t.id==='swp'){vSwitch();return}
 if(d.pick){S.cur=d.pick;save();closeOv();leagueNews();go(homeOf(P()));return}
 if(t.id==='chest'){const c=Math.round(rnd(10,30));p.daily.chest=today();grant(0,c);sWin();pop('+'+c+' coins');commit();return}
 if(t.id==='review'||t.id==='review2'){startReview();return}
@@ -2159,7 +2160,7 @@ view=d.view||'map';worldId=d.worldId||null;tierSel=d.tierSel||null;Q=d.Q||null;G
 S.players.forEach(migrate);applyTheme();renderHud();if(!S.players.length){vSetup();fBoot();return}if(!P())S.cur=S.players[0].id;if(!d.view)view=homeOf(P());leagueNews();renderHud();renderView();
 if(Q){openOv();renderQuiz()}else if(G){openOv();if(G.type==='fallacy'&&G.state==='play'&&Date.now()>G.end){fEnd()}else if(G.type==='sprint'&&G.state==='play'){G.state='ready';renderGame()}else if(G.type==='case'){Object.values(G.fb).forEach(f=>{if(f.loading){f.loading=false;f.mode='self';f.met=f.met||[]}});CASES[G.ci].steps.forEach((st,i)=>{const f=G.fb[i];if(f&&!f.met.length)f.met=st.r.map(()=>false)});renderGame()}
 else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGame();else if(G.type==='grand')gGrand();else if(G.type==='cert')showCert(G.kind);else if(G.type==='switch')vSwitch();else if(G.type==='setup')vSetup();else if(G.type==='jr')renderJr();else if(G.type==='jrstory')renderStory();else if(G.type==='jrstick')jrStick();else if(G.type==='pay')gate('lesson',99,99,G.what);else if(G.type==='duel')gDuel();else if(G.type==='consent')vConsent();else if(G.type==='faq')vFaq();else if(['fadd','fcode','fpick','fintro','fsend','fres','fland'].includes(G.type)){$('ov').hidden=true;G=null}}
-if(S.players.length&&!S.parent.consent){vConsent();return}fBoot()}
+if(S.players.length&&!S.parent.consent){vConsent();return}const fl=/ff=/.test(location.hash);fBoot();if(!d.view&&!Q&&!G&&!fl&&S.players.length>1&&$('ov').hidden)vSwitch()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inFrame){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage?.persist?.()}catch(e){}
 if(/[?&]fftest\b/.test(location.search))window.__ff={fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz,newMz};
