@@ -1607,9 +1607,15 @@ const MGEN={
 const MP={};
 function mpHtml(k){const st=MP[k],calc=P().calc===true;if(!st)return `<button class="btn2 sm" data-mpnx="${k}">🎲 Practise a few</button>`;const g=st.g;
 return `<div class="mpbox"><div class="row" style="justify-content:space-between"><b>🎲 Practice</b><small class="mute">${st.right} of ${st.n} right</small></div><p style="margin:6px 0">${esc(sym(g.q))}</p>${st.res?`<p class="${st.res==='ok'?'mpok':'mpno'}" style="margin:6px 0"><b>${st.res==='ok'?'✅ Correct!':'Not quite. The answer is '+esc(sym(g.m?mny(g.a):nf(g.a)))+'.'}</b></p><p class="mute" style="margin:4px 0"><b>Working:</b> ${esc(sym(g.w))}</p><button class="btn sm" data-mpnx="${k}">Next question ▸</button>`:
-`<div class="row" style="flex-wrap:nowrap;gap:8px"><input class="mpin" data-mpin="${k}" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Your answer"><button class="btn sm" data-mpck="${k}">Check</button></div><div class="row" style="gap:8px;margin-top:6px"><button class="btn2 sm" data-mpsh="${k}">Show me how</button>${calc?'<button class="btn2 sm" data-calc="1">🖩 Calculator</button>':''}</div>`}</div>`}
+`<div class="row" style="flex-wrap:nowrap;gap:8px"><input class="mpin" data-mpin="${k}" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button class="btn sm" data-mpck="${k}">Check</button></div><div class="row" style="gap:8px;margin-top:6px"><button class="btn2 sm" data-mpsh="${k}">Show me how</button>${calc?'<button class="btn2 sm" data-calc="1">🖩 Calculator</button>':''}</div>`}</div>`}
 function mpDraw(k){const el=document.querySelector(`[data-mp="${k}"]`);if(el){el.innerHTML=mpHtml(k);const i=el.querySelector('input');if(i)i.focus({preventScroll:true})}}
-function mpCheck(k,show){const st=MP[k],el=document.querySelector(`[data-mpin="${k}"]`);if(!st||st.res)return;let v=el?el.value.replace(/[^\d.\-−]/g,'').replace('−','-'):'';
+/* Read a typed answer: phones in many countries use a comma for decimals ("0,56"). */
+function mpNum(x){x=String(x).replace(/[\s\u00a0']/g,'').replace(/[−–]/g,'-').replace(/٫/g,',').replace(/[^\d.,\-]/g,'');
+const c=x.lastIndexOf(','),d=x.lastIndexOf('.');
+if(c>-1&&d>-1)x=c>d?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,'');
+else if(c>-1)x=/^-?\d{1,3}(,\d{3})+$/.test(x)?x.replace(/,/g,''):x.replace(/,(?=[^,]*$)/,'.').replace(/,/g,'');
+return x}
+function mpCheck(k,show){const st=MP[k],el=document.querySelector(`[data-mpin="${k}"]`);if(!st||st.res)return;let v=el?mpNum(el.value):'';
 if(!show&&(v===''||isNaN(+v))){toast('Type a number first.');return}st.n++;const ok=!show&&Math.abs(+v-st.g.a)<0.011;if(ok)st.right++;st.res=ok?'ok':'no';tone(ok?880:330,.08,'sine',0,.05);mpDraw(k)}
 /* Pop-up calculator (off by default). */
 function calcOpen(src){let d=$('calc');if(!d){d=document.createElement('div');d.id='calc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Calculator');document.body.appendChild(d)}
@@ -1727,7 +1733,7 @@ ${S.players.length<2?'<p class="mute" style="margin:10px 0 0">Add a brother, sis
 
 /* ================= PRO TRACK ================= */
 const tableHTML=t=>`<div class="scroll" style="margin-top:12px"><table class="dt"><tr>${t[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${t.slice(1).map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(sym(c))}</td>`:`<th style="color:var(--ink)">${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`;
-function parseNum(v){let s=String(v).toLowerCase().replace(/[\s,$£€₹¥%]/g,'').replace(/^(a|c)\$/,'');let m=1;if(/bn?$/.test(s)){m=1e9;s=s.replace(/bn?$/,'')}else if(/m$/.test(s)){m=1e6;s=s.slice(0,-1)}else if(/k$/.test(s)){m=1e3;s=s.slice(0,-1)}const n=parseFloat(s);return isNaN(n)||!/^-?[\d.]+$/.test(s)?NaN:n*m}
+function parseNum(v){let s=String(v).toLowerCase().replace(/\s/g,'');if(s.includes(',')&&(s.lastIndexOf(',')>s.lastIndexOf('.'))&&!/^\D*\d{1,3}(,\d{3})+(\D*)$/.test(s))s=s.replace(/\./g,'').replace(/,(?=[^,]*$)/,'.');s=s.replace(/[,$£€₹¥%]/g,'').replace(/^(a|c)\$/,'');let m=1;if(/bn?$/.test(s)){m=1e9;s=s.replace(/bn?$/,'')}else if(/m$/.test(s)){m=1e6;s=s.slice(0,-1)}else if(/k$/.test(s)){m=1e3;s=s.slice(0,-1)}const n=parseFloat(s);return isNaN(n)||!/^-?[\d.]+$/.test(s)?NaN:n*m}
 const fmtN=n=>Math.abs(n)>=1000?Math.round(n).toLocaleString():String(+n.toFixed(2));
 function vPro(){const p=P(),r=readiness(),open=proOpen(),sb=p.pro.sprint||0,rb=p.pro.reef||0;
 return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>Pro track</h1><p style="max-width:68ch">Your road from the basics to consulting-level thinking, at your own pace. Firms like McKinsey test structured problem solving (an online game called Solve), case interviews, and how you work with people. Everything here trains the first two.</p>
