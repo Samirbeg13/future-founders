@@ -443,6 +443,7 @@ html[data-stage="4"] .whead{background-image:linear-gradient(135deg,#0f172acc,#0
 html[data-stage="4"] .btn{background:#1e293b;color:#f8d77a;box-shadow:none}html[data-stage="4"] .how{border-left:3px solid var(--gold)}
 html[data-stage="4"] .card,html[data-stage="4"] .lv{box-shadow:none}
 .jrdd{margin:14px 2px 8px;font-size:16px;color:var(--mute)}
+.mtip details{background:var(--soft,#f4f1ea);border-radius:12px;padding:10px 12px;margin-top:8px}.mtip summary{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1120,7 +1121,7 @@ return `${installHint()}<h1>Hi ${esc(p.name)} 👋</h1><p class="mute" style="ma
 <h2 class="sec">Every day</h2><div class="daily">
 <div class="card drow"><span class="ico2">🧩</span><div><h3>Daily challenge #${dayNo()}</h3><small class="mute">${p.daily.dc===t?'Done today. New puzzles tomorrow.':'5 quick puzzles, the same for everyone today'}</small></div><button class="btn" data-game="daily">${p.daily.dc===t?'Replay':'Play'}</button></div>
 <div class="card drow"><span class="ico2">🔁</span><div><h3>Daily review</h3><small class="mute">${!reviewOk?'Finish a lesson to unlock':due?`Fix ${due} past mistake${due>1?'s':''}`:p.daily.review===t?'Done today':'5 questions from lessons you have done'}</small></div><button class="btn" id="review" ${reviewOk?'':'disabled'}>Go</button></div>
-<div class="card drow"><span class="ico2">🎁</span><div><h3>Free daily coins</h3><small class="mute">${p.daily.chest===t?'Come back tomorrow':'Open once a day'}</small></div><button class="btnc" id="chest" ${p.daily.chest===t?'disabled':''}>Open</button></div></div>
+<div class="card drow"><span class="ico2">🎁</span><div><h3>Free daily coins</h3><small class="mute">${p.daily.chest===t?'Come back tomorrow':'Open once a day'}</small></div><button class="btnc" id="chest" ${p.daily.chest===t?'disabled':''}>Open</button></div><div class="card drow"><span class="ico2">🧮</span><div><h3>Quick maths tips</h3><small class="mute">Percentages, discounts, interest and fast mental tricks</small></div><button class="btn2" data-tab="maths">Open</button></div></div>
 <h2 class="sec">Go further</h2><div class="grid">
 <div class="card"><h3>🌍 Real-world missions</h3><p class="mute" style="margin:6px 0 12px">Use what you learn at home or in a shop. A parent approves it for 50 coins.</p><button class="btn2" data-tab="missions">See missions</button></div>
 <div class="card"><h3>🎯 Pro track</h3><p class="mute" style="margin:6px 0 12px">${proOpen()?'Case interviews, maths sprints and puzzles used by top consulting firms.':'Unlocks after Stage 1 of Critical thinking. Case interviews and harder puzzles.'}</p><button class="btn2" data-tab="pro">Open</button></div></div>`}
@@ -1278,14 +1279,15 @@ if(!hit)return null;const [si,at,a]=hit,s=ss[si],cap=at===0;
 opts=opts.map(k=>/^[A-Z]{2}/.test(k)||/\d/.test(k)?k:cap?k[0].toUpperCase()+k.slice(1):(/^[A-Z][a-z]/.test(k)&&!/^[A-Z]/.test(a)?k[0].toLowerCase()+k.slice(1):k));
 return {pre:s.slice(0,at),post:s.slice(at+a.length),a,opts:[a,...opts].sort(()=>Math.random()-.5),pick:null,peek:0}}
 function renderLC(hud,close){const m=Q.mz,pn=$('pn'),w=WORLDS.find(x=>x.id===Q.w),L=TL(Q.w,Q.t||1)[Q.l],g=GUIDE[Q.w],c=L.cards[m.st],txt=sym(c[1]),ss=splitS(txt),terms=keyTerms(c[0],txt);
-if(!m.lc||m.lc.st!==m.st)m.lc={st:m.st,n:1,ck:mkCheck(Q.w,Q.t||1,Q.l,m.st)};const lc=m.lc,ck=lc.ck,allIn=lc.n>=ss.length,checking=allIn&&ck&&ck.pick===null;
+if(!m.lc||m.lc.st!==m.st)m.lc={st:m.st,n:1,ck:mkCheck(Q.w,Q.t||1,Q.l,m.st)};const lc=m.lc,ck=lc.ck,allIn=lc.n>=ss.length,heard=!readOn()||lc.skip||(lc.read||0)>=ss.length,checking=allIn&&heard&&ck&&ck.pick===null;
 pn.style.setProperty('--hl',w.hex+'66');pn.style.setProperty('--hl2',w.hex);
 let low;if(!allIn)low=`<button class="btn" id="lcnext" style="justify-self:center;min-width:220px">Next line ▾ <small style="opacity:.7">${lc.n}/${ss.length}</small></button><p class="lctap">Tip: tap the card to keep reading</p>`;
+else if(!heard)low=`<button class="btn2" id="lcskip" style="justify-self:center;min-width:220px">${ck?'Skip to the quick check ▸':'Skip reading ▸'}</button><p class="lctap">${esc(g[0])} is reading the last line…</p>`;
 else if(checking)low=`<div class="ck"><small class="mute">🔑 Quick check: fill the gap to win a key</small><p>${esc(ck.pre)}<span class="gap">?</span>${esc(ck.post)}</p><div class="cko">${ck.opts.map((o,i)=>`<button data-ck="${i}">${esc(o)}</button>`).join('')}</div><button class="btn2 sm" id="lcpeek" style="justify-self:start">${ck.peek?'🙈 Hide card':'👀 Peek at the card'}</button></div>`;
 else{const ok=ck&&ck.opts[ck.pick]===ck.a;low=(ck?`<div class="ck" style="text-align:center"><div>${ok?'<span class="key">🔑</span>':''}</div><b>${ok?(ck.peek?'Key collected!':pick(['Sharp! Key collected.','Nailed it. Key collected!','Yes! Key collected.'])):'Not quite. Here it is:'}</b><p>${esc(ck.pre)}<mark>${esc(ck.a)}</mark>${esc(ck.post)}</p></div>`:'')+`<button class="btn" id="dlgok" style="justify-self:center;min-width:220px">${m.st<2?'Next idea ▶':'Final challenge ▶'}</button>`}
 pn.innerHTML=close+hud+`<div class="lc"><div class="lch"><span class="talking">${avatar(g[1],44)}</span><div class="who"><b>${g[0]}</b> · ${m.st===0?"Hey! Here's idea 1 of 3":'Idea '+(m.st+1)+' of 3'}</div><div class="lcd">${[0,1,2].map(i=>`<i class="${i<=m.st?'on':''}"></i>`).join('')}</div></div>
 <h2 class="lct">${esc(c[0])}</h2><div class="lcb${checking&&!ck.peek?' blur':''}" id="lcb">${ss.slice(0,lc.n).map((x,i)=>`<p class="ln${i===lc.n-1&&!allIn||i===lc.n-1&&lc.fresh?' new':''}${allIn||i===lc.n-1?'':' old'}">${hlTxt(x,terms)}</p>`).join('')}</div>${low}</div>`;lc.fresh=0;if(readOn()){let k=null,t,cb;
-if((lc.read||0)<lc.n){k='L'+lc.n;t=(lc.n===1&&m.st===0?"Hi, I'm "+g[0]+'.|':'')+ss[lc.n-1];const n=lc.n;cb=()=>{lc.read=Math.max(lc.read||0,n);setTimeout(()=>{if(!Q||Q.mz!==m||m.lc!==lc||lc.n!==n)return;if(lc.n<ss.length)lcNext();else renderQuiz()},450)};const ln=pn.querySelector('.ln:last-child');if(ln)ln.classList.add('reading')}
+if((lc.read||0)<lc.n){k='L'+lc.n;const pm=P(),met=pm.met=pm.met||{},hi=lc.n===1&&m.st===0&&!met[g[0]];if(hi){met[g[0]]=1;save()}t=(hi?"Hi, I'm "+g[0]+'.|':'')+ss[lc.n-1];const n=lc.n;cb=()=>{lc.read=Math.max(lc.read||0,n);setTimeout(()=>{if(!Q||Q.mz!==m||m.lc!==lc||lc.n!==n)return;if(lc.n<ss.length)lcNext();else renderQuiz()},450)};const ln=pn.querySelector('.ln:last-child');if(ln)ln.classList.add('reading')}
 else if(checking){k='C';t='Quick check. Fill the gap.|'+ck.pre+' blank '+ck.post+'|Is it:|'+ck.opts.map(o=>o+'?').join('|')}
 else if(allIn&&ck){k='R'+ck.pick;t=(ck.opts[ck.pick]===ck.a?'Yes!|':'Not quite.|')+ck.pre+' '+ck.a+' '+ck.post}
 if(k&&lc.said!==k){lc.said=k;say(t,cb)}}
@@ -1522,6 +1524,38 @@ return `<div class="card gcard" style="border-top:10px solid ${w.hex}"><small cl
 <div class="card gcard"><h3>🐠 Reef Builder</h3><p class="mute">Pick species that keep a reef alive.</p>${proOpen()?'<button class="btn" data-game="reef">Play</button>':'<span class="pill">Unlocks after Stage 1 of Critical thinking</span>'}</div>
 <div class="card gcard"><h3>💼 Case Lab</h3><p class="mute">Solve business problems like a consultant.</p><button class="btn2" data-tab="pro">Open Pro track</button></div></div>`}
 const missionLabel=id=>({pending:'Waiting for parent',done:'Done'})[P().missions[id]]||'To do';
+/* Quick maths tips: short rules, a worked example and a try-it with a hidden answer. */
+const MATHS=[
+['Percentages',[
+['💯','What a percentage means','"Per cent" means "out of 100". 25% is 25 out of every 100, the same as ¼ or 0.25.','40% of a class of 100 is 40 pupils.','What is 15% as a decimal?','0.15'],
+['🔟','Find 10% first','To find 10%, divide by 10 (move the decimal point one place left). Then build other percentages from it: 20% is double, 5% is half, 30% is three lots.','10% of $80 = $8, so 20% = $16, 5% = $4 and 15% = $12.','What is 30% of $250?','10% is $25, so 30% = $75'],
+['1️⃣','Find 1% for awkward numbers','1% is the number divided by 100. Then multiply: 7% is seven lots of 1%.','1% of $300 = $3, so 7% = $21.','What is 3% of $600?','1% is $6, so 3% = $18'],
+['🔄','Swap it round','x% of y is the same as y% of x. Pick the easier way.','8% of 50 = 50% of 8 = 4.','What is 4% of 75?','75% of 4 = 3'],
+['➗','What percentage is it?','Divide the part by the whole, then multiply by 100.','18 out of 24 = 18 ÷ 24 = 0.75 → 75%.','You scored 34 out of 40. What percentage?','34 ÷ 40 = 0.85 → 85%'],
+['📈','Percentage change','Change ÷ starting amount × 100. Always divide by where you started.','A price goes from $50 to $60: change $10 ÷ $50 = 20% rise.','Shares fall from $200 to $150. What % fall?','$50 ÷ $200 = 25% fall'],
+['⚠️','Up then down is not even','A 50% fall needs a 100% rise to get back. Percentages work on the new amount each time.','$100 −50% = $50. $50 +50% = $75, not $100.','$200 rises 10%, then falls 10%. Where does it end?','$220, then $198']]],
+['Shopping & money',[
+['🏷️','Discounts','Sale price = price × (100% − discount). 20% off means you pay 80%.','20% off $45: 10% is $4.50, so 20% is $9 → pay $36.','A $60 jacket is 25% off. What do you pay?','25% is $15 → $45'],
+['🧾','Adding tax or a tip','Price × (100% + rate). With 20% tax you pay 120% of the price.','$50 + 20% tax = $50 × 1.2 = $60.','A $40 meal with a 15% tip costs?','10% $4 + 5% $2 = $6 → $46'],
+['⚖️','Best value: unit price','Divide the price by the amount to compare like with like.','500 g for $3 = $0.60 per 100 g. 750 g for $4.20 = $0.56 per 100 g. The bigger pack wins.','6 cans for $4.20 or 10 for $6.50?','$0.70 vs $0.65 each: 10 for $6.50'],
+['💹','Profit and margin','Profit = selling price − cost. Margin = profit ÷ selling price × 100.','Cost $6, sell for $10: profit $4, margin 40%.','Cost $15, sell for $20. Margin?','$5 ÷ $20 = 25%']]],
+['Saving & interest',[
+['🏦','Simple interest','Interest = amount × rate × years. You earn the same each year.','$1,000 at 5% for 3 years = $50 × 3 = $150.','$500 at 4% for 2 years earns?','$20 a year → $40'],
+['❄️','Compound interest','Each year you earn interest on your interest too. Multiply by (1 + rate) each year.','$1,000 at 10%: $1,100 after 1 year, $1,210 after 2 years.','$100 at 10% for 3 years becomes?','$110 → $121 → $133.10'],
+['7️⃣2️⃣','Rule of 72','Years to double your money ≈ 72 ÷ yearly growth rate.','At 6% a year, money doubles in about 72 ÷ 6 = 12 years.','At 9% a year, about how long to double?','72 ÷ 9 = 8 years'],
+['🎈','Inflation','If prices rise 3% a year, money in a jar buys about 3% less each year. Savings need to grow faster than inflation to keep up.','At 3% inflation, $100 of shopping costs about $103 next year.','Savings earn 2% but prices rise 5%. Better or worse off?','Worse off, by about 3% a year']]],
+['Fractions, ratios & averages',[
+['🍕','Fractions, decimals, percentages','½ = 0.5 = 50%. ¼ = 0.25 = 25%. ⅕ = 0.2 = 20%. ⅒ = 0.1 = 10%. ⅓ ≈ 0.33 ≈ 33%.','¾ of $40 = $30 (a quarter is $10).','What is ⅖ as a percentage?','⅕ is 20%, so ⅖ = 40%'],
+['🔗','Ratios','Add the parts, find one part, then multiply.','Share $30 in the ratio 2:1. 3 parts, so one part is $10: $20 and $10.','Share $50 in the ratio 3:2.','5 parts of $10 → $30 and $20'],
+['📊','Mean, median, mode','Mean: add up and divide by how many. Median: the middle value in order. Mode: the most common. A few huge values pull the mean up but not the median.','Pocket money 2, 3, 3, 4, 13: mean 5, median 3, mode 3.','Find the mean of 4, 6, 8, 10.','28 ÷ 4 = 7']]],
+['Fast mental tricks',[
+['✖️','Times 5 and 25','×5: times 10, then halve. ×25: times 100, then quarter.','48 × 5 = 480 ÷ 2 = 240. 16 × 25 = 1,600 ÷ 4 = 400.','What is 36 × 5?','360 ÷ 2 = 180'],
+['9️⃣','Times 9 and 11','×9: times 10, take one away. ×11 for two digits: add the digits and put the sum in the middle.','14 × 9 = 140 − 14 = 126. 32 × 11 = 3(5)2 = 352.','What is 43 × 11?','4(7)3 = 473'],
+['🎯','Round, then fix','Round to an easy number, then adjust.','$4.99 × 6 = ($5 × 6) − ($0.01 × 6) = $30 − $0.06 = $29.94.','$1.98 × 5?','($2 × 5) − ($0.02 × 5) = $10 − $0.10 = $9.90'],
+['🧮','Estimate first','Round to one or two figures to check an answer is sensible before trusting a calculator.','312 × 48 ≈ 300 × 50 = 15,000, so 14,976 looks right.','Roughly, 618 × 21?','≈ 600 × 20 = 12,000'],
+['🔢','Big numbers','Thousand = 1,000 (3 zeros). Million = 1,000,000 (6). Billion = 1,000,000,000 (9). A billion is a thousand millions.','$2.5m = $2,500,000. $3bn = $3,000 million.','How many millions in $4.2bn?','4,200 million']]]];
+function vMaths(){return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>🧮 Quick maths tips</h1><p class="mute" style="max-width:62ch">Short rules you can use in a shop, with savings or in a lesson. Try each one, then tap to check.</p>`+
+MATHS.map(([sec,tips])=>`<h2 class="sec">${esc(sec)}</h2><div class="grid">${tips.map(([ico,t,rule,ex,q,a])=>`<div class="card mtip"><h3>${ico} ${esc(t)}</h3><p style="margin:6px 0">${esc(sym(rule))}</p><p class="mute" style="margin:6px 0"><b>Example:</b> ${esc(sym(ex))}</p><details><summary><b>Try it:</b> ${esc(sym(q))}</summary><p style="margin:6px 0 0"><b>Answer:</b> ${esc(sym(a))}</p></details></div>`).join('')}</div>`).join('')}
 function vMissions(){const p=P();return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>Real-world missions</h1><p style="max-width:62ch">Learning sticks when you use it. Do a mission in real life, tap "I did it", then ask a parent to approve it in the Family tab for <b>50 coins + 30 XP</b>.</p>
 <div class="grid">${WORLDS.map(w=>`<div class="card" style="border-top:10px solid ${w.hex}"><h3>${w.ico} ${w.tag}</h3>${MISSIONS.filter(m=>m[1]===w.id).map(m=>{const s=p.missions[m[0]];return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><p style="margin:0 0 8px">${esc(sym(m[2]))}</p>${s==='done'?'<span class="pill" style="background:var(--ok);color:#fff">Approved</span>':s==='pending'?'<span class="pill">Waiting for a parent</span> <button class="btn2" data-undo="'+m[0]+'" style="min-height:36px;padding:4px 10px">Undo</button>':`<button class="btn2" data-mis="${m[0]}">I did it</button>`}</div>`}).join('')}</div>`).join('')}</div>`}
 const rwNav=v=>`<div class="seg rwnav"><button class="${v==='badges'?'on':''}" data-tab="badges">🏆 Badges & leaderboard</button><button class="${v==='shop'?'on':''}" data-tab="shop">🛍️ Shop</button></div>`;
@@ -2219,7 +2253,7 @@ function closeOv(){clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=
 function setStage(){let n=1;try{if(Q&&Q.t&&!$('ov').hidden)n=Q.t;else if(view==='junior')n=0;else if(view==='world'&&worldId)n=tierSel&&tierSel<=MAXT?tierSel:curTier(worldId);else n=Math.max(...WORLDS.map(w=>curTier(w.id)))}catch(e){}document.documentElement.dataset.stage=n}
 function renderView(){const m=$('main');if(!P()){m.innerHTML='';return}
 if(view==='world'&&!worldId)view='map';
-m.innerHTML=({friends:vFriends,settings:vSettings,junior:vJunior,map:vMap,world:vWorld,pro:vPro,arcade:vArcade,missions:vMissions,badges:vBadges,shop:vShop,family:vFamily})[view]();setStage()}
+m.innerHTML=({friends:vFriends,settings:vSettings,junior:vJunior,map:vMap,world:vWorld,pro:vPro,arcade:vArcade,missions:vMissions,maths:vMaths,badges:vBadges,shop:vShop,family:vFamily})[view]();setStage()}
 function go(v){const pp=P();if(pp){if(ageOf(pp)==='jr'&&(v==='map'||v==='arcade'))v='junior';if(ageOf(pp)!=='jr'&&v==='junior')v='map'}view=v;if(v!=='family')parentOK=false;renderHud();renderView();scrollTo(0,0)}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-world],[data-grand],[data-jsay]');if(!t)return;const d=t.dataset,p=P();
@@ -2248,6 +2282,7 @@ if(d.mv){mzMove(d.mv);return}
 if(t.id==='mzgo'){Q.mz.intro=0;sStart();music('calm');save();renderQuiz();return}
 if(t.id==='rd'){const p=P();p.read=!readOn();save();if(!p.read)hush();if(G&&G.type==='jr'){G.said='';renderJr();return}if(G&&G.type==='jrstory'){G.said='';renderStory();return}if(!Q)return;if(p.read){if(Q.mz&&Q.mz.lc)Q.mz.lc.said='';Q.said='';if(Q.mz&&Q.mz.mg)Q.mz.mg.said=0}renderQuiz();return}
 if(t.id==='lcnext'){lcNext();return}
+if(t.id==='lcskip'&&Q&&Q.mz&&Q.mz.lc){Q.mz.lc.skip=1;hush();save();renderQuiz();return}
 if(t.id==='lcpeek'){const ck=Q.mz.lc.ck;ck.peek=ck.peek?0:1;save();renderQuiz();return}
 if(d.ck!==undefined&&Q.mz&&Q.mz.lc&&Q.mz.lc.ck&&Q.mz.lc.ck.pick===null){const m=Q.mz,ck=m.lc.ck,j=+d.ck;if(ck.opts[j]===ck.a){ck.pick=j;if(!ck.peek)m.keys=(m.keys||0)+1;sGood();save();renderQuiz()}else{ck.pick=j;t.classList.add('wrong');sBad();setTimeout(()=>{if(Q&&Q.mz===m){save();renderQuiz()}},650)}return}
 if(t.id==='dlgok'){const m=Q.mz;if(!mzAt())return;clearInterval(typeT);if(m.st<2){m.st++;sGood()}else{m.mg=mgInit();if(!m.mg)m.st=3}save();renderQuiz();return}
