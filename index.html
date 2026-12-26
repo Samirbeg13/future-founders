@@ -964,7 +964,7 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='47';
+const APPV='48';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
 const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}">${readOn()?'🔊':'🔇'}</button>`:'';
@@ -2472,7 +2472,11 @@ if(Q){openOv();renderQuiz()}else if(G){openOv();if(G.type==='fallacy'&&G.state==
 else if(['market','stand','fallacy','ai','reef','puz'].includes(G.type))renderGame();else if(G.type==='grand')gGrand();else if(G.type==='cert')showCert(G.kind);else if(G.type==='switch')vSwitch();else if(G.type==='setup')vSetup();else if(G.type==='jr')renderJr();else if(G.type==='jrstory')renderStory();else if(G.type==='jrstick')jrStick();else if(G.type==='pay')gate('lesson',99,99,G.what);else if(G.type==='duel')gDuel();else if(G.type==='consent')vConsent();else if(G.type==='faq')vFaq();else if(['fadd','fcode','fpick','fintro','fsend','fres','fland'].includes(G.type)){$('ov').hidden=true;G=null}}
 if(S.players.length&&!S.parent.consent){vConsent();return}const fl=/ff=/.test(location.hash);fBoot();if(!d.view&&!Q&&!G&&!fl&&S.players.length>1&&$('ov').hidden)vSwitch()}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inFrame){navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
-const hadSW=!!navigator.serviceWorker.controller;let swNew=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||swNew)return;swNew=1;const tryReload=()=>{if($('ov').hidden&&!($('mtsheet')&&!$('mtsheet').hidden)){location.reload();return true}};if(!tryReload()){const iv=setInterval(()=>{if(tryReload())clearInterval(iv)},3000)}})}
+const hadSW=!!navigator.serviceWorker.controller;let swNew=0;
+const swGo=()=>{if(swNew)return;swNew=1;const tryReload=()=>{if($('ov').hidden&&!($('mtsheet')&&!$('mtsheet').hidden)){save();location.reload();return true}};if(!tryReload()){const iv=setInterval(()=>{if(tryReload())clearInterval(iv)},3000)}};
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)swGo()});
+navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='ff-update'){if(e.ports&&e.ports[0])e.ports[0].postMessage('ok');if(hadSW)swGo()}});
+setInterval(()=>{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})},30*60*1000)}
 try{navigator.storage?.persist?.()}catch(e){}
 setTimeout(()=>{if(S&&S.settings&&S.settings.nat!==false)natLoad()},800);
 if(/[?&]fftest\b/.test(location.search))window.__ff={mgen:()=>[MGEN,MATHS],mgInit:()=>mgInit(),GUIDE,avatar,NAT,say,voiceLines,clipId,natPieces,fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz,newMz};
