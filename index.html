@@ -892,13 +892,21 @@ const lvl=xp=>{let n=1;while(xp>=40*n*(n+1))n++;return n};
 const title=n=>TITLES[Math.min(n-1,TITLES.length-1)];
 
 /* ================= AUDIO / FX ================= */
-/* AUDIO: one shared audio engine. iPhones only allow sound after a tap, and mute web audio on silent unless the page asks for "playback", so both are handled on the first touch. */
-let ac=null,sfxBus,musBus,noiseBuf;
-function audio(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();const comp=ac.createDynamicsCompressor(),mst=ac.createGain();mst.gain.value=.9;mst.connect(comp);comp.connect(ac.destination);sfxBus=ac.createGain();sfxBus.connect(mst);musBus=ac.createGain();musBus.gain.value=.0001;musBus.connect(mst);const n=Math.floor(ac.sampleRate*.5);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<n;k++)d[k]=Math.random()*2-1}
+/* AUDIO: one shared audio engine. iPhones only allow sound after a tap, and mute web audio when the silent switch is on unless the page
+   asks for "playback" (newer iPhones: audioSession; older ones: a short silent clip played by an <audio> element on a tap). iPhones also
+   leave the engine "interrupted" after a call, another app or the screen locking; if a tap cannot wake it, a fresh engine is made. */
+let ac=null,sfxBus,musBus,noiseBuf,silEl=null,acWake=0;
+const SIL='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function audio(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new C();const comp=ac.createDynamicsCompressor(),mst=ac.createGain();mst.gain.value=.9;mst.connect(comp);comp.connect(ac.destination);sfxBus=ac.createGain();sfxBus.connect(mst);musBus=ac.createGain();musBus.gain.value=.0001;musBus.connect(mst);const n=Math.floor(ac.sampleRate*.5);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<n;k++)d[k]=Math.random()*2-1}
 if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch(e){return null}}
-function unlockAudio(){if(!S.settings.sound)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}}
-['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){musicStop();hush();const g=Q&&Q.mz&&Q.mz.mg;if(g&&g.ty==='sort'&&g.go&&!g.fin&&!g.pz&&!$('ov').hidden){g.pz=1;clearTimeout(mgT);renderQuiz()}}else if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
+function audioReset(){try{musicStop();natStop();const old=ac;ac=null;NAT.cache.clear();if(old)old.close().catch(()=>{})}catch(e){ac=null}}
+function unlockAudio(){if(S.settings.mute||(!S.settings.sound&&!readOn()&&S.settings.music===false))return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+try{if(!silEl){silEl=new Audio(SIL);silEl.setAttribute('playsinline','');silEl.preload='auto';silEl.onended=()=>{silEl.ok=1}}if(!silEl.ok&&silEl.paused){silEl.currentTime=0;const pr=silEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
+if(ac&&ac.stale&&ac.state!=='running')audioReset();
+const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
+if(a.state!=='running'&&!a.chk){a.chk=1;setTimeout(()=>{a.chk=0;if(a.state!=='running')a.stale=1},400)}}
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){musicStop();hush();if(silEl)silEl.ok=0;const g=Q&&Q.mz&&Q.mz.mg;if(g&&g.ty==='sort'&&g.go&&!g.fin&&!g.pz&&!$('ov').hidden){g.pz=1;clearTimeout(mgT);renderQuiz()}}else if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 function tone(f,d=.12,type='sine',when=0,v=.12,slide=0){if(!S.settings.sound||S.settings.mute)return;const a=audio();if(!a)return;try{const t=a.currentTime+when+.005,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+d+.03)}catch(e){}}
 function noise(d=.15,when=0,v=.1,freq=1200,q=.8){if(!S.settings.sound||S.settings.mute)return;const a=audio();if(!a)return;try{const t=a.currentTime+when+.005,src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=noiseBuf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t);src.stop(t+d+.03)}catch(e){}}
 /* Sound kit */
@@ -964,7 +972,7 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='49';
+const APPV='50';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
 const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}">${readOn()?'🔊':'🔇'}</button>`:'';
@@ -2313,7 +2321,7 @@ const FAQ=[['Getting started',[
 ['We got a new phone. Can we move our progress?','Not yet. Progress is saved on each device. Family accounts with backup and sync are coming, so progress can follow you.'],
 ['Are the certificates real qualifications?','They are awards inside the game that show what your child has mastered. They are not formal qualifications.']]],
 ['Fixing problems',[
-['There is no sound','Check that <b>Mute</b> is off in Settings and your volume is up. On iPhone, also check the silent switch on the side of the phone.'],
+['There is no sound','Check that <b>Mute</b> is off in Settings, <b>Sound effects</b> is on and your volume is up. Sound plays even with the iPhone silent switch on. If it stops after a phone call or switching apps, tap the screen once and it comes back. Still nothing? Close the app fully and open it again.'],
 ['The reading voice sounds robotic','Switch on <b>Natural voices</b> in ⚙️ Settings, under Voice. Buddy and Bestie then read with recorded natural voices. If a line still sounds robotic, it has no recording yet and the phone voice is reading it: tap <b>Get nicer voices</b> in Settings to improve the phone voice too.'],
 ['How do I get the latest version?','Updates arrive automatically. If something looks old, close the app fully and open it again.'],
 ['Something isn\'t working','Close the app fully and reopen it. If it still happens, email <a href="mailto:kitelightstudios@gmail.com">kitelightstudios@gmail.com</a> and tell us what you were doing so we can fix it.']]]];
