@@ -147,7 +147,7 @@
   let pushT = null;
 
   const A = window.FF_ACC = {
-    on, get user() { return st.user; },
+    on, get user() { return st.user; }, get synced() { return st.synced; },
     full() { return !C.paywall || hasAccess(st.ent); },
     // Is this content in the free plan?
     free(kind, a, b) {
@@ -168,7 +168,7 @@
     dirty() { if (!on() || !st.user) return; clearTimeout(pushT); pushT = setTimeout(A.push, 4000); },
     async push() {
       if (!st.user) return;
-      try { const S = G().get(); await B.push(st.user.id, S, S.players.map(p => ({ name: p.name, age: p.age || 'mid' }))); st.synced = new Date().toISOString(); keep(); }
+      try { try { const f = await B.family(); if (f && f.save) G().mergeIn(f.save); } catch (e) {} const S = G().get(); await B.push(st.user.id, S, S.players.map(p => ({ name: p.name, age: p.age || 'mid' }))); st.synced = new Date().toISOString(); keep(); }
       catch (e) { /* offline: try again on the next save */ }
     },
     async checkAdmin() { if (!st.user) { st.admin = false; return; } try { st.admin = !!(await B.isAdmin()); } catch (e) { /* offline: keep the last answer */ } keep(); },
@@ -183,9 +183,9 @@
         st.user = u; await A.refreshEnt(); await A.checkAdmin();
         const f = await B.family(), mine = G().get();
         const cloudHas = f && f.save && f.save.players && f.save.players.length;
-        if (cloudHas && (!mine.players.length || (f.save_updated_at && (!st.synced || f.save_updated_at > st.synced) && !(mine.updatedAt && st.synced && mine.updatedAt > st.synced)))) {
-          G().apply(f.save); st.synced = f.save_updated_at; keep(); G().toast('Progress updated from your account.');
-        } else if (mine.updatedAt && (!st.synced || mine.updatedAt > st.synced)) A.push();
+        // Merge person by person: each player keeps their newest progress, from this device or the account.
+        if (cloudHas && !mine.players.length) { G().apply(f.save); st.synced = f.save_updated_at; keep(); G().toast('Progress loaded from your account.'); }
+        else { if (cloudHas && G().mergeIn(f.save)) G().toast('Progress updated from your account.'); A.push(); }
         G().refresh();
       } catch (e) { /* offline: keep going with what we have */ }
     },
@@ -199,7 +199,7 @@ ${ui.choice ? `<div class="fb" style="margin:0 0 12px"><b>This account already h
 <form id="accredeem" class="row"><input id="acccode2" maxlength="32" placeholder="Gift or access code" aria-label="Gift or access code" autocapitalize="characters" style="flex:1 1 160px;text-transform:uppercase"><button class="btn2" ${ui.busy ? 'disabled' : ''}>Redeem</button></form>
 ${ui.msg ? `<p class="${ui.err ? '' : 'mute'}" style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:800' : ''}" role="status">${esc(ui.msg)}</p>` : ''}
 ${st.admin ? `<div class="fb" style="margin:12px 0 0"><b>🛠️ You are an admin</b><p class="mute" style="margin:4px 0 8px">Give free access, make gift codes and see family numbers.</p><button class="btn" id="accadmin">Open admin tools</button></div>` : ''}
-<div class="row" style="margin-top:12px"><button class="btn2" id="accsync">Sync now</button><button class="btn2" id="accout">Sign out</button><button class="btn2" id="accdel">Delete account</button></div></div>`;
+${ui.outAsk ? `<div class="fb" style="margin:12px 0 0"><b>Sign out of this device?</b><p style="margin:6px 0 10px">Everyone's progress stays saved in your account either way.</p><div style="display:grid;gap:8px"><button class="btn" id="accoutkeep">Sign out, keep progress on this device</button><button class="btn2" id="accoutwipe">Sign out and remove progress from this device</button><button class="btn2" id="accoutno">Cancel</button></div></div>` : ''}<div class="row" style="margin-top:12px"><button class="btn2" id="accsync">Sync now</button><button class="btn2" id="accout">Sign out</button><button class="btn2" id="accdel">Delete account</button></div></div>`;
       return `<div class="card" id="acccard"><h3>👤 Family account</h3><p class="mute" style="margin:6px 0 10px">Sign in to keep progress safe, use it on other devices${C.paywall ? ' and unlock full access' : ''}. For anyone 18 or over (or a parent or guardian). We store your email and each learner's nickname and progress. No passwords: we email you a code.</p>
 ${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type="email" autocomplete="email" required placeholder="Your email" aria-label="Your email" value="${esc(ui.email)}" style="flex:1 1 200px"><button class="btn" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Sending…' : 'Email me a code'}</button></form>`
         : `<p style="margin:0 0 8px">We sent a code to <b>${esc(ui.email)}</b>. It comes from <b>${esc(C.mailFrom||'Future Founders')}</b>. Check your inbox (and spam). Questions? Email <a href="mailto:${esc(C.contact||'')}">${esc(C.contact||'')}</a>, not the sign-in address.</p><form id="accverify" class="row"><input id="accotp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="Code" aria-label="Code from the email" style="flex:1 1 140px;letter-spacing:.2em;font-weight:800"><button class="btn" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Checking…' : 'Sign in'}</button></form><button class="btn2 sm" id="accback" style="margin-top:8px">Use a different email</button>`}
@@ -228,7 +228,10 @@ ${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type=
       if (!t || !on()) return false;
       const id = t.id, done = () => { ui.busy = false; G().refresh(); };
       if (id === 'accback') { ui.step = 'email'; ui.msg = ''; G().refresh(); return true; }
-      if (id === 'accout') { await B.signOut(); st.user = null; st.ent = null; st.admin = false; st.synced = null; keep(); ui.step = 'email'; ui.msg = 'Signed out. Progress stays on this device.'; ui.err = false; G().refresh(); return true; }
+      if (id === 'accout' && !ui.outAsk) { ui.outAsk = true; G().refresh(); return true; }
+      if (id === 'accoutno') { ui.outAsk = false; G().refresh(); return true; }
+      if (id === 'accoutwipe') { await A.push(); await B.signOut(); st.user = null; st.ent = null; st.admin = false; st.synced = null; keep(); ui.outAsk = false; ui.step = 'email'; ui.msg = ''; G().wipe(); G().toast('Signed out. Progress removed from this device and kept in your account.'); return true; }
+      if (id === 'accout' || id === 'accoutkeep') { ui.outAsk = false; await B.signOut(); st.user = null; st.ent = null; st.admin = false; st.synced = null; keep(); ui.step = 'email'; ui.msg = 'Signed out. Progress stays on this device.'; ui.err = false; G().refresh(); return true; }
       if (id === 'accsync') { ui.msg = 'Syncing…'; ui.err = false; G().refresh(); await A.push(); await A.refreshEnt(); ui.msg = st.synced ? 'All synced.' : 'Could not reach the server. We will try again later.'; done(); return true; }
       if (id === 'accdel') {
         if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Tap again to delete the account for good'; t.classList.add('btnc'); return true; }
@@ -250,9 +253,8 @@ ${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type=
           const otp = v('accotp').replace(/\s/g, ''); ui.busy = true; G().refresh();
           st.user = await B.verify(ui.email, otp); keep(); try { dispatchEvent(new Event('ff-signed-in')); } catch (e) {} await A.refreshEnt(); await A.checkAdmin();
           const fam = await B.family(), mine = G().get(), cloudN = fam && fam.save && fam.save.players ? fam.save.players.length : 0;
-          if (cloudN && mine.players.length) ui.choice = { save: fam.save, at: fam.save_updated_at, n: cloudN };
-          else if (cloudN) { G().apply(fam.save); st.synced = fam.save_updated_at; keep(); }
-          else await A.push();
+          if (cloudN && !mine.players.length) { G().apply(fam.save); st.synced = fam.save_updated_at; keep(); }
+          else { if (cloudN) G().mergeIn(fam.save); await A.push(); }
           ui.step = 'email'; ui.msg = 'Signed in. ' + A.planText() + '.'; ui.err = false;
         }
         else if (f.id === 'accredeem') {
