@@ -6,7 +6,7 @@ window.FF_CONFIG = {
   contact: 'kitelightstudios@gmail.com',   // where parents send questions (a real inbox)
   mailFrom: 'noreply@kitelightstudios.com', // sign-in codes come from here (send-only: replies are not read)
 
-  accounts: false,   // true = show "Sign in" in the Family area and sync progress to the cloud
+  accounts: true,   // true = show "Sign in" in the Family area and sync progress to the cloud
   paywall: false,    // true = lock content outside the free plan for families without access
   friendsFinder: true,  // true = "Find a friend" by friend code in the Friends tab (needs supabase/friends.sql; see ACCOUNTS.md)
 
