@@ -165,14 +165,15 @@
       try { const S = G().get(); await B.push(st.user.id, S, S.players.map(p => ({ name: p.name, age: p.age || 'mid' }))); st.synced = new Date().toISOString(); keep(); }
       catch (e) { /* offline: try again on the next save */ }
     },
+    async checkAdmin() { if (!st.user) { st.admin = false; return; } try { st.admin = !!(await B.isAdmin()); } catch (e) { /* offline: keep the last answer */ } keep(); },
     async refreshEnt() { if (!st.user) return; try { st.ent = await B.entitlement(); keep(); } catch (e) {} },
     // On start: check the session, fetch access, and take newer progress from the cloud.
     async boot() {
       if (!on()) return;
       try {
         const u = await B.session();
-        if (!u) { if (st.user) { st.user = null; st.ent = null; keep(); G().refresh(); } return; }
-        st.user = u; await A.refreshEnt();
+        if (!u) { if (st.user) { st.user = null; st.ent = null; st.admin = false; keep(); G().refresh(); } return; }
+        st.user = u; await A.refreshEnt(); await A.checkAdmin();
         const f = await B.family(), mine = G().get();
         const cloudHas = f && f.save && f.save.players && f.save.players.length;
         if (cloudHas && (!mine.players.length || (f.save_updated_at && (!st.synced || f.save_updated_at > st.synced) && !(mine.updatedAt && st.synced && mine.updatedAt > st.synced)))) {
@@ -190,6 +191,7 @@
 ${ui.choice ? `<div class="fb" style="margin:0 0 12px"><b>This account already has saved progress.</b><p style="margin:6px 0 10px">Which do you want to keep? The other one will be replaced.</p><div class="row"><button class="btn" id="acccloud">Use the account's progress (${ui.choice.n} player${ui.choice.n === 1 ? '' : 's'})</button><button class="btn2" id="acclocal">Use this device's progress</button></div></div>` : ''}
 <form id="accredeem" class="row"><input id="acccode2" maxlength="32" placeholder="Gift or access code" aria-label="Gift or access code" autocapitalize="characters" style="flex:1 1 160px;text-transform:uppercase"><button class="btn2" ${ui.busy ? 'disabled' : ''}>Redeem</button></form>
 ${ui.msg ? `<p class="${ui.err ? '' : 'mute'}" style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:800' : ''}" role="status">${esc(ui.msg)}</p>` : ''}
+${st.admin ? `<div class="fb" style="margin:12px 0 0"><b>🛠️ You are an admin</b><p class="mute" style="margin:4px 0 8px">Give free access, make gift codes and see family numbers.</p><button class="btn" id="accadmin">Open admin tools</button></div>` : ''}
 <div class="row" style="margin-top:12px"><button class="btn2" id="accsync">Sync now</button><button class="btn2" id="accout">Sign out</button><button class="btn2" id="accdel">Delete account</button></div></div>`;
       return `<div class="card" id="acccard"><h3>👤 Family account</h3><p class="mute" style="margin:6px 0 10px">Sign in to keep progress safe, use it on other devices${C.paywall ? ' and unlock full access' : ''}. Grown-ups only. We store your email and your children's nicknames and progress. No passwords: we email you a code.</p>
 ${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type="email" autocomplete="email" required placeholder="Parent's email" aria-label="Parent's email" value="${esc(ui.email)}" style="flex:1 1 200px"><button class="btn" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Sending…' : 'Email me a code'}</button></form>`
@@ -208,7 +210,7 @@ ${ui.msg ? `<p style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:80
       if (!t || !on()) return false;
       const id = t.id, done = () => { ui.busy = false; G().refresh(); };
       if (id === 'accback') { ui.step = 'email'; ui.msg = ''; G().refresh(); return true; }
-      if (id === 'accout') { await B.signOut(); st.user = null; st.ent = null; st.synced = null; keep(); ui.step = 'email'; ui.msg = 'Signed out. Progress stays on this device.'; ui.err = false; G().refresh(); return true; }
+      if (id === 'accout') { await B.signOut(); st.user = null; st.ent = null; st.admin = false; st.synced = null; keep(); ui.step = 'email'; ui.msg = 'Signed out. Progress stays on this device.'; ui.err = false; G().refresh(); return true; }
       if (id === 'accsync') { ui.msg = 'Syncing…'; ui.err = false; G().refresh(); await A.push(); await A.refreshEnt(); ui.msg = st.synced ? 'All synced.' : 'Could not reach the server. We will try again later.'; done(); return true; }
       if (id === 'accdel') {
         if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Tap again to delete the account for good'; t.classList.add('btnc'); return true; }
@@ -217,6 +219,7 @@ ${ui.msg ? `<p style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:80
       }
       if (id === 'acccloud' && ui.choice) { G().apply(ui.choice.save); st.synced = ui.choice.at; keep(); ui.choice = null; ui.msg = 'Loaded the progress from your account.'; done(); return true; }
       if (id === 'acclocal' && ui.choice) { ui.choice = null; await A.push(); ui.msg = "Saved this device's progress to your account."; done(); return true; }
+      if (id === 'accadmin' && st.admin) { location.href = 'admin.html' + (C.mock ? '?ffmock' : ''); return true; }
       if (id === 'paygo') { G().goFamily(); return true; }
       return false;
     },
@@ -227,7 +230,7 @@ ${ui.msg ? `<p style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:80
         if (f.id === 'accemail') { ui.busy = true; ui.email = v('accem').trim(); ui.msg = ''; G().refresh(); await B.sendCode(ui.email); ui.step = 'code'; ui.msg = ''; ui.err = false; }
         else if (f.id === 'accverify') {
           const otp = v('accotp').replace(/\s/g, ''); ui.busy = true; G().refresh();
-          st.user = await B.verify(ui.email, otp); keep(); await A.refreshEnt();
+          st.user = await B.verify(ui.email, otp); keep(); await A.refreshEnt(); await A.checkAdmin();
           const fam = await B.family(), mine = G().get(), cloudN = fam && fam.save && fam.save.players ? fam.save.players.length : 0;
           if (cloudN && mine.players.length) ui.choice = { save: fam.save, at: fam.save_updated_at, n: cloudN };
           else if (cloudN) { G().apply(fam.save); st.synced = fam.save_updated_at; keep(); }
