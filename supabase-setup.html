@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Future Founders: database setup</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#faf7f0;color:#1b1d24}h1{font-size:24px}.card{background:#fff;border:2px solid #e8e1d3;border-radius:16px;padding:16px;margin:14px 0}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:#ffc93c;cursor:pointer}small{color:#666}.ok{color:#14945a;font-weight:700}</style></head><body>
+<h1>Database setup (for the grown-up setting up accounts)</h1>
+<p>Copy each part, paste it into the Supabase <b>SQL Editor</b> and tap <b>Run</b>. Do part 1 first, then part 2 in a <b>new query</b>.</p>
+<div class="card"><b>Part 1: family accounts</b><br><small>supabase/schema.sql</small><br><br><button data-f="supabase/schema.sql">Copy part 1</button> <span></span></div>
+<div class="card"><b>Part 2: find a friend</b><br><small>supabase/friends.sql</small><br><br><button data-f="supabase/friends.sql">Copy part 2</button> <span></span></div>
+<script>document.querySelectorAll('button[data-f]').forEach(b=>{const out=b.nextElementSibling;let txt='';fetch(b.dataset.f,{cache:'no-cache'}).then(r=>r.text()).then(t=>{txt=t});
+b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);out.className='ok';out.textContent='Copied ('+txt.split('\n').length+' lines). Now paste it in Supabase.'}catch(e){out.textContent='Could not copy. Try again.'}}})</script>
+</body></html>
