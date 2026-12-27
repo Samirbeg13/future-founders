@@ -884,8 +884,12 @@ function newPlayer(name){return migrate({id:'p'+Date.now()+Math.floor(Math.rando
 function leagueNews(){const p=P();ensureWeek(p);const L=p.league.last;if(L&&!L.seen){L.seen=true;checkBadges();save();setTimeout(()=>toast(L.to>L.from?`Promoted to ${DIVS[L.to][0]} league! You finished #${L.rk} (+${L.coins} coins).`:L.to<L.from?`You finished #${L.rk} and dropped to ${DIVS[L.to][0]}. New week, new chance!`:`Last week you finished #${L.rk} in ${DIVS[L.to][0]}.${L.coins?' +'+L.coins+' coins.':''}`),900)}}
 function migrate(p){p.tested=p.tested||{};p.eq=p.eq||{c:'teal',h:'none',a:'none'};p.eq.f=p.eq.f||'smile';p.eq.o=p.eq.o||'tee';p.owned=p.owned||[];['f:smile','o:tee'].forEach(k=>{if(!p.owned.includes(k))p.owned.push(k)});p.jr=p.jr||{done:{},stars:{}};if(!AGES[p.age])p.age=p.junior?'jr':'mid';p.junior=p.age==='jr';p.miss=p.miss||{};p.cases=p.cases||{};p.pro=p.pro||{};if(!p.mode)p.mode=p.track==='pro'?'challenge':'assist';delete p.track;return p}
 const challenge=()=>P().mode==='challenge';
-function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
-function save(){try{S.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.FF_ACC)FF_ACC.dirty()}
+/* Progress lives on this device. A backup copy is kept beside it, and the lesson in progress is saved too (RUNK), so a reload, an update
+   or the phone closing the app never loses work: the app carries on from the same step. */
+const RUNK='futureFounders.run';
+function load(){for(const k of [KEY,KEY+'.bak']){try{const r=localStorage.getItem(k);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.players))return d}}catch(e){}}return null}
+function saveRun(){try{if(Q&&Q.kind==='level'&&Q.step!=='end'&&S&&S.cur)localStorage.setItem(RUNK,JSON.stringify({pid:S.cur,at:Date.now(),Q}));else localStorage.removeItem(RUNK)}catch(e){}}
+function save(){try{S.updatedAt=new Date().toISOString();const j=JSON.stringify(S);localStorage.setItem(KEY,j);localStorage.setItem(KEY+'.bak',j)}catch(e){}saveRun();if(window.FF_ACC)FF_ACC.dirty()}
 const P=()=>S.players.find(p=>p.id===S.cur);
 const sym=t=>String(t).replace(/\$/g,S.settings.sym);
 const money=n=>{const neg=n<0;n=Math.abs(n);const s=n>=100?Math.round(n).toLocaleString():n.toFixed(2).replace(/\.00$/,'');return (neg?'−':'')+S.settings.sym+s};
@@ -974,7 +978,7 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{if(ac&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)ac.stale=1;setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='57';
+const APPV='58';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
 const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd${readOn()?'':' off'}" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}" title="Read to me">🗣️</button>`:'';
@@ -1391,7 +1395,7 @@ function startProve(w,t){if(!tierOpen(w,t)||!hasT(t))return;if(!gate('prove',t,0
 const taken=new Set(per.map(x=>x.join())),rest=shuffle(L.slice(0,CORE).flatMap((Lv,l)=>Lv.qs.map((_,i)=>[w,l,t,i]))).filter(x=>!taken.has(x.join())).slice(0,2);
 Q={kind:'prove',w,t,step:'q',bi:1,qi:0,res:[],combo:0,xp:0,ans:null,cut:[],second:false,fiftyFree:0,items:shuffle([...per,...rest]).map(x=>mkItem(...x))};openOv();renderQuiz()}
 const qOf=it=>TL(it.w,it.t||1)[it.l].qs[it.i];
-function renderQuiz(){const pn=$('pn');setStage();const close='<button class="x" data-close aria-label="Close">✕</button>';if(Q&&Q.mz&&Q.mz.rv!=null&&Q.kind==='level')return renderRV(close);
+function renderQuiz(){const pn=$('pn');setStage();saveRun();const close='<button class="x" data-close aria-label="Close">✕</button>';if(Q&&Q.mz&&Q.mz.rv!=null&&Q.kind==='level')return renderRV(close);
 pn.className='panel gm';if(Q.step==='cards'){Q.mz=newMz(Q.w,Q.l,Q.t||1);Q.step='mission'}
 if(Q.step==='mission')return renderMission();
 if(Q.step==='end')return renderEnd();
@@ -2368,7 +2372,7 @@ ${FAQ.map(([h,qs])=>`<h3 style="margin-top:18px">${h}</h3><div class="faq">${qs.
 <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Done</button></div>`;$('ov').scrollTop=0;$('pn').scrollTop=0}
 /* ================= ROUTER ================= */
 function openOv(){$('ov').hidden=false;$('pn').className='panel'}
-function closeOv(){mtClose();clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;renderView()}
+function closeOv(){mtClose();clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;saveRun();renderView()}
 /* Which stage's look to show: the lesson being played, the stage being viewed, or the player's highest open stage. Junior stays playful. */
 function setStage(){let n=1;try{if(Q&&Q.t&&!$('ov').hidden)n=Q.t;else if(view==='junior')n=0;else if(view==='world'&&worldId)n=tierSel&&tierSel<=MAXT?tierSel:curTier(worldId);else n=Math.max(...WORLDS.map(w=>curTier(w.id)))}catch(e){}document.documentElement.dataset.stage=n}
 function renderView(){const m=$('main');if(!P()){m.innerHTML='';return}
@@ -2525,6 +2529,10 @@ if(f.id==='spf'&&G&&G.type==='sprint'&&G.state==='play'){spAnswer($('spin').valu
 function start(d){d=d||{};const stored=load();S=d.S||stored||fresh();if(d.S&&stored)S.parent.pin=stored.parent.pin;
 view=d.view||'map';worldId=d.worldId||null;tierSel=d.tierSel||null;Q=d.Q||null;G=d.G||null;
 S.players.forEach(migrate);applyTheme();renderHud();if(!S.players.length){vSetup();fBoot();return}if(!P())S.cur=S.players[0].id;if(!d.view)view=homeOf(P());
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(_){}
+/* A lesson that was open when the app closed or updated: open it again at the same step. */
+try{const r=JSON.parse(localStorage.getItem(RUNK)||'null');if(r&&r.Q&&!d.Q&&r.pid===S.cur&&Date.now()-r.at<7*864e5){const q=r.Q,m=q.mz;if(m){if(m.mg&&m.mg.go&&!m.mg.fin)m.mg.pz=1;if(m.lc)m.lc.said='';m.rv=null}q.bk=null;q.said='';
+ setTimeout(()=>{if(Q||G||!$('ov').hidden||!P()||P().id!==r.pid)return;Q=q;openOv();renderQuiz();toast('Welcome back! Carrying on from where you left off.')},400)}else if(r&&Date.now()-r.at>=7*864e5)localStorage.removeItem(RUNK)}catch(_){}
 /* After an automatic update (or any reload in the same session), come back to the same screen. */
 let rs=null;try{rs=JSON.parse(sessionStorage.getItem('ff-resume')||'null');sessionStorage.removeItem('ff-resume')}catch(_){}
 if(!d.view&&rs&&rs.cur===S.cur&&Date.now()-rs.at<12*3600e3&&rs.view&&rs.view!=='family'){view=rs.view;worldId=rs.worldId||null;tierSel=rs.tierSel||null}
