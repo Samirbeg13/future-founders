@@ -147,7 +147,7 @@
   let pushT = null;
 
   const A = window.FF_ACC = {
-    on, get user() { return st.user; }, get synced() { return st.synced; },
+    on, get user() { return st.user; }, get lostEmail() { return st.user ? '' : (localStorage.getItem('ff-was-signed') || ''); }, get synced() { return st.synced; },
     full() { return !C.paywall || hasAccess(st.ent); },
     // Is this content in the free plan?
     free(kind, a, b) {
@@ -179,7 +179,7 @@
       if (!on()) return;
       try {
         const u = await B.session();
-        if (!u) { if (st.user) { st.user = null; st.ent = null; st.admin = false; keep(); G().refresh(); } return; }
+        if (!u) { if (st.user) { try { localStorage.setItem('ff-was-signed', st.user.email || ''); } catch (e) {} st.user = null; st.ent = null; st.admin = false; keep(); G().refresh(); } return; }
         st.user = u; await A.refreshEnt(); await A.checkAdmin();
         const f = await B.family(), mine = G().get();
         const cloudHas = f && f.save && f.save.players && f.save.players.length;
@@ -240,7 +240,7 @@ ${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type=
       }
       if (id === 'acccloud' && ui.choice) { G().apply(ui.choice.save); st.synced = ui.choice.at; keep(); ui.choice = null; ui.msg = 'Loaded the progress from your account.'; done(); return true; }
       if (id === 'acclocal' && ui.choice) { ui.choice = null; await A.push(); ui.msg = "Saved this device's progress to your account."; done(); return true; }
-      if (id === 'accadmin' && st.admin) { location.href = 'admin.html' + (C.mock ? '?ffmock' : ''); return true; }
+      if (id === 'accadmin' && st.admin) { try { sessionStorage.setItem('ff-from-admin', String(Date.now())); } catch (e) {} location.href = 'admin.html' + (C.mock ? '?ffmock' : ''); return true; }
       if (id === 'paygo') { G().goFamily(); return true; }
       return false;
     },
@@ -251,7 +251,7 @@ ${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type=
         if (f.id === 'accemail') { ui.busy = true; ui.email = v('accem').trim(); ui.msg = ''; G().refresh(); await B.sendCode(ui.email); ui.step = 'code'; ui.msg = ''; ui.err = false; try { dispatchEvent(new Event('ff-code-sent')); } catch (e) {} }
         else if (f.id === 'accverify') {
           const otp = v('accotp').replace(/\s/g, ''); ui.busy = true; G().refresh();
-          st.user = await B.verify(ui.email, otp); keep(); try { dispatchEvent(new Event('ff-signed-in')); } catch (e) {} await A.refreshEnt(); await A.checkAdmin();
+          st.user = await B.verify(ui.email, otp); keep(); try { localStorage.removeItem('ff-was-signed'); } catch (e) {} try { dispatchEvent(new Event('ff-signed-in')); } catch (e) {} await A.refreshEnt(); await A.checkAdmin();
           const fam = await B.family(), mine = G().get(), cloudN = fam && fam.save && fam.save.players ? fam.save.players.length : 0;
           if (cloudN && !mine.players.length) { G().apply(fam.save); st.synced = fam.save_updated_at; keep(); }
           else { if (cloudN) G().mergeIn(fam.save); await A.push(); }
