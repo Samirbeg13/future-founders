@@ -32,7 +32,7 @@ Only parents have accounts. Children never sign in and never give an email. The 
 Lets players who already use the app add each other inside the app with a friend code such as `K7Q2-M9XD`, instead of sending a link. It works on its own: family accounts and the paywall can stay off.
 
 1. Do steps 1, 4 and 5 above (create the Supabase project, allow your website, copy the Project URL and anon key into `config.js`).
-2. In **SQL Editor**, run `supabase/schema.sql`, then `supabase/friends.sql`.
+2. In **SQL Editor**, run `supabase/schema.sql`, then `supabase/friends.sql`, then `supabase/duels.sql` (duels delivered inside the app).
 3. Go to **Authentication**, then **Sign In / Providers**, and switch on **Allow anonymous sign-ins**. Each device then gets a private, anonymous login: no email or password.
 4. In `config.js`, set `friendsFinder: true`.
 
@@ -67,4 +67,4 @@ This uses a pretend backend stored in the browser. Any email works, the code is 
 
 - **Payments.** On the App Store and Google Play, subscriptions must go through Apple and Google in-app purchase (RevenueCat makes this easier). A small server function then sets `plan = 'paid'` in the `entitlements` table. On the web you can use a Stripe payment link (`buyUrl` in `config.js`) with the same kind of function.
 - **Privacy policy and terms.** These must say what's stored (the parent's email and the children's nicknames and progress), where it's stored, and how to delete it. In-app deletion is already built in: Family area, Family account, Delete account.
-- **Email sending.** Supabase's built-in email is fine for testing, but it is limited to a few emails per hour. Before launch, connect an email service (for example Resend or Postmark) under Authentication, then SMTP Settings.
+- **Email sending.** Done: sign-in codes are sent by Resend from noreply@kitelightstudios.com (domain kitelightstudios.com, bought at GoDaddy, records added automatically). Supabase connects to it under Authentication, then Emails, then SMTP (host smtp.resend.com, port 465, user resend, password = a Resend API key with sending access). Questions from parents go to kitelightstudios@gmail.com. Keep the domain on auto-renew.
