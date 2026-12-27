@@ -91,7 +91,7 @@ function guestsTab(L){
   const played=L.filter(g=>g.lessons>0),three=L.filter(g=>g.lessons>=3),back=L.filter(g=>g.visits>1),saw=L.filter(g=>ev(g,'nudge_shown')),yes=L.filter(g=>ev(g,'nudge_yes')||ev(g,'family_open')),code=L.filter(g=>ev(g,'code_sent')),signed=L.filter(g=>g.signed_up);
   const guests=L.filter(g=>!g.signed_up),gn=guests.length;
   const F=[['Opened the app',n],['Finished a lesson',played.length],['Finished 3+ lessons',three.length],['Came back another time',back.length],['Saw the "save your progress" card',saw.length],['Tapped sign in or opened the Family area',yes.length],['Asked for an email code',code.length],['Signed up',signed.length]];
-  const R={trying:"Just trying it out",no_email:"Rather not give an email",hassle:"Signing in looks like a hassle",unsure:"Not sure what they'd get",other:"Something else"};
+  const R={trying:"Just trying it out",no_email:"Rather not give an email",unsure:"Not sure what they'd get",other:"Something else"};
   const rc={};guests.forEach(g=>{if(g.reason)rc[g.reason]=(rc[g.reason]||0)+1});
   const ins=[];
   const g0=guests.filter(g=>!g.lessons).length; if(g0)ins.push([g0,gn,'left before finishing a single lesson','Make the first lesson shorter and give a reward in the first minute. Check the start screen is clear on a phone.']);
