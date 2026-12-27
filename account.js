@@ -37,6 +37,7 @@
       async entitlement() { return must(await (await sb()).from('entitlements').select('*').maybeSingle()); },
       redeem: code => rpc('redeem_code', { p_code: code }),
       deleteAccount: () => rpc('delete_my_account'),
+      link: id => rpc('ff_link_family', { p_player: id }),
       isAdmin: () => rpc('is_admin'),
       stats: () => rpc('admin_stats'),
       families: q => rpc('admin_families', { p_search: q || '', p_limit: 500 }),
@@ -94,6 +95,7 @@
         c.uses++; d.red.push({ code: k, u }); put(d); return wait(e);
       },
       async deleteAccount() { const u = need(), d = db(); delete d.fam[u]; delete d.ent[u]; put(d); localStorage.removeItem(SK); return wait(); },
+      async link() { return wait(); },
       async isAdmin() { return wait(db().admins.includes(me())); },
       async stats() {
         const d = db(), E = Object.values(d.ent), F = Object.values(d.fam), wk = Date.now() - 7 * 864e5;
@@ -166,6 +168,7 @@
       catch (e) { /* offline: try again on the next save */ }
     },
     async checkAdmin() { if (!st.user) { st.admin = false; return; } try { st.admin = !!(await B.isAdmin()); } catch (e) { /* offline: keep the last answer */ } keep(); },
+    async link(id) { if (!on() || !st.user) return false; try { await B.link(id); return true; } catch (e) { return false; } },
     async refreshEnt() { if (!st.user) return; try { st.ent = await B.entitlement(); keep(); } catch (e) {} },
     // On start: check the session, fetch access, and take newer progress from the cloud.
     async boot() {
