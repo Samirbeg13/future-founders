@@ -135,7 +135,7 @@ begin
   if (select count(*) from public.ff_players where owner = auth.uid()) >= 8 then raise exception 'Too many players on this device'; end if;
   loop
     c := '';
-    for i in 1..8 loop c := c || substr(alphabet, 1 + (get_byte(gen_random_bytes(1), 0) % length(alphabet)), 1); end loop;
+    for i in 1..8 loop c := c || substr(alphabet, 1 + (get_byte(uuid_send(gen_random_uuid()), 0) % length(alphabet)), 1); end loop;
     exit when not exists (select 1 from public.ff_players where ff_players.code = c);
   end loop;
   insert into public.ff_players (owner, fid, code, nick, card, findable)
