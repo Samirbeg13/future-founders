@@ -1,9 +1,24 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Future Founders: database setup</title>
-<style>body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#faf7f0;color:#1b1d24}h1{font-size:24px}.card{background:#fff;border:2px solid #e8e1d3;border-radius:16px;padding:16px;margin:14px 0}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:#ffc93c;cursor:pointer}small{color:#666}.ok{color:#14945a;font-weight:700}</style></head><body>
-<h1>Database setup (for the grown-up setting up accounts)</h1>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Future Founders: Supabase setup</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#faf7f0;color:#1b1d24}h1{font-size:24px}.card{background:#fff;border:2px solid #e8e1d3;border-radius:16px;padding:16px;margin:14px 0}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:#ffc93c;cursor:pointer}small{color:#666}.ok{color:#14945a;font-weight:700}.row2{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #eee}.row2 button{padding:8px 14px;flex:none}code{font-size:14px;word-break:break-all;color:#333}</style></head><body>
+<h1>Supabase setup</h1>
 <p>Copy each part, paste it into the Supabase <b>SQL Editor</b> and tap <b>Run</b>. Do part 1 first, then part 2 in a <b>new query</b>.</p>
 <div class="card"><b>Part 1: family accounts</b><br><small>supabase/schema.sql</small><br><br><button data-f="supabase/schema.sql">Copy part 1</button> <span></span></div>
 <div class="card"><b>Part 2: find a friend</b><br><small>supabase/friends.sql</small><br><br><button data-f="supabase/friends.sql">Copy part 2</button> <span></span></div>
+<h2 style="margin-top:28px">Step 3: email sender (Gmail) and sign-in emails</h2>
+<div class="card"><b>A. SMTP settings</b> <small>(Authentication, then Emails, then Set up SMTP. Turn on "Enable custom SMTP".)</small>
+<div class="row2"><div><b>Sender email</b><br><code>kitelightstudios@gmail.com</code></div><button data-t="kitelightstudios@gmail.com">Copy</button></div><div class="row2"><div><b>Sender name</b><br><code>Future Founders</code></div><button data-t="Future Founders">Copy</button></div><div class="row2"><div><b>Host</b><br><code>smtp.gmail.com</code></div><button data-t="smtp.gmail.com">Copy</button></div><div class="row2"><div><b>Port</b><br><code>465</code></div><button data-t="465">Copy</button></div><div class="row2"><div><b>Username</b><br><code>kitelightstudios@gmail.com</code></div><button data-t="kitelightstudios@gmail.com">Copy</button></div>
+<p style="margin:10px 0 0"><b>Password:</b> type the new 16-letter Google app password yourself (make a new one named "Future Founders", separate from Bloom's). Never paste it anywhere else.</p></div>
+<div class="card"><b>B. Email: "Magic link or OTP"</b> <small>(tap Source above the body, select all, delete, then paste)</small>
+<div class="row2"><div><b>Subject</b><br><code>Your Future Founders sign-in code</code></div><button data-t="Your Future Founders sign-in code">Copy</button></div><div class="row2"><div><b>Body</b><br><small>Paste into Source</small><br><code>(4 lines of email text)</code></div><button data-t="&lt;h2&gt;Future Founders&lt;/h2&gt;
+&lt;p&gt;Your sign-in code is:&lt;/p&gt;
+&lt;p style=&quot;font-size:28px;font-weight:bold;letter-spacing:4px&quot;&gt;{{ .Token }}&lt;/p&gt;
+&lt;p&gt;Type this code in the app. It expires in 1 hour. If you did not ask for it, you can ignore this email.&lt;/p&gt;">Copy</button></div></div>
+<div class="card"><b>C. Email: "Confirm signup"</b> <small>(same as B)</small>
+<div class="row2"><div><b>Subject</b><br><code>Your Future Founders sign-in code</code></div><button data-t="Your Future Founders sign-in code">Copy</button></div><div class="row2"><div><b>Body</b><br><small>Paste into Source</small><br><code>(4 lines of email text)</code></div><button data-t="&lt;h2&gt;Future Founders&lt;/h2&gt;
+&lt;p&gt;Your sign-in code is:&lt;/p&gt;
+&lt;p style=&quot;font-size:28px;font-weight:bold;letter-spacing:4px&quot;&gt;{{ .Token }}&lt;/p&gt;
+&lt;p&gt;Type this code in the app. It expires in 1 hour. If you did not ask for it, you can ignore this email.&lt;/p&gt;">Copy</button></div></div>
+<div class="card"><b>D. URL Configuration</b><div class="row2"><div><b>Site URL</b><br><code>https://samirbeg13.github.io/future-founders/</code></div><button data-t="https://samirbeg13.github.io/future-founders/">Copy</button></div></div>
 <script>document.querySelectorAll('button[data-f]').forEach(b=>{const out=b.nextElementSibling;let txt='';fetch(b.dataset.f,{cache:'no-cache'}).then(r=>r.text()).then(t=>{txt=t});
-b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);out.className='ok';out.textContent='Copied ('+txt.split('\n').length+' lines). Now paste it in Supabase.'}catch(e){out.textContent='Could not copy. Try again.'}}})</script>
+b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);out.className='ok';out.textContent='Copied ('+txt.split('\n').length+' lines). Now paste it in Supabase.'}catch(e){out.textContent='Could not copy. Try again.'}}});document.querySelectorAll('button[data-t]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.t);const o=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=o,1500)}catch(e){b.textContent='Try again'}});</script>
 </body></html>
