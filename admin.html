@@ -73,7 +73,8 @@ async function load(){const t=S.tab,d=S.data;
   if(t==='families')d.fam=await B.families(S.q);
   if(t==='email')d.pre=await B.preapproved();
   if(t==='codes')d.codes=await B.codes();
-  if(t==='log')d.log=await B.log()}
+  if(t==='log')d.log=await B.log();
+  if(t==='guests')d.guests=await B.guests()}
 
 function render(){
   if(!S.user)return app.innerHTML=`<div class="card signin"><h1>Future Founders admin</h1><p class="mute">Sign in with your admin email. We'll email you a code.</p><p><a href="./" class="back">← Back to the game</a></p>
@@ -81,21 +82,44 @@ ${S.step==='email'?`<form id="fem" class="row"><label style="flex:1">Email<input
 :`<p>Code sent to <b>${esc(S.email)}</b>.</p><form id="fcode" class="row"><label style="flex:1">Code<input id="otp" inputmode="numeric" autocomplete="one-time-code" required></label><button class="p">Sign in</button></form><p><button id="back">Use a different email</button></p>`}
 ${msg()}${B.kind==='mock'?'<p class="mute">Test mode: admin@test.com, code 123456.</p>':''}</div>`;
   if(S.notAdmin)return app.innerHTML=`<div class="card signin"><h1>Not an admin</h1><p><b>${esc(S.user.email)}</b> is signed in but is not an admin. Add it with the SQL in <code>ACCOUNTS.md</code>.</p><a href="./" class="back">← Back to the game</a> <button id="out">Sign out</button></div>`;
-  const T=[['overview','Overview'],['families','Families'],['email','Free access by email'],['codes','Gift codes'],['log','Activity']];
+  const T=[['overview','Overview'],['families','Families'],['email','Free access by email'],['codes','Gift codes'],['guests','Guests'],['log','Activity']];
   app.innerHTML=`<div class="top"><div><h1>Future Founders admin</h1><small class="mute">Signed in as ${esc(S.user.email)}${B.kind==='mock'?' · TEST MODE':''}</small></div><div><a href="./" class="back">← Back to the game</a> <button id="out">Sign out</button></div></div>
 <div class="tabs" role="tablist">${T.map(([k,t])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${t}</button>`).join('')}</div>${msg()}<div id="body">${body()}</div>`}
 
+function guestsTab(L){
+  const pc=(a,b)=>b?Math.round(100*a/b)+'%':'–',n=L.length,ev=(g,k)=>(g.ev||{})[k]||0;
+  const played=L.filter(g=>g.lessons>0),three=L.filter(g=>g.lessons>=3),back=L.filter(g=>g.visits>1),saw=L.filter(g=>ev(g,'nudge_shown')),yes=L.filter(g=>ev(g,'nudge_yes')||ev(g,'family_open')),code=L.filter(g=>ev(g,'code_sent')),signed=L.filter(g=>g.signed_up);
+  const guests=L.filter(g=>!g.signed_up),gn=guests.length;
+  const F=[['Opened the app',n],['Finished a lesson',played.length],['Finished 3+ lessons',three.length],['Came back another time',back.length],['Saw the "save your progress" card',saw.length],['Tapped sign in or opened the Family area',yes.length],['Asked for an email code',code.length],['Signed up',signed.length]];
+  const R={trying:"Just trying it out",no_email:"Rather not give an email",hassle:"Signing in looks like a hassle",unsure:"Not sure what they'd get",other:"Something else"};
+  const rc={};guests.forEach(g=>{if(g.reason)rc[g.reason]=(rc[g.reason]||0)+1});
+  const ins=[];
+  const g0=guests.filter(g=>!g.lessons).length; if(g0)ins.push([g0,gn,'left before finishing a single lesson','Make the first lesson shorter and give a reward in the first minute. Check the start screen is clear on a phone.']);
+  const g1=guests.filter(g=>g.lessons>0&&g.visits<=1).length; if(g1)ins.push([g1,gn,'played but never came back','Remind them why to return: daily streak, a gift in the Shop, or a friend duel. Installing to the Home Screen helps too.']);
+  const g2=guests.filter(g=>g.lessons>0&&g.lessons<2).length; if(g2)ins.push([g2,gn,"haven't reached the sign-up card yet (it appears after 2 lessons)",'If this group is large, show the card earlier, after the first lesson.']);
+  const g3=guests.filter(g=>ev(g,'nudge_no')).length; if(g3)ins.push([g3,gn,'saw the card and tapped "Not now"','See the reasons below.']);
+  const g4=guests.filter(g=>ev(g,'family_open')&&!ev(g,'code_sent')).length; if(g4)ins.push([g4,gn,'opened the Family area but never asked for a code','Sign-in sits behind the Family PIN and inside a folded card. A learner may not know the PIN, or may not find it.']);
+  const g5=guests.filter(g=>ev(g,'code_sent')).length; if(g5)ins.push([g5,gn,'asked for a code but never finished signing in','The email may be slow or in spam, or they closed the app before typing the code.']);
+  const g6=guests.filter(g=>!g.installed).length; if(g6)ins.push([g6,gn,"haven't added the app to their Home Screen",'People who install come back more often. The Help page shows how.']);
+  ins.sort((a,b)=>b[0]-a[0]);
+  const dev=g=>({ios:'iPhone/iPad',android:'Android',desktop:'Computer'})[g.platform]||'–';
+  return `<div class="card"><h3>Guests in the last 90 days</h3><p class="mute" style="margin:4px 0 10px">Everyone who opened the app on this site, counted by a random device id. Anonymous: no names, nicknames or emails. People who later sign up are counted too, so you can see the whole path.</p>
+<div style="display:grid;gap:8px">${F.map(([t,v])=>`<div><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${t}</span><b style="white-space:nowrap">${v} · ${pc(v,n)}</b></div><div style="height:8px;border-radius:5px;background:var(--line);margin-top:3px"><div style="height:8px;border-radius:5px;background:#ffc531;width:${n?Math.round(100*v/n):0}%"></div></div></div>`).join('')}</div></div>
+<div class="card"><h3>Why guests may not be signing up</h3>${gn?`<p class="mute" style="margin:4px 0 10px">Based on ${gn} guest${gn>1?'s':''} who ${gn>1?"haven't":"hasn't"} signed up. Biggest groups first.</p>${ins.length?ins.map(([a,b,t,tip])=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${pc(a,b)}</b> (${a}) ${t}.<br><small class="mute">💡 ${tip}</small></div>`).join(''):'<p>No clear pattern yet.</p>'}
+<h3 style="margin-top:16px">What they told us when they tapped "Not now"</h3>${Object.keys(rc).length?`<table><tbody>${Object.entries(rc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${R[k]||k}</td><td><b>${v}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mute">No answers yet.</p>'}`:'<p class="mute">No guests yet.</p>'}</div>
+<div class="card"><h3>Every device (${n})</h3>${n?`<table><thead><tr><th>Last seen</th><th>First seen</th><th>Visits</th><th>Device</th><th>Age group</th><th>Stage</th><th>Lessons</th><th>Sign-up card</th><th>Status</th></tr></thead><tbody>${L.map(g=>`<tr><td data-k="Last seen">${ago(g.last_seen)}</td><td data-k="First seen">${day(g.first_seen)}</td><td data-k="Visits">${g.visits}</td><td data-k="Device">${dev(g)}${g.installed?' · on Home Screen':''}</td><td data-k="Age group">${AGE[g.age_group]||'–'}</td><td data-k="Stage">${g.stage||1}</td><td data-k="Lessons">${g.lessons}</td><td data-k="Sign-up card">${ev(g,'nudge_shown')?'seen'+(ev(g,'nudge_no')?', not now'+(g.reason?': '+esc(R[g.reason]||g.reason):''):'')+(ev(g,'nudge_yes')?', tapped sign in':''):'not yet'}${ev(g,'code_sent')?' · asked for a code':''}</td><td data-k="Status"><span class="pill ${g.signed_up?'ok':''}">${g.signed_up?'Signed up':'Guest'}</span></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nobody yet. Rows appear once the database part is installed and people open the app.</p>'}</div>`}
 function body(){const d=S.data;
+  if(S.tab==='guests')return guestsTab(d.guests||[]);
   if(S.tab==='overview'){const s=d.stats||{};return `<div class="stats">${[['families','Families signed up'],['with_access','With full access'],['paid','Paying'],['free_given','Free access given'],['active_7d','Active this week'],['new_7d','New this week'],['players','Players'],['codes_active','Gift codes live'],['preapproved','Emails waiting to sign up']].map(([k,t])=>`<div class="stat"><b>${s[k]??'–'}</b><small>${t}</small></div>`).join('')}</div>
 <div class="card" style="margin-top:16px"><h3>Quick: give someone free access</h3><p class="mute" style="margin:4px 0 10px">Works whether or not they have signed up yet.</p>${grantForm()}</div>`}
   if(S.tab==='email')return `<div class="card"><h3>Give free access by email</h3><p class="mute" style="margin:4px 0 10px">If they already have an account it starts now. If not, it is waiting for them and starts when they sign up with this email.</p>${grantForm()}</div>
 <div class="card"><h3>Waiting to sign up (${(d.pre||[]).length})</h3>${(d.pre||[]).length?`<table><thead><tr><th>Email</th><th>Free access</th><th>Note</th><th>Added</th><th></th></tr></thead><tbody>${d.pre.map(p=>`<tr><td data-k="Email"><b>${esc(p.email)}</b></td><td data-k="Free access">${durTxt(p.days)}</td><td data-k="Note">${esc(p.note||'')}</td><td data-k="Added">${day(p.created_at)}</td><td><button class="d" data-unpre="${esc(p.email)}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nobody waiting.</p>'}</div>`;
-  if(S.tab==='families'){const F=d.fam||[];return `<div class="card"><form id="fsearch" class="row"><label style="flex:1">Search by email or child's nickname<input id="q" value="${esc(S.q)}" placeholder="e.g. smith or Zara"></label><button class="p">Search</button></form></div>
+  if(S.tab==='families'){const F=d.fam||[];return `<div class="card"><form id="fsearch" class="row"><label style="flex:1">Search by email or nickname<input id="q" value="${esc(S.q)}" placeholder="e.g. smith or Zara"></label><button class="p">Search</button></form><p class="mute" style="margin:8px 0 0"><b>Remove access</b> puts an account back on the free plan and keeps it. <b>Delete account</b> removes the email and its saved progress for good.</p></div>
 <div class="card"><h3>${F.length} famil${F.length===1?'y':'ies'}</h3>${F.length?`<table><thead><tr><th>Email</th><th>Players</th><th>Access</th><th>Last seen</th><th>Actions</th></tr></thead><tbody>${F.map(f=>{const acc=f.has_access;return `<tr><td data-k="Email"><b>${esc(f.email)}</b><br><small class="mute">Joined ${day(f.created_at)}</small></td>
 <td data-k="Players">${(f.players||[]).map(p=>`${AGE[p.age]||''} ${esc(p.name)}`).join('<br>')||'<span class="mute">none yet</span>'}</td>
 <td data-k="Access"><span class="pill ${acc?'ok':''}">${acc?{paid:'Paying',comp:'Free access',trial:'Trial'}[f.plan]||f.plan:'Free plan'}</span><br><small class="mute">${acc?(f.expires_at?'until '+day(f.expires_at):'no end date'):''}${f.note?' · '+esc(f.note):''}</small></td>
 <td data-k="Last seen">${ago(f.last_seen)}</td>
-<td><div class="act"><button data-give="${f.id}">Give free access</button>${acc&&f.plan!=='paid'?`<button class="d" data-revoke="${f.id}">Remove access</button>`:''}</div>
+<td><div class="act"><button data-give="${f.id}">Give free access</button>${acc&&f.plan!=='paid'?`<button class="d" data-revoke="${f.id}">Remove access</button>`:''}${f.plan!=='paid'?`<button class="d" data-fdel="${f.id}">Delete account</button>`:''}</div>
 ${S.open===f.id?`<div class="grantbox"><div class="form"><label>How long${durSel('gd','90')}</label><label>Note (optional)<input id="gn" placeholder="e.g. beta tester"></label><button class="p" data-grant="${f.id}">Give access</button></div></div>`:''}</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">No families found.</p>'}</div>`}
   if(S.tab==='codes'){const C=d.codes||[];return `<div class="card"><h3>Create a gift code</h3><p class="mute" style="margin:4px 0 10px">Share the code with families. They type it in the Family area of the app (after signing in) to get free access.</p>
 <form id="fcode2" class="form"><label>Code (leave blank for a random one)<input id="cc" maxlength="32" placeholder="e.g. TESTERS2027" style="text-transform:uppercase"></label><label>Free access for${durSel('cd','90')}</label><label>How many families can use it<input id="cu" type="number" min="1" value="1"></label><label>Last day to redeem (optional)<input id="cv" type="date"></label><label>Note (optional)<input id="cn" placeholder="e.g. school pilot"></label><button class="p">Create code</button></form></div>
@@ -119,7 +143,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
   if(d.tab){S.tab=d.tab;S.open=null;say('');act(async()=>{})}
   if(d.give){S.open=S.open===d.give?null:d.give;render()}
   if(d.grant)act(async()=>{await B.grant(d.grant,days(v('gd')),v('gn').trim());S.open=null;say('Free access given.')});
-  if(d.revoke){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to confirm';return}act(async()=>{await B.revoke(d.revoke);say('Access removed. They are back on the free plan.')})}
+  if(d.fdel){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again: deletes the email and saved progress for good';return}act(async()=>{await B.deleteFamily(d.fdel);say('Account deleted.')})}
+if(d.revoke){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again to confirm';return}act(async()=>{await B.revoke(d.revoke);say('Access removed. They are back on the free plan.')})}
   if(d.unpre)act(async()=>{await B.removePreapproved(d.unpre);say('Removed '+d.unpre+'.')});
   if(d.codeact){const [c,on]=d.codeact.split(':');act(async()=>{await B.setCodeActive(c,on==='1');say('Code '+c+(on==='1'?' switched on.':' switched off.'))})}
   if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>{say('Copied '+d.copy+'.');render()},()=>{say('Copy failed. The code is '+d.copy,true);render()})}

@@ -44,12 +44,14 @@
       grant: (id, days, note) => rpc('admin_grant', { p_family: id, p_days: days, p_note: note || null }),
       grantEmail: (email, days, note) => rpc('admin_grant_email', { p_email: email, p_days: days, p_note: note || null }),
       revoke: id => rpc('admin_revoke', { p_family: id }),
+      deleteFamily: id => rpc('admin_delete_family', { p_family: id }),
       preapproved: () => rpc('admin_preapproved'),
       removePreapproved: email => rpc('admin_remove_preapproved', { p_email: email }),
       createCode: (code, days, maxUses, validUntil, note) => rpc('admin_create_code', { p_code: code || null, p_days: days, p_max_uses: maxUses, p_valid_until: validUntil || null, p_note: note || null }),
       codes: () => rpc('admin_codes'),
       setCodeActive: (code, on) => rpc('admin_set_code_active', { p_code: code, p_active: on }),
-      log: () => rpc('admin_log_list', { p_limit: 200 })
+      log: () => rpc('admin_log_list', { p_limit: 200 }),
+      guests: () => rpc('admin_guests', { p_days: 90 })
     };
   }
 
@@ -110,6 +112,7 @@
         if (d.fam[email]) { Object.assign(d.ent[email], { plan: 'comp', source: 'admin', expires_at: plus(days), note: note || null, granted_by: m }); log(d, 'grant', email, { days, note }); put(d); return wait('granted'); }
         d.pre[email] = { email, days, note: note || null, created_at: new Date().toISOString(), created_by: m }; log(d, 'preapprove', email, { days, note }); put(d); return wait('preapproved');
       },
+      async deleteFamily(id) { const d = db(), m = adm(d); if (d.admins.includes(id)) throw new Error('That is an admin account.'); delete d.fam[id]; delete d.ent[id]; log(d, 'delete_account', id); put(d); return wait(); },
       async revoke(id) { const d = db(); adm(d); if (d.ent[id].plan === 'paid') throw new Error('Not changed: they are a paying subscriber (cancel in the store instead)'); Object.assign(d.ent[id], { plan: 'free', source: 'admin', expires_at: null, note: 'Access removed' }); log(d, 'revoke', id); put(d); return wait(d.ent[id]); },
       async preapproved() { const d = db(); adm(d); return wait(Object.values(d.pre)); },
       async removePreapproved(email) { const d = db(); adm(d); delete d.pre[email]; log(d, 'unpreapprove', email); put(d); return wait(); },
@@ -123,7 +126,8 @@
       },
       async codes() { const d = db(); adm(d); return wait(Object.values(d.codes).reverse()); },
       async setCodeActive(code, on) { const d = db(); adm(d); d.codes[code].active = on; log(d, on ? 'enable_code' : 'disable_code', code); put(d); return wait(); },
-      async log() { const d = db(); adm(d); return wait(d.log); }
+      async log() { const d = db(); adm(d); return wait(d.log); },
+      async guests() { adm(db()); return wait(Object.values(JSON.parse(localStorage.getItem('ffmock.guests') || '{}')).sort((a, b) => b.last_seen.localeCompare(a.last_seen))); }
     };
   }
 
@@ -196,8 +200,8 @@ ${ui.choice ? `<div class="fb" style="margin:0 0 12px"><b>This account already h
 ${ui.msg ? `<p class="${ui.err ? '' : 'mute'}" style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:800' : ''}" role="status">${esc(ui.msg)}</p>` : ''}
 ${st.admin ? `<div class="fb" style="margin:12px 0 0"><b>🛠️ You are an admin</b><p class="mute" style="margin:4px 0 8px">Give free access, make gift codes and see family numbers.</p><button class="btn" id="accadmin">Open admin tools</button></div>` : ''}
 <div class="row" style="margin-top:12px"><button class="btn2" id="accsync">Sync now</button><button class="btn2" id="accout">Sign out</button><button class="btn2" id="accdel">Delete account</button></div></div>`;
-      return `<div class="card" id="acccard"><h3>👤 Family account</h3><p class="mute" style="margin:6px 0 10px">Sign in to keep progress safe, use it on other devices${C.paywall ? ' and unlock full access' : ''}. Grown-ups only. We store your email and your children's nicknames and progress. No passwords: we email you a code.</p>
-${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type="email" autocomplete="email" required placeholder="Parent's email" aria-label="Parent's email" value="${esc(ui.email)}" style="flex:1 1 200px"><button class="btn" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Sending…' : 'Email me a code'}</button></form>`
+      return `<div class="card" id="acccard"><h3>👤 Family account</h3><p class="mute" style="margin:6px 0 10px">Sign in to keep progress safe, use it on other devices${C.paywall ? ' and unlock full access' : ''}. For anyone 18 or over (or a parent or guardian). We store your email and each learner's nickname and progress. No passwords: we email you a code.</p>
+${ui.step === 'email' ? `<form id="accemail" class="row"><input id="accem" type="email" autocomplete="email" required placeholder="Your email" aria-label="Your email" value="${esc(ui.email)}" style="flex:1 1 200px"><button class="btn" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Sending…' : 'Email me a code'}</button></form>`
         : `<p style="margin:0 0 8px">We sent a code to <b>${esc(ui.email)}</b>. It comes from <b>${esc(C.mailFrom||'Future Founders')}</b>. Check your inbox (and spam). Questions? Email <a href="mailto:${esc(C.contact||'')}">${esc(C.contact||'')}</a>, not the sign-in address.</p><form id="accverify" class="row"><input id="accotp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="Code" aria-label="Code from the email" style="flex:1 1 140px;letter-spacing:.2em;font-weight:800"><button class="btn" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'Checking…' : 'Sign in'}</button></form><button class="btn2 sm" id="accback" style="margin-top:8px">Use a different email</button>`}
 ${ui.msg ? `<p style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:800' : ''}" class="${ui.err ? '' : 'mute'}" role="status">${esc(ui.msg)}</p>` : ''}${C.mock ? '<p class="mute" style="margin:8px 0 0">Test mode: any email, code 123456.</p>' : ''}</div>`;
     },
@@ -206,8 +210,8 @@ ${ui.msg ? `<p style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:80
       return `<div style="text-align:center;display:grid;gap:12px;justify-items:center"><div style="font-size:64px;line-height:1">🔓</div><h2>Unlock everything</h2>
 <p style="margin:0;max-width:46ch">${esc(what || 'This part')} is part of <b>full access</b>. The free plan includes ${F.stages.map(s => 'Stage ' + s).join(', ')} in every subject, a taste of every other stage, the first ${F.juniorPerSubject} Junior Club games in each subject, and the arcade.</p>
 <div class="card" style="text-align:left;max-width:440px;width:100%;background:var(--card2)"><b>Full access gives you</b><ul style="margin:6px 0 0;padding-left:20px"><li>All 4 stages in all 4 subjects (96 lessons)</li><li>All 24 Junior Club games and the full story</li><li>The Pro track: Case Lab, Maths Sprint, Reef Builder</li><li>Every certificate and diploma</li><li>Every player in your family, synced across devices</li></ul>${C.price ? `<p class="mute" style="margin:8px 0 0">${esc(C.price)}</p>` : ''}</div>
-<p class="mute" style="margin:0">Ask a grown-up to unlock it in the Family area.</p>
-<div class="row" style="justify-content:center"><button class="btn" id="paygo">Grown-ups: open Family area</button><button class="btn2" data-close>Not now</button></div></div>`;
+<p class="mute" style="margin:0">You can unlock it in the Family area.</p>
+<div class="row" style="justify-content:center"><button class="btn" id="paygo">Open the Family area</button><button class="btn2" data-close>Not now</button></div></div>`;
     },
     async handle(t) {
       if (!t || !on()) return false;
@@ -230,10 +234,10 @@ ${ui.msg ? `<p style="margin:8px 0 0;${ui.err ? 'color:var(--bad);font-weight:80
       if (!on()) return false;
       const v = s => (document.getElementById(s) || {}).value || '';
       try {
-        if (f.id === 'accemail') { ui.busy = true; ui.email = v('accem').trim(); ui.msg = ''; G().refresh(); await B.sendCode(ui.email); ui.step = 'code'; ui.msg = ''; ui.err = false; }
+        if (f.id === 'accemail') { ui.busy = true; ui.email = v('accem').trim(); ui.msg = ''; G().refresh(); await B.sendCode(ui.email); ui.step = 'code'; ui.msg = ''; ui.err = false; try { dispatchEvent(new Event('ff-code-sent')); } catch (e) {} }
         else if (f.id === 'accverify') {
           const otp = v('accotp').replace(/\s/g, ''); ui.busy = true; G().refresh();
-          st.user = await B.verify(ui.email, otp); keep(); await A.refreshEnt(); await A.checkAdmin();
+          st.user = await B.verify(ui.email, otp); keep(); try { dispatchEvent(new Event('ff-signed-in')); } catch (e) {} await A.refreshEnt(); await A.checkAdmin();
           const fam = await B.family(), mine = G().get(), cloudN = fam && fam.save && fam.save.players ? fam.save.players.length : 0;
           if (cloudN && mine.players.length) ui.choice = { save: fam.save, at: fam.save_updated_at, n: cloudN };
           else if (cloudN) { G().apply(fam.save); st.synced = fam.save_updated_at; keep(); }
