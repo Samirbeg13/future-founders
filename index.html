@@ -897,11 +897,12 @@ const title=n=>TITLES[Math.min(n-1,TITLES.length-1)];
    leave the engine "interrupted" after a call, another app or the screen locking; if a tap cannot wake it, a fresh engine is made. */
 let ac=null,sfxBus,musBus,noiseBuf,silEl=null,acWake=0;
 const SIL='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
-function audio(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ac=new C();{const me=ac;me.onstatechange=()=>{if(me.state==='running')me.wasOn=1;else if(me.wasOn)me.stale=1}}const comp=ac.createDynamicsCompressor(),mst=ac.createGain();mst.gain.value=.9;mst.connect(comp);comp.connect(ac.destination);sfxBus=ac.createGain();sfxBus.connect(mst);musBus=ac.createGain();musBus.gain.value=.0001;musBus.connect(mst);const n=Math.floor(ac.sampleRate*.5);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<n;k++)d[k]=Math.random()*2-1}
+function audio(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;setSession();ac=new C();{const me=ac;me.onstatechange=()=>{if(me.state==='running')me.wasOn=1;else if(me.wasOn)me.stale=1}}const comp=ac.createDynamicsCompressor(),mst=ac.createGain();mst.gain.value=.9;mst.connect(comp);comp.connect(ac.destination);sfxBus=ac.createGain();sfxBus.connect(mst);musBus=ac.createGain();musBus.gain.value=.0001;musBus.connect(mst);const n=Math.floor(ac.sampleRate*.5);noiseBuf=ac.createBuffer(1,n,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<n;k++)d[k]=Math.random()*2-1}
 if(ac.state!=='running')ac.resume().catch(()=>{});return ac}catch(e){return null}}
+function setSession(){try{const s=navigator.audioSession;if(s&&s.type!=='playback')s.type='playback'}catch(e){}}
 function audioReset(){const mk=mus&&mus.kind;try{musicStop();natStop();const old=ac;ac=null;NAT.cache.clear();if(old){old.onstatechange=null;old.close().catch(()=>{})}}catch(e){ac=null}if(mk&&audio())music(mk)}
-function unlockAudio(){if(S.settings.mute||(!S.settings.sound&&!readOn()&&S.settings.music===false))return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-try{if(!silEl){silEl=new Audio(SIL);silEl.setAttribute('playsinline','');silEl.preload='auto';silEl.onended=()=>{silEl.ok=1}}if(!silEl.ok&&silEl.paused){silEl.currentTime=0;const pr=silEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
+function unlockAudio(){if(S.settings.mute||(!S.settings.sound&&!readOn()&&S.settings.music===false))return;
+if(!navigator.audioSession)try{if(!silEl){silEl=new Audio(SIL);silEl.setAttribute('playsinline','');silEl.preload='auto';silEl.onended=()=>{silEl.ok=1}}if(!silEl.ok&&silEl.paused){silEl.currentTime=0;const pr=silEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
 if(ac&&ac.stale&&!(NAT.src&&ac.state==='running'))audioReset();
 const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
 if(a.state!=='running'&&!a.chk){a.chk=1;setTimeout(()=>{a.chk=0;if(a.state!=='running')a.stale=1},400)}}
@@ -972,7 +973,7 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{if(ac&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)ac.stale=1;setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='54';
+const APPV='55';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
 const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd${readOn()?'':' off'}" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}" title="Read to me">🗣️</button>`:'';
@@ -1393,8 +1394,13 @@ pn.className='panel gm';if(Q.step==='cards'){Q.mz=newMz(Q.w,Q.l,Q.t||1);Q.step='
 if(Q.step==='mission')return renderMission();
 if(Q.step==='end')return renderEnd();
 if(Q.bi){pn.innerHTML=bossIntro();return}
+if(Q.bk!=null&&Q.items[Q.bk]&&Q.bk<Q.res.length){/* Back: look at an earlier question again (answers stay as given) */const i=Q.bk,it=Q.items[i],q=qOf(it),pk=it.pick;
+pn.innerHTML=close+`<div class="row" style="gap:8px;padding-right:56px"><span class="pill">◀ Looking back · question ${i+1} of ${Q.items.length}</span></div>
+<h2 style="margin-top:14px;font-size:clamp(20px,2.6vw,26px);line-height:1.25">${esc(sym(q[0]))}</h2><div class="opts">${it.ord.map(j=>`<button class="opt${j===0?' good':j===pk?' wrong':''}" disabled>${esc(sym(q[1][j]))}${j===pk?' <small>(your answer)</small>':''}</button>`).join('')}</div>
+<div class="fb ${pk===0?'ok':'no'}"><b>${pk===0?'You got this one right.':pk==null?'Answer:':'Not this time.'}</b> ${hlTxt(sym(q[2]||''),[])}${pk!==0?`<span class="ans">✔ The answer: <mark>${esc(sym(q[1][0]))}</mark></span>`:''}</div>
+<div class="row" style="justify-content:center;gap:8px;margin-top:14px">${i>0?'<button class="btn2" id="bkprev">◀ Back</button>':''}${i+1<Q.res.length?'<button class="btn2" id="bknext">Next ▶</button>':''}</div><button class="btn" id="bkdone" style="display:block;margin:12px auto 0;min-width:220px">Back to my question ▶</button><p class="mute" style="text-align:center;font-size:13px;margin:8px 0 0">Answers you have given stay the same. Use this to learn from earlier questions.</p>`;pn.scrollTop=0;$('ov').scrollTop=0;return}
 const it=Q.items[Q.qi],q=qOf(it),bb=Q.kind==='level'&&it.i===4,p=P(),fifty=Q.kind==='prove'?0:p.power.fifty+Q.fiftyFree;
-pn.innerHTML=close+`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px;padding-right:48px"><div class="dots">${Q.items.map((_,i)=>`<i class="${i<Q.res.length?(Q.res[i]?'c':'w'):i===Q.qi?'now':''}"></i>`).join('')}</div><span class="row" style="gap:6px;flex-wrap:nowrap">${mtBtn()}${sndBtn()}${rdBtn()}</span></div>${arena()}<div class="row" style="justify-content:${Q.kind==='level'&&Q.mz?'space-between':'flex-end'};margin:6px 0 -6px">${Q.kind==='level'&&Q.mz?'<button class="btn2 sm" data-rv="0">◀ Re-read ideas</button>':''}<span class="pill" style="white-space:nowrap;font-size:13px">${Q.combo>=3?'🔥 Combo ×1.5 · ':''}+${Q.xp} XP</span></div>
+pn.innerHTML=close+`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px;padding-right:48px"><div class="dots">${Q.items.map((_,i)=>`<i class="${i<Q.res.length?(Q.res[i]?'c':'w'):i===Q.qi?'now':''}"></i>`).join('')}</div><span class="row" style="gap:6px;flex-wrap:nowrap">${mtBtn()}${sndBtn()}${rdBtn()}</span></div>${arena()}<div class="row" style="justify-content:space-between;gap:6px;margin:8px 0 -4px;flex-wrap:nowrap"><span class="row" style="gap:6px;flex-wrap:nowrap">${Q.res.length?'<button class="btn2 sm" id="qback" aria-label="Previous question">◀ Back</button>':''}${Q.kind==='level'&&Q.mz?'<button class="btn2 sm" data-rv="0">📖 Re-read</button>':''}</span><span class="pill" style="white-space:nowrap;font-size:15px;font-weight:800;background:var(--sun);color:#1b1b1b">${Q.combo>=3?'🔥 ×1.5 · ':''}+${Q.xp} XP</span></div>
 ${bb?`<p class="pill" style="background:var(--coral);color:#fff;margin-top:14px">Brain Buster · ${p.mode==='challenge'?'triple':'double'} XP · critical hit</p>`:''}
 <h2 style="margin-top:14px;font-size:clamp(20px,2.6vw,26px);line-height:1.25">${esc(sym(q[0]))}</h2>
 <div class="opts">${it.ord.map(j=>{let cl='opt';if(Q.cut.includes(j))cl+=' gone';if(Q.ans!==null){if(j===0)cl+=' good';else if(j===Q.ans)cl+=' wrong'}return `<button class="${cl}" data-ans="${j}" ${Q.ans!==null||Q.cut.includes(j)?'disabled':''}>${esc(sym(q[1][j]))}</button>`}).join('')}</div>
@@ -1405,7 +1411,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 function quizSay(q,it){if(!readOn())return;const k=Q.qi+':'+Q.ans+':'+Q.items.length;if(Q.said===k)return;Q.said=k;
 if(Q.ans===null){const live=it.ord.filter(j=>!Q.cut.includes(j)).map(j=>sym(q[1][j]));say(sym(q[0])+'|Is it:|'+live.map(x=>x+'?').join('|'))}
 else say((Q.ans===0?'Correct!|':'Not this time. The answer is:|'+sym(q[1][0])+'.|')+sym(q[2]))}
-function answer(j){const it=Q.items[Q.qi],p=P(),ok=j===0,bb=Q.kind==='level'&&it.i===4;Q.ans=j;{const q=qOf(it),n=(q[2]||'').length+(ok?0:q[1][0].length);Q.rdy=Date.now()+(Q.kind==='review'||!ok?Math.min(3000,Math.max(1400,n*30)):Math.min(1800,Math.max(700,n*15)))}
+function answer(j){const it=Q.items[Q.qi],p=P(),ok=j===0,bb=Q.kind==='level'&&it.i===4;Q.ans=j;it.pick=j;{const q=qOf(it),n=(q[2]||'').length+(ok?0:q[1][0].length);Q.rdy=Date.now()+(Q.kind==='review'||!ok?Math.min(3000,Math.max(1400,n*30)):Math.min(1800,Math.max(700,n*15)))}
 const sw=p.stats.w[it.w]||(p.stats.w[it.w]={c:0,n:0}),qid=key(it.w,it.l,it.t||1)+':'+it.i;
 if(!Q.second){if(!ok)p.miss[qid]={n:0,due:today()};else if(Q.kind==='review'&&p.miss[qid]){const m=p.miss[qid];m.n++;bump('fixes');if(m.n>=3)delete p.miss[qid];else m.due=addDays(today(),[1,3,7][m.n])}}
 if(!Q.second){p.stats.total++;sw.n++}
@@ -2398,6 +2404,10 @@ if(d.ml!==undefined&&!mg.fin){mg.sel=+d.ml;tone(500,.04);renderQuiz();return}
 if(d.mr!==undefined&&!mg.fin){if(mg.sel===null){toast('Tap a word on the left first.');return}const r=+d.mr;if(r===mg.sel){mg.done.push(r);sGood();if(mg.done.length===n)mgFin(mg)}else{mg.miss++;mg.bad=[mg.sel,r];sBad()}mg.sel=null;save();renderQuiz();return}
 if(d.mo!==undefined&&!mg.fin){const j=+d.mo;if(j===mg.n){mg.n++;sGood();if(mg.n===n)mgFin(mg)}else{mg.miss++;mg.bad=j;sBad()}save();renderQuiz();return}}
 if(d.ans!==undefined){answer(+d.ans);save();return}
+if(t.id==='qback'){hush();Q.bk=Q.res.length-1;renderQuiz();return}
+if(t.id==='bkprev'){Q.bk=Math.max(0,Q.bk-1);renderQuiz();return}
+if(t.id==='bknext'){Q.bk=Math.min(Q.res.length-1,Q.bk+1);renderQuiz();return}
+if(t.id==='bkdone'){Q.bk=null;Q.said='';renderQuiz();return}
 if(t.id==='qgo'){if(Date.now()<(Q.rdy||0)){const f=document.querySelector('.fb');if(f){f.classList.remove('look');void f.offsetWidth;f.classList.add('look')}return}nextQ();return}
 if(t.id==='fifty'){const it=Q.items[Q.qi],q=qOf(it);if(Q.fiftyFree)Q.fiftyFree--;else p.power.fifty--;Q.cut=shuffle(q[1].map((_,j)=>j).filter(j=>j)).slice(0,Math.min(2,q[1].length-2));renderHud();renderQuiz();return}
 if(t.id==='retry'){p.power.second--;Q.second=true;Q.cut=[...Q.cut,Q.ans];Q.ans=null;renderHud();renderQuiz();return}}
