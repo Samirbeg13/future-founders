@@ -979,7 +979,7 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{if(ac&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)ac.stale=1;setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='78';
+const APPV='79';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
 const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd${readOn()?'':' off'}" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}" title="Read to me">🗣️</button>`:'';
@@ -1698,14 +1698,38 @@ return `<h1>Rewards</h1>${rwNav('badges')}<h2 class="sec">This week</h2><div cla
 const TREATS0=[{t:"Choose what's for dinner",c:400},{t:'Pick the board game for family game night',c:600},{t:'Stay up 20 minutes later',c:800},{t:'Pick a small treat at the shop',c:1200},{t:'A sleepover or playdate',c:2000}];
 const treats=()=>{S.parent.treats=S.parent.treats||TREATS0.map(x=>({...x}));S.parent.treats.forEach(x=>{if(x.t==='30 minutes extra screen time')x.t='Pick the board game for family game night'});return S.parent.treats};
 let shopTab='gear';const shopMore=new Set();
-const SHOP_TABS=[['real','🎁 Real life'],['look','🎨 Personalise'],['pow','⚡ Power-ups'],['gear','🤖 Buddy & Bestie store']];
+const SHOP_TABS=[['real','🎁 Real life'],['look','🎨 Personalise'],['pow','⚡ Power-ups'],['gear','🤖 Buddy & Bestie store'],['bag','']];
+/* Where bought rewards are kept: it grows up with the learner's stage. */
+const stageOf=p=>{try{return ageOf(p)==='jr'?0:Math.max(...WORLDS.map(w=>curTier(w.id,p)))}catch(e){return 1}};
+const STORE=[['🧸','toy box'],['✏️','desk'],['🎒','backpack'],['🔐','locker'],['💻','laptop']];
+const storeOf=p=>STORE[Math.min(4,stageOf(p||P()))];
+const GEAR_T=()=>({c:[Object.fromEntries(Object.entries(COLORS).map(([k,v])=>[k,[v[2],v[1]]])),'🎨 Colours'],h:[HATS,'🎩 Hats & hair'],f:[FACES,'😄 Faces'],a:[ACCS,'🕶️ Accessories'],o:[OUTFITS,'👕 Clothes']});
+function vTry(id){const p=P(),[ty,k]=id.split(':');openOv();const prevScheme=p.scheme;G={type:'try',id,restore:()=>{p.scheme=prevScheme;applyScheme()}};
+ const [ico,box]=storeOf(p);let name,price,look;
+ if(ty==='s'){const v=SCHEMES[k];name=v[0];price=v[1];p.scheme=k;applyScheme();look=`<div class="card" style="text-align:left"><b>This is how the app looks with ${esc(name)}.</b><p class="mute" style="margin:4px 0 10px">Buttons, highlights and progress bars change colour.</p><button class="btn" tabindex="-1" style="pointer-events:none">A button</button> <span class="pill">A label</span><div style="height:10px;border-radius:6px;background:var(--line);margin-top:12px"><div style="height:10px;width:60%;border-radius:6px;background:var(--sun)"></div></div></div>`}
+ else{const T=GEAR_T()[ty][0],v=T[k];name=ty==='c'?v[0]:v[0];price=v[1];
+  look=`<div class="row" style="justify-content:center;gap:18px;align-items:flex-end"><div style="display:grid;justify-items:center;gap:4px"><small class="mute">Now</small>${avatar(p.eq,90)}</div><div style="font-size:26px;align-self:center">➡️</div><div style="display:grid;justify-items:center;gap:4px"><small class="mute">With ${esc(name)}</small>${avatar({...p.eq,[ty]:k},150)}</div></div>`}
+ const have=p.owned.includes(id),short=price-p.coins;
+ $('pn').innerHTML=X+`<div style="display:grid;gap:14px;text-align:center"><h2 style="padding-right:50px;margin:0">👀 Try on: ${esc(name)}</h2>${look}
+ ${have?`<p>You already have this in your ${box}.</p>`:short>0?`<p class="mute" style="margin:0">${price} coins. You need <b>${short} more</b>. Earn them from lessons, games and missions.</p>`:`<p style="margin:0">Like it? Buy it for <b>${price} coins</b> and it goes in your ${ico} ${box}.</p>`}
+ <div class="row" style="justify-content:center;gap:10px">${!have&&short<=0?`<button class="btn" data-buy="${id}">Buy for ${price} coins</button>`:''}<button class="btn2" data-close>Keep looking</button></div></div>`}
+function vBag(){const p=P(),[ico,box]=storeOf(p),st=stageOf(p),T=GEAR_T(),own=p.owned||[];
+ const sec=(ty)=>{const [tb,title]=T[ty];const ks=Object.keys(tb).filter(k=>own.includes(ty+':'+k)&&tb[k][1]>0);if(!ks.length)return '';
+  return `<h3 style="margin:18px 0 8px">${title}</h3><div class="shop">${ks.map(k=>{const on=(p.eq[ty]||'')===k;return `<div class="item">${avatar({...p.eq,[ty]:k},80)}<b>${tb[k][0]}</b>${on?'<span class="pill">Wearing</span>':`<button class="btn2" data-eq="${ty}:${k}">Wear</button>`}</div>`}).join('')}</div>`};
+ const sch=Object.keys(SCHEMES).filter(k=>own.includes('s:'+k));
+ const body=['c','h','f','a','o'].map(sec).join('')+(sch.length?`<h3 style="margin:18px 0 8px">🌈 App colours</h3><div class="shop">${sch.map(k=>{const v=SCHEMES[k],on=(p.scheme||'sunny')===k;return `<div class="item"><span style="display:flex;gap:4px"><i style="width:30px;height:30px;border-radius:10px;background:${v[2]}"></i><i style="width:30px;height:30px;border-radius:10px;background:${v[4]};border:1px solid var(--line)"></i></span><b>${v[0]}</b>${on?'<span class="pill">Using</span>':`<button class="btn2" data-scheme="${k}">Use</button>`}</div>`}).join('')}</div>`:'');
+ const pw=Object.entries(POWERS).filter(([k])=>p.power[k]>0);
+ return `<div class="card" style="margin-top:14px;text-align:center"><div style="font-size:54px;line-height:1">${ico}</div><h2 style="margin:6px 0 4px">${esc(p.name)}'s ${box}</h2><p class="mute" style="margin:0">Everything you've bought is kept here. Tap <b>Wear</b> or <b>Use</b> to switch any time.${st<4&&st>0?` Reach Stage ${st+1} and your ${box} becomes a ${STORE[st+1][1]} ${STORE[st+1][0]}.`:''}</p></div>
+ ${body||`<p class="mute" style="margin:16px 0">Your ${box} is empty for now. In the store, tap <b>👀 Try on</b> to see how something looks, then buy it with coins. It lands here.</p>`}
+ ${pw.length?`<h3 style="margin:18px 0 8px">⚡ Power-ups</h3><div class="shop">${pw.map(([k,v])=>`<div class="item"><b class="f" style="font-size:20px">${v[0]}</b><span class="pill">× ${p.power[k]}</span></div>`).join('')}</div>`:''}
+ ${(p.vouchers||[]).filter(v=>!v.given).length?`<h3 style="margin:18px 0 8px">🎟️ Treat vouchers</h3>${p.vouchers.filter(v=>!v.given).map(v=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span>🎟️ ${esc(v.t)}</span><span class="pill">Hand in at the Family area</span></div>`).join('')}`:''}`}
 function vShop(){const p=P(),own=k=>p.owned.includes(k);p.vouchers=p.vouchers||[];const vw=p.vouchers.filter(v=>!v.given),reqs=(S.parent.treatReq||[]).filter(r=>r.pid===p.id);
  const more=(key,arr)=>{const open=shopMore.has(key),vis=open?arr:arr.slice(0,8);return `<div class="shop">${vis.join('')}</div>${arr.length>8?`<button class="btn2 shopmore" data-more="${key}" aria-expanded="${open}">${open?'− Show fewer':'+ Show '+(arr.length-8)+' more'}</button>`:''}`};
  const head=(t,d)=>`<h2 style="margin:22px 0 4px">${t}</h2>${d?`<p class="mute" style="margin:0 0 10px">${d}</p>`:'<div style="height:6px"></div>'}`;
  const gear=(t,obj,title,desc,nm=0)=>{const ent=Object.entries(obj).map(([k,v])=>({k,v,id:t+':'+k,on:(p.eq[t]||'')===k,have:v[1]===0||own(t+':'+k)}));
   ent.sort((a,b)=>(b.on-a.on)||(b.have-a.have)||(a.v[1]-b.v[1]));
-  return head(title,desc)+more(t,ent.map(({k,v,id,on,have})=>`<div class="item">${avatar({...p.eq,[t]:k},80)}<b>${v[nm]}</b>${have?(on?'<span class="pill">Wearing</span>':`<button class="btn2" data-eq="${id}">Wear</button>`):`<button class="btn" data-buy="${id}" ${p.coins<v[1]?'disabled':''}>${v[1]} coins</button>`}</div>`))};
- const tabs=`<div class="stabs" role="tablist">${SHOP_TABS.map(([k,l])=>`<button role="tab" aria-selected="${shopTab===k}" class="${shopTab===k?'on':''}" data-stab="${k}">${l}</button>`).join('')}</div>`;
+  return head(title,desc)+more(t,ent.map(({k,v,id,on,have})=>`<div class="item">${avatar({...p.eq,[t]:k},80)}<b>${v[nm]}</b>${have?(on?'<span class="pill">Wearing</span>':`<button class="btn2" data-eq="${id}">Wear</button>`):`<button class="btn2" data-try="${id}">👀 Try on</button><button class="btn" data-buy="${id}" ${p.coins<v[1]?'disabled':''}>${v[1]} coins</button>`}</div>`))};
+ const tabs=`<div class="stabs" role="tablist">${SHOP_TABS.map(([k,l])=>[k,k==='bag'?storeOf(p)[0]+' My '+storeOf(p)[1]:l]).map(([k,l])=>`<button role="tab" aria-selected="${shopTab===k}" class="${shopTab===k?'on':''}" data-stab="${k}">${l}</button>`).join('')}</div>`;
  const top=`<div class="row" style="gap:16px;margin-top:12px;flex-wrap:nowrap"><div style="background:var(--card);border-radius:22px;padding:8px;border:1px solid var(--line);flex:none">${avatar(p.eq,96)}</div><div><h2 style="margin:0">Shop</h2><p style="margin:4px 0 0">Dress up your <b>${bn()}</b>. You have <b>${p.coins} coins</b>. Earn more from lessons, games, missions and badges.</p></div></div>`;
  let body='';
  if(shopTab==='real'){
@@ -1718,7 +1742,8 @@ ${reqs.length?`<div style="margin-top:10px">${reqs.map(r=>`<div class="row" styl
  else if(shopTab==='look'){
   body=gear('c',Object.fromEntries(Object.entries(COLORS).map(([k,v])=>[k,[v[2],v[1]]])),'🎨 '+bn()+' colours','The colour of your '+bn()+'. Your guide in lessons changes colour too.')+
   head('🌈 App colours','Change the colour of buttons and highlights across the app.')+
-  more('s',Object.entries(SCHEMES).map(([k,v])=>{const id='s:'+k,on=(p.scheme||'sunny')===k,have=k==='sunny'||own(id);return `<div class="item"><span style="display:flex;gap:4px"><i style="width:30px;height:30px;border-radius:10px;background:${v[2]};box-shadow:0 3px 0 ${v[3]}"></i><i style="width:30px;height:30px;border-radius:10px;background:${v[4]};border:1px solid var(--line)"></i></span><b>${v[0]}</b>${have?(on?'<span class="pill">Using</span>':`<button class="btn2" data-scheme="${k}">Use</button>`):`<button class="btn" data-buy="${id}" ${p.coins<v[1]?'disabled':''}>${v[1]} coins</button>`}</div>`}))}
+  more('s',Object.entries(SCHEMES).map(([k,v])=>{const id='s:'+k,on=(p.scheme||'sunny')===k,have=k==='sunny'||own(id);return `<div class="item"><span style="display:flex;gap:4px"><i style="width:30px;height:30px;border-radius:10px;background:${v[2]};box-shadow:0 3px 0 ${v[3]}"></i><i style="width:30px;height:30px;border-radius:10px;background:${v[4]};border:1px solid var(--line)"></i></span><b>${v[0]}</b>${have?(on?'<span class="pill">Using</span>':`<button class="btn2" data-scheme="${k}">Use</button>`):`<button class="btn2" data-try="${id}">👀 Try on</button><button class="btn" data-buy="${id}" ${p.coins<v[1]?'disabled':''}>${v[1]} coins</button>`}</div>`}))}
+ else if(shopTab==='bag'){body=vBag()}
  else if(shopTab==='pow'){
   body=head('⚡ Power-ups','Helpers for lessons and streaks.')+more('pow',Object.entries(POWERS).map(([k,v])=>`<div class="item"><b class="f" style="font-size:20px">${v[0]}</b><small class="mute">${v[1]}</small><span class="pill">You have ${p.power[k]}</span><button class="btn" data-pow="${k}" ${p.coins<v[2]?'disabled':''}>${v[2]} coins</button></div>`))}
  else{
@@ -2456,7 +2481,7 @@ ${FAQ.map(([h,qs])=>`<h3 style="margin-top:18px">${h}</h3><div class="faq">${qs.
 <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Done</button></div>`;$('ov').scrollTop=0;$('pn').scrollTop=0}
 /* ================= ROUTER ================= */
 function openOv(){$('ov').hidden=false;$('pn').className='panel'}
-function closeOv(){mtClose();clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;saveRun();renderView()}
+function closeOv(){if(G&&G.type==='try'&&G.restore)G.restore();mtClose();clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;saveRun();renderView()}
 /* Which stage's look to show: the lesson being played, the stage being viewed, or the player's highest open stage. Junior stays playful. */
 function setStage(){let n=1;try{if(Q&&Q.t&&!$('ov').hidden)n=Q.t;else if(view==='junior')n=0;else if(view==='world'&&worldId)n=tierSel&&tierSel<=MAXT?tierSel:curTier(worldId);else n=Math.max(...WORLDS.map(w=>curTier(w.id)))}catch(e){}document.documentElement.dataset.stage=n}
 /* Family area: each section folds behind a + / − header and shows a short preview while closed */
@@ -2615,7 +2640,8 @@ if(t.id==='doinst'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instE
 if(d.mis){p.missions[d.mis]='pending';commit();toast('Nice! It now needs approval in the Family tab.');return}
 if(d.undo){delete p.missions[d.undo];commit();return}
 /* shop */
-if(d.buy){const [ty,k]=d.buy.split(':'),tb={c:COLORS,h:HATS,s:SCHEMES,a:ACCS,f:FACES,o:OUTFITS}[ty],price=tb&&tb[k]&&tb[k][1];if(price==null||p.coins<price||p.owned.includes(d.buy))return;p.coins-=price;p.owned.push(d.buy);if(ty==='s'){p.scheme=k;applyScheme();toast('New app colours: '+SCHEMES[k][0]+'!')}else{p.eq[ty]=k;toast('Copped it. Looking clean.')}sWin();commit();return}
+if(d.try){vTry(d.try);return}
+if(d.buy){const [ty,k]=d.buy.split(':'),tb={c:COLORS,h:HATS,s:SCHEMES,a:ACCS,f:FACES,o:OUTFITS}[ty],price=tb&&tb[k]&&tb[k][1];if(price==null||p.coins<price||p.owned.includes(d.buy))return;p.coins-=price;p.owned.push(d.buy);const fromTry=G&&G.type==='try';if(fromTry){G.restore=null;closeOv()}const bx=storeOf(p);if(ty==='s'){p.scheme=k;applyScheme();toast('New app colours: '+SCHEMES[k][0]+'! Kept in your '+bx[0]+' '+bx[1]+'.')}else{p.eq[ty]=k;toast('Copped it! Kept in your '+bx[0]+' '+bx[1]+'.')}sWin();commit();return}
 if(d.scheme){p.scheme=d.scheme;applyScheme();commit();return}
 if(d.stab){shopTab=d.stab;renderView();return}
 if(d.more){/* keep the section's heading where it was; when closing a section whose heading is off screen, bring the heading back just under the top bar, so the page carries on with what comes next */const k=d.more,sec=()=>{let g=document.querySelector(`[data-more="${k}"]`);g=g&&g.previousElementSibling;while(g&&g.tagName!=='H2')g=g.previousElementSibling;return g},bar=()=>{let m=0;document.querySelectorAll('header,.hud,#hud').forEach(x=>{const r=x.getBoundingClientRect();if(getComputedStyle(x).position.match(/fixed|sticky/)&&r.top<=1)m=Math.max(m,r.bottom)});return m},h0=sec(),t0=h0?h0.getBoundingClientRect().top:0;shopMore.has(k)?shopMore.delete(k):shopMore.add(k);renderView();const h1=sec();if(h1)window.scrollBy(0,h1.getBoundingClientRect().top-Math.max(t0,bar()+10));return}
