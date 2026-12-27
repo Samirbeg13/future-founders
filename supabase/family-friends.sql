@@ -40,3 +40,12 @@ begin
 end $$;
 
 grant execute on function public.ff_link_family(uuid), public.ff_find_email(uuid, text) to authenticated;
+
+-- A grown-up turned email search off: stop this player being found by email
+create or replace function public.ff_unlink_family(p_player uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare me public.ff_players := public._ff_me(p_player);
+begin
+  update public.ff_players set family = null where id = me.id;
+end $$;
+grant execute on function public.ff_unlink_family(uuid) to authenticated;
