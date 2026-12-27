@@ -457,6 +457,11 @@ html[data-stage="4"] .card,html[data-stage="4"] .lv{box-shadow:none}
 .calcd{font-size:22px;text-align:right;padding:4px 10px;margin:6px 0;border-radius:12px;background:var(--card2);overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .calck{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.calck button{font:inherit;font-size:17px;padding:7px 0;border-radius:12px;border:0;background:var(--card2);color:var(--ink)}.calck button.op{background:#7c5cff;color:#fff}
 .famh{all:unset;box-sizing:border-box;display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;font:inherit}.famh b{font-size:24px;line-height:1;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--card2,#f3eee6);flex:0 0 34px}.famsum{margin:6px 0 0}.card h3:has(.famh){margin:0}
+#svcloud{position:fixed;top:calc(env(safe-area-inset-top) + 74px);right:14px;z-index:9999;width:46px;height:34px;pointer-events:none;opacity:0;transition:opacity .5s}
+#svcloud.on{opacity:1}#svcloud .lvl{transform:translateY(34px)}#svcloud.on .lvl{transition:transform 1.6s ease-in-out;transform:translateY(0)}
+#svcloud.done .lvl{transform:translateY(0)}#svcloud.done svg{animation:svpulse 1.2s ease-in-out 2}
+@keyframes svpulse{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#svcloud.on .lvl{transition:none}#svcloud.done svg{animation:none}}
 </style>
 </head>
 <body>
@@ -979,7 +984,7 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{if(ac&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)ac.stale=1;setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='79';
+const APPV='80';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
 const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd${readOn()?'':' off'}" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}" title="Read to me">🗣️</button>`:'';
@@ -1431,7 +1436,13 @@ Q.fx=ok?(bb?'crit':'hit'):(Q.mz&&Q.mz.shield&&!Q.res.some(x=>!x)?'block':'hurt')
 if(ok){p.stats.right++;sw.c++;Q.combo++;p.bestCombo=Math.max(p.bestCombo,Q.combo);let x=Q.kind==='review'?5:Q.kind==='prove'?10:10*(bb?(p.mode==='challenge'?3:2):1);if(Q.kind==='level'&&(p.stars[key(Q.w,Q.l,Q.t||1)]||0)>=1)x/=2;if(Q.combo>=3)x*=1.5;x=Math.round(x);Q.xp+=x;sGood()}else{Q.combo=0;sBad()}
 renderQuiz();const fbx=document.querySelector('#qgo');if(fbx)requestAnimationFrame(()=>fbx.scrollIntoView({block:'end',behavior:RM()?'auto':'smooth'}))}
 function nextQ(){Q.res.push(Q.ans===0);Q.ans=null;Q.cut=[];Q.second=false;if(maxH()&&!heartsLeft()&&Q.res.length<Q.items.length){Q.ko=1;while(Q.res.length<Q.items.length)Q.res.push(false)}if(Q.res.length<Q.items.length){Q.qi++;renderQuiz()}else finishQuiz()}
-function finishQuiz(){musicStop();const p=P(),right=Q.res.filter(Boolean).length;let coins=right*2,extra='';
+/* After a finished lesson (signed in only): a small cloud fills with colour while progress saves, then fades. */
+function cloudSave(){if(!(window.FF_ACC&&FF_ACC.user))return;let c=$('svcloud');
+ if(!c){c=document.createElement('div');c.id='svcloud';c.setAttribute('aria-hidden','true');
+  c.innerHTML='<svg viewBox="0 0 46 34" width="46" height="34"><defs><clipPath id="svcl"><path d="M13 31a9 9 0 0 1-1.5-17.9A12 12 0 0 1 34.6 10 8.5 8.5 0 0 1 35 31z"/></clipPath></defs><path d="M13 31a9 9 0 0 1-1.5-17.9A12 12 0 0 1 34.6 10 8.5 8.5 0 0 1 35 31z" fill="#fff"/><g clip-path="url(#svcl)"><rect class="lvl" x="0" y="0" width="46" height="34" fill="var(--sun)"/></g><path d="M13 31a9 9 0 0 1-1.5-17.9A12 12 0 0 1 34.6 10 8.5 8.5 0 0 1 35 31z" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="2"/></svg>';document.body.appendChild(c)}
+ c.className='';void c.offsetWidth;c.classList.add('on');save();const t0=Date.now();
+ FF_ACC.push().then(()=>{setTimeout(()=>{c.classList.add('done');setTimeout(()=>c.classList.remove('on'),2400)},Math.max(0,1700-(Date.now()-t0)))})}
+function finishQuiz(){setTimeout(cloudSave,1200);musicStop();const p=P(),right=Q.res.filter(Boolean).length;let coins=right*2,extra='';
 if(Q.kind==='prove'&&Q.jump){const pass=right>=Q.need;p.pro['jp'+Q.w+Q.jump]=right+'/'+Q.items.length;Q.passed=pass;if(pass){Q.ks.forEach(k=>{if(!p.tested[Q.w+k])p.tested[Q.w+k]=today()});Q.xp+=100*Q.ks.length;coins+=50*Q.ks.length;touchStreak(p)}}
 else if(Q.kind==='prove'){const pass=right>=7,k=Q.w+Q.t;p.pro['pv'+k]=right;Q.passed=pass;if(pass&&!p.tested[k]){p.tested[k]=today();Q.xp+=100;coins+=50;touchStreak(p)}}
 else if(Q.kind==='level'){const k=key(Q.w,Q.l,Q.t||1),wasDone=tierDone(Q.w,Q.t||1),stars=right>=5?3:right>=4?2:right>=3?1:0,prev=p.stars[k]||0;Q.stars=stars;if(stars>=1)bump('levels');if(stars===3&&prev<3)bump('three');if(stars>prev){const gain=stars-prev;Q.xp+=gain*20;coins+=gain*15;p.stars[k]=stars;extra=prev?'New best!':''}if(stars){touchStreak(p)}Q.passed=stars>=1;if(!wasDone&&tierDone(Q.w,Q.t||1)){extra+=' Stage complete!';const nt=(Q.t||1)+1;if(nt<=MAXT&&hasT(nt))setTimeout(()=>toast(TIERS[nt][0]+' stage unlocked in '+WORLDS.find(x=>x.id===Q.w).name+'!'),1200)}}
@@ -2078,7 +2089,7 @@ h+=`<div class="jrdone"><div class="jrstars">${[1,2,3].map(n=>`<span class="${n<
 pn.innerHTML=h}
 function jrFinish(){const p=P(),j=jrP(p),k=G.w+G.i,first=!j.done[k],before=jrN(p);
 G.st=Math.max(1,G.right);G.first=first;G.page=first&&before<JR.story.length?before:-1;
-j.done[k]=1;j.stars[k]=Math.max(j.stars[k]||0,G.st);
+j.done[k]=1;setTimeout(cloudSave,1200);j.stars[k]=Math.max(j.stars[k]||0,G.st);
 G.xp=first?20+G.right*10:10+G.right*5;G.co=first?10+G.right*5:5+G.right*2;
 grant(G.xp,G.co);touchStreak(p);bump('games');G.step='done';G.said='';musicStop();sWin();if(G.right>=2)confetti();commit();renderJr()}
 function jrStory(){const n=Math.min(jrN(),JR.story.length);G={type:'jrstory',i:Math.max(0,n-1),said:''};openOv();renderStory()}
