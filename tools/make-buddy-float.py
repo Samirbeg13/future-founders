@@ -79,7 +79,7 @@ def text(s, weight, size, cx, y, fill, track=0):
 def screen():
     """640 x 1385, the size of the other app pictures on the website. Same layout as #splash at 390 points wide."""
     z = 640 / 390
-    ease = 'dur="1.8s" fill="freeze" calcMode="spline" keySplines=".4 0 .4 1"'
+    ease = 'dur="1.5s" fill="freeze" calcMode="spline" keySplines=".4 0 .4 1"'
     def rise(begin, inner):
         return (f'<g opacity="0"><animate attributeName="opacity" begin="{begin}s" {ease} values="0;1"/>'
                 f'<animateTransform attributeName="transform" type="translate" begin="{begin}s" {ease} values="0 {3*z:.0f};0 0"/>{inner}</g>')
@@ -87,8 +87,8 @@ def screen():
     art = f'<svg x="{320-s/2:.1f}" y="505" width="{s:.1f}" height="{s:.1f}" viewBox="0 0 512 512"><g clip-path="url(#c)"><rect width="512" height="512" fill="url(#g)"/>{buddy(True)}</g></svg>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1385" width="640" height="1385"><title>Future Founders: Prepare for life</title>{GRAD}'
             f'<clipPath id="c"><rect width="512" height="512" rx="116"/></clipPath><rect width="640" height="1385" fill="#fbf7f0"/>{rise(0, art)}'
-            + rise(.6, ''.join(text('Future Founders', 800, 34 * z, 320, 805, '#22263a', -.02)))
-            + ''.join(rise(1.6 + .4 * i, w) for i, w in enumerate(text('Prepare for life', 800, 27 * z, 320, 872, '#6741d9', -.01)))
+            + rise(.4, ''.join(text('Future Founders', 800, 34 * z, 320, 805, '#22263a', -.02)))
+            + ''.join(rise(1.1 + .25 * i, w) for i, w in enumerate(text('Prepare for life', 800, 27 * z, 320, 872, '#6741d9', -.01)))
             + '</svg>\n')
 
 for name, move in (('float', True), ('still', False)):
