@@ -62,28 +62,34 @@ def icon(move):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">{GRAD}<rect width="512" height="512" fill="url(#g)"/>{buddy(move)}</svg>\n'
 
 def text(s, weight, size, cx, y, fill, track=0):
+    """The words as outlines, one drawing per word, centred on cx."""
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
     from fontTools.pens.svgPathPen import SVGPathPen
     f = instantiateVariableFont(TTFont('fonts/manrope.woff2'), {'wght': weight})
-    gs, cmap, k, x, out = f.getGlyphSet(), f.getBestCmap(), size / f['head'].unitsPerEm, 0, []
+    gs, cmap, k, x, words = f.getGlyphSet(), f.getBestCmap(), size / f['head'].unitsPerEm, 0, ['']
     for ch in s:
         g, pen = cmap[ord(ch)], SVGPathPen(gs, lambda v: '%d' % round(v))
-        gs[g].draw(pen); out.append(f'<path transform="translate({x:.0f} 0)" d="{pen.getCommands()}"/>')
+        gs[g].draw(pen)
+        if ch == ' ': words.append('')
+        else: words[-1] += f'<path transform="translate({x:.0f} 0)" d="{pen.getCommands()}"/>'
         x += gs[g].width + track * f['head'].unitsPerEm
-    return f'<g fill="{fill}" transform="translate({cx - x * k / 2:.1f} {y}) scale({k:.5f} {-k:.5f})">{"".join(out)}</g>'
+    return [f'<g fill="{fill}" transform="translate({cx - x * k / 2:.1f} {y}) scale({k:.5f} {-k:.5f})">{w}</g>' for w in words]
 
 def screen():
     """640 x 1385, the size of the other app pictures on the website. Same layout as #splash at 390 points wide."""
     z = 640 / 390
+    ease = 'dur="1.2s" fill="freeze" calcMode="spline" keySplines=".35 0 .25 1"'
     def rise(begin, inner):
-        return (f'<g opacity="0"><animate attributeName="opacity" begin="{begin}s" dur=".5s" fill="freeze" values="0;1"/>'
-                f'<animateTransform attributeName="transform" type="translate" begin="{begin}s" dur=".5s" fill="freeze" calcMode="spline" keySplines="0 0 .4 1" values="0 {12*z:.0f};0 0"/>{inner}</g>')
+        return (f'<g opacity="0"><animate attributeName="opacity" begin="{begin}s" {ease} values="0;1"/>'
+                f'<animateTransform attributeName="transform" type="translate" begin="{begin}s" {ease} values="0 {5*z:.0f};0 0"/>{inner}</g>')
     s = 132 * z
     art = f'<svg x="{320-s/2:.1f}" y="505" width="{s:.1f}" height="{s:.1f}" viewBox="0 0 512 512"><g clip-path="url(#c)"><rect width="512" height="512" fill="url(#g)"/>{buddy(True)}</g></svg>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1385" width="640" height="1385"><title>Future Founders: Prepare for life</title>{GRAD}'
             f'<clipPath id="c"><rect width="512" height="512" rx="116"/></clipPath><rect width="640" height="1385" fill="#fbf7f0"/>{rise(0, art)}'
-            f'{text("Future Founders", 800, 34*z, 320, 809, "#22263a", -.02)}{rise(.3, text("Prepare for life", 700, 20*z, 320, 866, "#666c80"))}</svg>\n')
+            + rise(.45, ''.join(text('Future Founders', 800, 34 * z, 320, 805, '#22263a', -.02)))
+            + ''.join(rise(1.15 + .25 * i, w) for i, w in enumerate(text('Prepare for life', 800, 27 * z, 320, 872, '#6741d9', -.01)))
+            + '</svg>\n')
 
 for name, move in (('float', True), ('still', False)):
     open(f'logos/buddy-{name}.svg', 'w').write(icon(move))

@@ -465,21 +465,26 @@ label.dsa{all:unset;display:flex;gap:8px;align-items:center;font-size:14px;curso
 @keyframes svpulse{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){#svcloud.on .lvl{transition:none}#svcloud.done svg{animation:none}}
 /* Opening screen. The fade-out is CSS only, so it always clears even if a script fails. */
-#splash{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:var(--bg);color:var(--ink);animation:spout .35s ease-in 2.8s forwards}
+#splash{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:var(--bg);color:var(--ink);animation:sp-out .6s ease-in-out 3.8s forwards}
 #splash[hidden]{display:none}
-#splash img{width:132px;height:132px;border-radius:30px;margin-bottom:16px;animation:spin-up .5s ease-out both}
+#splash img{display:block;width:132px;height:132px;border-radius:30px;margin-bottom:14px}
 #splash b{font-size:34px;line-height:1.1;letter-spacing:-.02em}
-#splash span{font-size:20px;font-weight:700;color:var(--mute);animation:spin-up .5s ease-out .3s both}
-@keyframes spin-up{from{opacity:0;transform:translateY(12px)}}
-@keyframes spout{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#splash img,#splash span{animation:none}}
+#splash p{margin:0;font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#6741d9}
+:root[data-theme=dark] #splash p{color:#b59cff}
+/* The picture, the name, then the tagline word by word, each easing in while the one before is still settling. */
+#splash img,#splash b,#splash i{animation:sp-in 1.2s cubic-bezier(.35,0,.25,1) both}
+#splash i{display:inline-block;font-style:normal}
+#splash b{animation-delay:.45s}#splash i{animation-delay:1.15s}#splash i+i{animation-delay:1.4s}#splash i+i+i{animation-delay:1.65s}
+@keyframes sp-in{from{opacity:0;transform:translateY(5px)}}
+@keyframes sp-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash b,#splash i{animation:none}}
 </style>
 </head>
 <body>
-<div id="splash" hidden><picture><source media="(prefers-reduced-motion:reduce)" srcset="logos/buddy-still.svg"><img src="logos/buddy-float.svg" alt="" width="132" height="132"></picture><b>Future Founders</b><span>Prepare for life</span></div>
+<div id="splash" hidden><picture><source media="(prefers-reduced-motion:reduce)" srcset="logos/buddy-still.svg"><img src="logos/buddy-float.svg" alt="" width="132" height="132"></picture><b>Future Founders</b><p><i>Prepare</i> <i>for</i> <i>life</i></p></div>
 <script>
 /* Show the opening screen once each time the app is opened, not on the automatic reloads after an update. Tap to skip. */
-try{const s=document.getElementById('splash');if(sessionStorage.getItem('ff-splash'))s.remove();else{sessionStorage.setItem('ff-splash','1');s.hidden=false;s.addEventListener('click',()=>s.remove());s.addEventListener('animationend',e=>{if(e.animationName==='spout')s.remove()})}}catch(e){}
+try{const s=document.getElementById('splash');if(sessionStorage.getItem('ff-splash'))s.remove();else{sessionStorage.setItem('ff-splash','1');s.hidden=false;s.addEventListener('click',()=>s.remove());s.addEventListener('animationend',e=>{if(e.animationName==='sp-out')s.remove()})}}catch(e){}
 </script>
 <header class="top">
   <div class="wrap">
