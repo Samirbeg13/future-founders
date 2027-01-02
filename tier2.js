@@ -64,7 +64,7 @@ qs:[
 ["$10,000: 60% shares, 40% bonds. Shares rise 50%, bonds stay flat. New share weight?",["About 69%","90%","60%","75%"],"Shares $6,000 → $9,000. Bonds $4,000. Total $13,000. $9,000 ÷ $13,000 ≈ 69%. Time to rebalance."]]}],
 b:[
 {t:"The P&L statement",cards:[
-["Top to bottom","An income statement (P&L) runs: revenue − cost of goods sold (COGS) = gross profit. Gross profit − operating costs (rent, salaries, marketing) = operating profit. Then interest and tax give net profit."],
+["Top to bottom","A P&L (profit and loss statement, also called an income statement) is a report of money in and money out over a period, such as a year. It runs top to bottom: revenue − cost of goods sold (COGS) = gross profit. Gross profit − operating costs (rent, salaries, marketing) = operating profit. Then interest and tax give net profit."],
 ["Margins","Margin = profit ÷ revenue. Gross margin shows how profitable each sale is; operating margin shows how efficient the whole business is. Software often has 80% gross margins; supermarkets about 25%."],
 ["Fixed vs variable costs","Variable costs rise with each unit (ingredients). Fixed costs stay the same whatever you sell (rent). High fixed costs mean extra sales boost profit a lot, and lost sales hurt a lot. That's operating leverage."]],
 qs:[
@@ -74,9 +74,9 @@ qs:[
 ["Gross margin tells you…",["How much of each sale is left after the direct cost of making it","Total cash in the bank","How many customers you have","The share price"],"It measures the basic profitability of the product itself."],
 ["Café: fixed costs $5,000 a month. Coffee sells for $4 and costs $1.50 to make. Break-even coffees per month?",["2,000","1,250","3,334","5,000"],"Each coffee contributes $4 − $1.50 = $2.50. $5,000 ÷ $2.50 = 2,000 coffees."]]},
 {t:"Unit economics",cards:[
-["CAC","Customer acquisition cost = sales and marketing spend ÷ new customers won. Spend $10,000 on ads, win 200 customers: CAC = $50."],
-["LTV","Lifetime value = profit a customer brings over the whole relationship. Simple version: monthly profit per customer × months they stay. $10 × 20 months = $200."],
-["The golden ratio","Healthy businesses usually want LTV at least 3× CAC, and to earn CAC back within about a year (the payback period). If LTV is below CAC, growing faster just loses money faster."]],
+["CAC","CAC (customer acquisition cost) is how much it costs to win one new customer. CAC = sales and marketing spend ÷ new customers won. Spend $10,000 on ads, win 200 customers: CAC = $50."],
+["LTV","LTV (lifetime value) is the total profit one customer brings you over the whole time they stay. Simple version: monthly profit per customer × months they stay. $10 × 20 months = $200."],
+["Contribution margin and the golden ratio","Contribution margin is what one sale adds after its own costs: the price minus the variable cost of that one unit. Sell a T-shirt for $20 that costs $8 to make and post, and the contribution margin is $12. Healthy businesses usually want LTV at least 3× CAC. The payback period is how long it takes to earn back the CAC: ideally within about a year. If LTV is below CAC, growing faster just loses money faster."]],
 qs:[
 ["$6,000 of marketing wins 300 customers. CAC?",["$20","$200","$1,800","$6"],"$6,000 ÷ 300 = $20."],
 ["A customer pays $15 a month, costs $5 a month to serve and stays 12 months. LTV (profit)?",["$120","$180","$60","$15"],"Profit $10 a month × 12 = $120."],
@@ -86,7 +86,7 @@ qs:[
 {t:"Cash vs profit",cards:[
 ["Cash is king","Profit is an accounting idea; cash pays the wages. A business can be profitable on paper and still run out of cash, usually because customers pay late or stock sits on shelves."],
 ["Working capital","Money tied up in stock and unpaid customer invoices (receivables), minus money you owe suppliers (payables). Selling more on 60-day credit can drain cash as you grow."],
-["Three statements","The income statement shows profit. The balance sheet shows what you own and owe: assets = liabilities + equity. The cash flow statement shows real cash in and out. Analysts read all three together."]],
+["Three statements","A business keeps three main money reports. The income statement shows the profit made over a period, like a year. The balance sheet is a snapshot of one day: what the business owns (its assets) and what it owes to others (its liabilities). What is left over belongs to the owners, and is called equity. So assets = liabilities + equity. The cash flow statement shows the real cash coming in and going out. Analysts read all three together."]],
 qs:[
 ["Why can a profitable company go bust?",["It runs out of cash to pay its bills","Profit is always fake","Banks ban profitable firms","Too many customers pay upfront"],"Bills are paid with cash, not profit. Timing gaps kill businesses."],
 ["Balance sheet rule: assets = ?",["Liabilities + equity","Revenue − costs","Cash + profit","Debt × interest"],"Everything a company owns was funded either by borrowing (liabilities) or by owners (equity)."],
@@ -155,8 +155,8 @@ qs:[
 ["Your estimate is 10× bigger than a quick top-down check. You should…",["Recheck your assumptions for an error","Ignore the check","Pick the bigger one","Average them without thinking"],"A 10× gap usually means one assumption is badly off."],
 ["Piano tuners in a city of 1 million: 2.5 people per household, 1 piano per 20 households, each tuned once a year, a tuner does 4 a day for 250 days. About how many tuners?",["About 20","About 2,000","About 200","About 2"],"400,000 households ÷ 20 = 20,000 pianos = 20,000 tunings a year. One tuner does 1,000 a year, so about 20 tuners."]]},
 {t:"Data traps",cards:[
-["Read the axes first","A bar chart whose y-axis starts at 90 instead of 0 makes a 2% gap look huge. Check the axis, units and time period before reacting."],
-["Averages hide things","Outliers drag the mean; the median (middle value) often tells the truer story. Nine people earn $30k and one earns $3m: mean $327k, median $30k."],
+["Read the axes first","The y-axis is the line of numbers up the side of a chart. If it starts at 90 instead of 0, a 2% gap looks huge. Check the axis, units and time period before reacting."],
+["Averages hide things","The mean (average) adds every value and divides by how many there are. The median is the middle value when they are in order. An outlier is one value far from the rest: it drags the mean, but not the median. Nine people earn $30k and one earns $3m: mean $327k, median $30k."],
 ["Percent vs percentage points","A rate rising from 2% to 3% is up 1 percentage point, but up 50%. Both are true; headlines choose whichever sounds bigger."]],
 qs:[
 ["A chart's y-axis starts at 98 instead of 0. Risk?",["Small differences look dramatic","Nothing","The numbers become wrong","It turns into a pie chart"],"The data is right but the picture exaggerates it."],
@@ -171,11 +171,11 @@ qs:[
 qs:[
 ["20% chance of $500, 80% chance of $0. EV?",["$100","$500","$400","$0"],"0.2 × $500 = $100."],
 ["A sunk cost is…",["Money already spent that you can't get back","A future cost","A tax refund","A boat repair"],"Because it's gone whatever you do next, it shouldn't change the decision."],
-["Option A: a certain $40. Option B: 50% chance of $100, 50% of $0. Higher EV?",["B, at $50","A, at $40","They're equal","Can't tell"],"0.5 × $100 = $50 beats $40. Whether to take the risk is a separate question."],
+["Option A: a certain $70. Option B: 40% chance of $200, 60% chance of $0. Higher EV?",["B, at $80","A, at $70","They're equal","Can't tell"],"0.4 × $200 = $80 beats $70. Whether to take the risk is a separate question."],
 ["You paid $15 for a film; after 30 minutes it's awful. Rational choice?",["Leave if your time is worth more than the rest of the film: the $15 is gone either way","Stay because you paid","Buy another ticket","Ask friends to refund you"],"The ticket is a sunk cost. Only the next 90 minutes are still your choice."],
 ["A launch costs $1m. 30% chance it earns $5m; 70% chance it earns $0.5m. Expected profit?",["$0.85m","$1.85m","$4m","−$0.5m"],"Expected revenue = 0.3 × 5 + 0.7 × 0.5 = $1.85m. Minus $1m cost = $0.85m."]]},
 {t:"Answer first",cards:[
-["The pyramid principle","Leaders want the answer, then the reasons. Lead with your recommendation, support it with about three key arguments, and back each with data. This structure was developed at McKinsey by Barbara Minto."],
+["The pyramid principle","Leaders want the answer, then the reasons. Lead with your recommendation, support it with about three key arguments, and back each with data. This structure is called the pyramid principle, developed by Barbara Minto."],
 ["So what?","Every sentence must pass the ‘so what?’ test. ‘Sales fell 12%’ is a fact. ‘Sales fell 12% because our biggest store lost its parking; fixing it recovers most of the loss’ is an insight."],
 ["Synthesis","Don't list ten findings. Tell the one story they add up to, then the risks and next steps."]],
 qs:[

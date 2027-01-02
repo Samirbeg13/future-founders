@@ -58,13 +58,13 @@ window.FF_DEEP.b=[
 1:{t:"Kinds of business: the basics",cards:[
 ["Sole trader","A sole trader (or sole proprietor) is one person running a business on their own. It is the simplest kind: easy to start, and the owner keeps all the profit. But the owner is personally responsible for every debt the business owes."],
 ["Partnership","A partnership is two or more people who own a business together and share the profit. More people bring more money and skills, but partners can disagree, and each can be responsible for the others' business debts."],
-["Company","A company is its own 'legal person', separate from its owners. Owners (shareholders) have limited liability: if it fails, they lose what they put in, but not their house or savings. In return there are more rules and paperwork."]],
+["Companies: private and public","A company is its own 'legal person', separate from its owners (the shareholders). Owners have limited liability: if it fails, they lose only what they put in, not their house or savings. A private limited company (Ltd) is owned by a few people and its shares are not sold to the public: owners keep control and privacy, but it is harder to raise big money. A public company (plc) can sell shares to anyone on a stock exchange: it can raise huge sums, but has strict rules, must publish its results and can be taken over."]],
 qs:[
 ["Who owns a sole trader business?",["One person","Two partners","Thousands of shareholders","The government"],"Sole means one: a single owner runs and owns it."],
 ["A sole trader's shop owes $20,000 and closes. Who has to pay?",["The owner personally","Nobody","The customers","The bank pays it off"],"A sole trader has unlimited liability: business debts are the owner's debts."],
 ["What does 'limited liability' mean?",["Owners can only lose what they put in","The business can only earn a little","There is a limit on customers","Owners pay no tax"],"With limited liability, the owners' personal money is protected if the company fails."],
 ["What is one big plus of a partnership over a sole trader?",["More people bring money and skills","No one ever disagrees","There are no debts","It never pays tax"],"Sharing ownership means sharing the money, ideas and work."],
-["Which is the simplest kind of business to start?",["Sole trader","Public company","Big partnership","Bank"],"A sole trader can often start trading with very little paperwork."]]},
+["Which kind of company can sell its shares to anyone, for example on a stock exchange?",["A public company (plc)","A private company (Ltd)","A sole trader","A partnership"],"Only public companies can offer shares to the general public. A private company (Ltd) keeps its shares among a few owners."]]},
 2:{t:"Partnerships and LLPs",cards:[
 ["Unlimited liability","Sole traders and ordinary partners have unlimited liability. In many countries partners are 'jointly liable': if one partner runs up a debt for the business, the others can be made to pay it too. A written partnership agreement sets out shares, roles and what happens if someone leaves."],
 ["The LLP","A limited liability partnership (LLP) keeps the flexibility of a partnership but gives each partner limited liability. LLPs are popular with law firms, accountants and consultancies. They must be registered and usually file accounts each year, which are often public."],
@@ -199,7 +199,7 @@ qs:[
 ["Give an example","Show the AI what good looks like: 'Write a riddle like this one...' Examples help it match the style and format you want."],
 ["Check and improve","Read the answer carefully. If it is wrong or not quite right, say what to change: 'shorter', 'simpler words', 'add an example'. Asking again is completely normal."]],
 qs:[
-["Which prompt will get the best answer?",["Explain volcanoes to a 10-year-old in 5 sentences","volcanoes","tell me stuff","hot mountains?"],"Clear prompts say the topic, the audience and the length."],
+["Which prompt will get the best answer?",["Explain rainbows to an 8-year-old in 4 sentences","rainbows","tell me stuff","colours in the sky?"],"Clear prompts say the topic, the audience and the length."],
 ["Why give the AI an example?",["It shows what good looks like","It makes the AI slower","Examples confuse AI","It is required"],"An example helps the AI copy your style and format."],
 ["The answer uses words that are too hard. What should you do?",["Ask it to use simpler words","Give up","Copy it anyway","Turn off the device"],"Tell the AI what to change and it will try again."],
 ["The first answer isn't quite right. This is...",["Normal: ask for changes","A sign AI is broken","A reason to stop","Your fault"],"Improving the answer step by step is how people use AI well."],
@@ -349,7 +349,7 @@ qs:[
 ["Real and fake experts","An expert in one field is not an expert in everything. Check what the person studied and whether most experts in that field agree. One outlier does not overturn the evidence."]],
 qs:[
 ["A chart's axis starts at 95 instead of 0. The effect?",["Small changes look huge","Nothing at all","It becomes more accurate","It is required by law"],"A cut-off axis exaggerates differences."],
-["Risk rises from 1 in 10,000 to 2 in 10,000. This is...",["Double the risk, but still tiny","A huge danger","No change","A 50% fall"],"Ask for the absolute numbers."],
+["Risk rises from 3 in 50,000 to 6 in 50,000. This is...",["Double the risk, but still tiny","A huge danger","No change","A 50% fall"],"Ask for the absolute numbers."],
 ["What is cherry-picking?",["Showing only the data that suits your point","Choosing fresh fruit","Using all the data","Checking every source"],"Leaving out data can flip a conclusion."],
 ["A famous actor gives medical advice. You should...",["Check what medical experts say","Trust them because they're famous","Share it widely","Stop seeing doctors"],"Fame is not expertise."],
 ["One scientist disagrees with thousands of others. This means...",["The main evidence still stands unless strong proof appears","Everyone else is wrong","Science is useless","Flip a coin"],"Consensus is built on lots of evidence."]]},
@@ -432,7 +432,7 @@ qs:[
 ["Sunk cost","Money or time already spent is gone whatever you do next. Sticking with a bad plan because 'we've already spent so much' is the sunk cost trap. Decide on what happens from now."],
 ["Confirmation bias and overconfidence","We notice evidence that agrees with us and ignore the rest, and we're often surer than we should be. Actively look for reasons you might be wrong."]],
 qs:[
-["'Was $200, now $120' makes $120 feel cheap. This is...",["Anchoring","Sunk cost","Fair pricing","Opportunity cost"],"The first number acts as an anchor."],
+["'Was $150, now $90' makes $90 feel cheap. This is...",["Anchoring","Sunk cost","Fair pricing","Opportunity cost"],"The first number acts as an anchor."],
 ["You've spent 2 hours on a boring film. The smart move is to...",["Decide based on the rest of the film, not the 2 hours","Keep watching because you've invested","Watch it twice","Never watch films"],"The 2 hours are gone either way."],
 ["Only reading news that agrees with you is...",["Confirmation bias","Smart research","Anchoring","Being fair"],"Seek out other views too."],
 ["A good defence against overconfidence is to...",["Look for reasons you might be wrong","Ignore feedback","Decide faster","Avoid data"],"Challenging yourself improves accuracy."],
@@ -553,7 +553,7 @@ qs:[
 ["In-group and hindsight bias","We tend to favour people like us, and trust our own group's claims more than outsiders'. After something happens, we think 'I knew it all along' (hindsight bias), which stops us learning what was really predictable."]],
 qs:[
 ["Flying feels more dangerous than driving because crashes are big news. This is...",["Availability bias","Framing","Deduction","Good statistics"],"Memorable examples distort our sense of risk."],
-["'90% survive' feels better than '10% die'. This is the...",["Framing effect","Sunk cost trap","Bandwagon","Induction"],"Same facts, different wording, different feelings."],
+["'80% fat-free' sounds healthier than '20% fat'. This is the...",["Framing effect","Sunk cost trap","Bandwagon","Induction"],"Same facts, different wording, different feelings."],
 ["Trusting a claim more because someone from your team said it is...",["In-group bias","Logic","Evidence","Deduction"],"Judge the claim, not who said it."],
 ["'I knew all along that team would win' after the match is often...",["Hindsight bias","Proof you predicted it","Deduction","A base rate"],"Outcomes feel obvious only afterwards."],
 ["A good defence against framing is to...",["Rephrase the choice both ways","Decide instantly","Only read headlines","Trust the first wording"],"Seeing both frames reveals the real facts."]]},

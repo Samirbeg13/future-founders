@@ -182,6 +182,8 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px so
 .mzhud{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-right:50px;min-height:44px}.mzhud .btn2.sm{min-height:32px;padding:4px 10px}
 .mzhud .pill{font-size:12px}
 .mzbox{display:grid;place-items:center;margin:8px 0}
+#mz .mzme{fill:#ffc93c;opacity:.45;animation:mzme 1.6s ease-in-out infinite}#mz .mzyou rect{fill:#ffc93c;stroke:#0c0d10;stroke-width:.3}#mz .mzyou text{fill:#0c0d10}@keyframes mzme{50%{opacity:.15}}@media (prefers-reduced-motion:reduce){#mz .mzme{animation:none}}
+.ddnudge{display:flex;gap:10px;align-items:flex-start;text-align:left;max-width:440px;width:100%;border:2px solid var(--sun);background:var(--card2);border-radius:16px;padding:12px 14px}.ddarrow{font-size:26px;line-height:1;color:var(--sunsh);animation:ddarrow 1.2s ease-in-out infinite}@keyframes ddarrow{50%{transform:translateX(5px)}}@media (prefers-reduced-motion:reduce){.ddarrow{animation:none}}
 #mz{display:block;width:100%;max-width:400px;height:auto;max-height:min(50dvh,520px,calc(100dvh - 300px));touch-action:none;border-radius:14px;box-shadow:0 0 0 2px var(--line),0 6px 20px #0000001a;cursor:pointer;-webkit-user-select:none;user-select:none}
 .talk #mz{max-height:30dvh}
 #mz .wl{fill:none;stroke-width:1.7;stroke-linecap:round}.wl.glow{filter:drop-shadow(0 0 1.2px var(--wc))}
@@ -478,6 +480,16 @@ label.dsa{all:unset;display:flex;gap:8px;align-items:center;font-size:14px;curso
 @keyframes sp-in{from{opacity:0;transform:translateY(3px)}}
 @keyframes sp-out{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash img,#splash b,#splash i{animation:none}}
+.glrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px}
+.glw{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:600;cursor:pointer}
+.glsee{border:2px solid var(--sun)!important;font-weight:800}
+.glpop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.glpop[hidden]{display:none}
+.glc{background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:left}
+.glc h3{margin:4px 0 8px}.glc p{margin:6px 0;line-height:1.45}.glvis{background:var(--card2);border-radius:12px;padding:10px;margin:6px 0}
+.glvis .dt{font-size:13px}.glvis svg>*{animation:glin .5s ease-out both}.glvis svg>*:nth-child(3n+2){animation-delay:.15s}.glvis svg>*:nth-child(3n){animation-delay:.3s}@keyframes glin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.glvis svg>*{animation:none}}.nwc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;text-align:left;background:var(--card2)}.nwc p{margin:4px 0}
+.srchb{font-size:18px;padding:4px 10px;min-width:40px}.srit{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:9px 12px;margin:0 0 6px;cursor:pointer}.srit small{display:block;color:var(--mute);margin-top:2px;line-height:1.35}
+.fb .glrow{justify-content:flex-start;margin-top:8px}
 </style>
 </head>
 <body>
@@ -503,6 +515,8 @@ try{const s=document.getElementById('splash');if(sessionStorage.getItem('ff-spla
 <script src="tier3.js"></script>
 <script src="tier4.js"></script>
 <script src="deep.js"></script>
+<script src="gloss.js"></script>
+<script src="vis.js"></script>
 <script src="junior.js"></script>
 <script>
 {
@@ -521,7 +535,7 @@ qs:[
 ['Mia gets $30 a week. She wants a $90 bike in 5 weeks. How much must she save each week?',['$18','$15','$20','$6'],'$90 ÷ 5 weeks = $18 a week. That leaves her $12 a week for everything else: a budget in action.']]},
 {t:'Saving & the magic of compounding',cards:[
 ['Interest: money paying you','Put money in a savings account and the bank pays you interest, a reward for letting them use it. At 5% a year, $100 earns $5.'],
-['Compound interest','Next year you earn interest on $105, not $100. Interest on your interest! It starts slowly, then snowballs. $1,000 at 8% becomes about $2,160 after 10 years and about $10,060 after 30.'],
+['Compound interest','Compound interest means you earn interest on your interest too. Save $100 at 5% and you have $105. Next year you earn interest on $105, not $100. It starts slowly, then snowballs. $1,000 at 8% becomes about $2,160 after 10 years and about $10,060 after 30.'],
 ['The rule of 72','A quick trick: divide 72 by the interest rate to see roughly how many years money takes to double. At 6%, 72 ÷ 6 = 12 years. Starting young is your superpower, because time does the heavy lifting.']],
 qs:[
 ['You put $200 in an account paying 5% a year. How much interest after one year?',['$10','$5','$20','$1'],'5% of $200 = $10.'],
@@ -584,7 +598,7 @@ qs:[
 {t:'Revenue, costs & profit',cards:[
 ['Revenue','Revenue is all the money that comes in from sales. Sell 20 cookies at $2 each and your revenue is $40.'],
 ['Fixed and variable costs','Variable costs grow with each item you make (flour, sugar). Fixed costs stay the same however many you sell (stall rent, an oven).'],
-['Profit and margin','Profit = revenue − costs. Profit margin is the share of each sale you keep. If a $2 cookie costs $0.50 to make, you keep $1.50: a 75% margin.']],
+['Profit and margin','Profit is the money left after you pay the costs: revenue − costs. Margin is how much of each sale you keep, shown as a percentage of the price. A cookie sells for $2 and costs $0.50 to make, so you keep $1.50. $1.50 out of $2 is 75%, so the margin is 75%.']],
 qs:[
 ['You sell 30 bracelets at $3 each. What is your revenue?',['$90','$33','$30','$60'],'30 × $3 = $90.'],
 ['Which is a fixed cost for a lemonade stand?',['The weekly table rental','Lemons','Cups','Sugar'],'The table costs the same whether you sell 5 or 500 cups.'],
@@ -654,9 +668,9 @@ qs:[
 ['A story about a storm is from 2019 but shared today as new. This is a problem of…',['Date and context','Spelling','Font choice','Length'],'Old stories shared as new can mislead. Always check the date.'],
 ['Which claim needs the strongest evidence?',['"A new drink makes you smarter in a week"','"It rained on Tuesday"','"The shop opens at 9"','"My friend likes cats"'],'Extraordinary claims need extraordinary evidence.']]},
 {t:'Tricks in arguments',cards:[
-['Ad hominem','Attacking the person instead of their point: "Don\'t listen to her recycling ideas, she can\'t even keep her room tidy." Her room doesn\'t change whether recycling works.'],
-['Straw man','Twisting someone\'s argument into a weaker one, then attacking that: "You want fewer sweets in the canteen? So you want to ban all fun!"'],
-['Bandwagon and fake authority','Bandwagon: "Everyone\'s doing it, so it must be right." Fake authority: trusting someone who isn\'t an expert in that topic, like a footballer giving medical advice.']],
+['Ad hominem','Ad hominem means attacking the person instead of their point. (It is Latin for "to the person".) Example: "Don\'t listen to her recycling ideas, she can\'t even keep her room tidy." Her room doesn\'t change whether recycling works.'],
+['Straw man','A straw man is when someone twists your argument into a weaker, sillier one, then attacks that instead of what you really said. It is like building a straw dummy that is easy to knock down. Example: "You want fewer sweets in the canteen? So you want to ban all fun!"'],
+['Bandwagon and fake authority','Bandwagon means saying something must be right because lots of people do it or believe it. Example: "Everyone\'s doing it, so it must be right." Fake authority means trusting someone famous who is not an expert in that topic. Example: a footballer giving medical advice.']],
 qs:[
 ['"You can\'t trust his maths answer, he wears weird shoes." This is…',['Ad hominem','Straw man','Bandwagon','A fair point'],'Shoes have nothing to do with maths. It is an attack on the person.'],
 ['"You think we should have less homework? So you want us all to fail!" This is…',['Straw man','Bandwagon','Ad hominem','Good evidence'],'It distorts a reasonable idea into an extreme one.'],
@@ -664,9 +678,9 @@ qs:[
 ['"A famous singer says this diet works, so it is true." The problem is…',['The singer isn\'t a nutrition expert','Singers can\'t eat','Diets never work','Nothing'],'Fame in one area doesn\'t mean expertise in another.'],
 ['Which reply avoids all these tricks?',['"Your idea might cost more; here are the numbers"','"You\'re too young to understand"','"Nobody agrees with you"','"So you want everything to be free?"'],'It answers the actual argument with evidence.']]},
 {t:'Tricks in thinking',cards:[
-['Correlation isn\'t causation','Ice-cream sales and sunburn both rise in summer, but ice cream doesn\'t cause sunburn. Sunshine causes both. Two things happening together doesn\'t mean one causes the other.'],
-['Slippery slope and false choice','Slippery slope: "If we allow phones at lunch, next it\'ll be phones in exams, then nobody will learn anything!" False choice: "Either you\'re with us or against us" when other options exist.'],
-['Confirmation bias','We tend to notice information that agrees with what we already believe and ignore what doesn\'t. Good thinkers deliberately look for evidence that could prove them wrong.']],
+['Correlation isn\'t causation','Correlation means two things go up or down together. Causation means one thing really makes the other happen. Example: ice-cream sales and sunburn both rise in summer, but ice cream doesn\'t cause sunburn. Sunshine causes both. So two things happening together doesn\'t prove one causes the other.'],
+['Slippery slope and false choice','A slippery slope claims one small step will lead to a chain of terrible things, without showing why. Example: "If we allow phones at lunch, next it\'ll be phones in exams, then nobody will learn anything!" A false choice pretends there are only two options when there are more. Example: "Either you\'re with us or against us."'],
+['Thinking traps','A thinking trap (a bias) is a shortcut our brain takes that can fool us. Confirmation bias: noticing only what agrees with what we already believe. Anchoring: getting stuck on the first number we hear. Sunk cost: carrying on only because we already spent time or money. Overconfidence: being surer than the evidence allows. Good thinkers look for evidence that could prove them wrong.']],
 qs:[
 ['"Every time I wear my lucky socks, my team wins." This is mostly…',['Confusing correlation with causation','A scientific proof','A straw man','Good statistics'],'The socks and the wins happen together by chance; socks don\'t change scores.'],
 ['"If we let you stay up 10 minutes later, soon you\'ll never sleep!" This is…',['Slippery slope','Bandwagon','Ad hominem','A fact'],'It jumps to an extreme chain of events without evidence.'],
@@ -674,9 +688,9 @@ qs:[
 ['Confirmation bias means…',['Favouring information that matches what you already believe','Confirming a booking','Checking facts carefully','Changing your mind easily'],'Fight it by actively searching for the other side.'],
 ['Towns with more firefighters have more fires. Do firefighters cause fires?',['No: bigger towns have both more fires and more firefighters','Yes, clearly','Only on weekends','Firefighters start fires'],'A hidden third factor (town size) explains both. Always ask: what else could cause this?']]},
 {t:'Numbers that trick you',cards:[
-['Misleading graphs','A graph whose axis starts at 98 instead of 0 can make a tiny change look huge. Always check the scale before you are impressed.'],
-['Percent vs real numbers','"Sales up 100%!" sounds amazing, but going from 2 sales to 4 is also 100%. Ask for the real numbers.'],
-['Small samples and averages','"4 out of 5 people loved it" means little if only 5 people were asked. An average can hide a lot: if one person earns $1,000,000 and nine earn $10, the average is over $100,000!']],
+['Misleading graphs','A misleading graph is drawn so the picture gives the wrong idea. The axis is the line of numbers up the side. If it starts at 97 instead of 0, a tiny change from 98 to 100 looks huge. Always read the numbers on the axis before you are impressed.'],
+['Percent vs real numbers','Percent means "out of 100", so 50% is a half and 100% is double. A percentage tells you how much something changed compared with before, not how big it is. "Sales up 100%!" sounds amazing, but going from 2 sales to 4 is also 100%. Ask for the real numbers.'],
+['Samples, averages and medians','A sample is the group of people actually asked. "4 out of 5 loved it" means little if only 5 people were asked. The average (or mean) is all the numbers added up, then divided by how many there are. The median is the middle number when you line them up in order. Pocket money of $2, $3, $3, $4 and $58 has an average of $14 (that is $70 ÷ 5), but the median is $3, which is much more typical.']],
 qs:[
 ['A graph\'s y-axis runs from 50 to 52, so a rise from 50.5 to 51.5 looks huge. This is…',['A misleading scale','A fair chart','An opinion','A percentage'],'Zoomed-in axes exaggerate small changes.'],
 ['A club with 3 members grew by 200%. How many members now?',['9','6','200','203'],'A 200% increase adds 2 × 3 = 6, so 3 + 6 = 9.'],
@@ -706,7 +720,7 @@ qs:[
 ['AI is especially good at…',['Finding patterns in huge amounts of data quickly','Having real feelings','Knowing things it was never shown','Taking responsibility for decisions'],'Speed and scale with data are AI\'s superpowers.'],
 ['A phone\'s face unlock fails when you wear a big hat. The most likely reason?',['It saw few examples like that while learning','The phone dislikes hats','The AI needs a rest','Hats block the internet'],'AI struggles with situations unlike what it learned.']]},
 {t:'How machines learn',cards:[
-['Training data','To teach AI to recognise cats, you show it thousands of pictures labelled "cat" or "not cat". These labelled examples are training data.'],
+['Training data','Training data is the set of examples an AI learns from. To teach AI to recognise cats, you show it thousands of pictures labelled "cat" or "not cat". The more varied and accurate the examples, the better it learns.'],
 ['The model and predictions','The AI adjusts itself until it matches the labels well. The result is a model. Give the model a new picture and it predicts: "cat, 94% sure".'],
 ['Garbage in, garbage out','If the training data is wrong, unbalanced or missing groups of people, the model learns those mistakes. Good AI needs good, fair data.']],
 qs:[
@@ -726,7 +740,7 @@ qs:[
 ['Which is a great use of AI for learning?',['Asking it to explain a hard topic in simpler words','Having it write your whole essay to hand in','Sharing your password with it','Believing everything it says'],'AI as a tutor helps you learn; AI doing your work for you doesn\'t.'],
 ['Why might a chatbot not know about something that happened last week?',['Its training data stops at a cutoff date','It is being rude','It forgot','Chatbots hate news'],'Models learn from data collected up to a point. Some can search the web, but not all.']]},
 {t:'Prompting like a pro',cards:[
-['Be specific','"Tell me about money" gets a vague answer. "Explain compound interest to a 12-year-old with a pizza example in 5 sentences" gets a great one.'],
+['Be specific','Being specific means saying exactly what you want: the topic, who it is for and how long. "Tell me about money" gets a vague answer. "Explain compound interest to a 12-year-old with a pizza example in 5 sentences" gets a great one.'],
 ['Give context, role and format','Tell the AI who it should act as ("You are a business coach"), what you are doing, and how you want the answer: a list, a table, steps or a short paragraph.'],
 ['Iterate','The first answer is a draft. Ask follow-ups: "Make it shorter", "Give 3 more ideas", "What are the weaknesses of this plan?"']],
 qs:[
@@ -935,11 +949,13 @@ function setSession(){try{const s=navigator.audioSession;if(s&&s.type!=='playbac
 function audioReset(){const mk=mus&&mus.kind;try{musicStop();natStop();const old=ac;ac=null;NAT.cache.clear();if(old){old.onstatechange=null;old.close().catch(()=>{})}}catch(e){ac=null}if(mk&&audio())music(mk)}
 function unlockAudio(){if(S.settings.mute||(!S.settings.sound&&!readOn()&&S.settings.music===false))return;
 if(!navigator.audioSession)try{if(!silEl){silEl=new Audio(SIL);silEl.setAttribute('playsinline','');silEl.preload='auto';silEl.onended=()=>{silEl.ok=1}}if(!silEl.ok&&silEl.paused){silEl.currentTime=0;const pr=silEl.play();if(pr)pr.catch(()=>{})}}catch(e){}
-if(ac&&ac.stale&&!(NAT.src&&ac.state==='running'))audioReset();
+if(ac&&(ac.stale||ac.state==='interrupted'||ac.state==='closed')&&!(NAT.src&&ac.state==='running'))audioReset();
 const a=audio();if(!a)return;try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
 if(a.state!=='running'&&!a.chk){a.chk=1;setTimeout(()=>{a.chk=0;if(a.state!=='running')a.stale=1},400)}}
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){musicStop();hush();if(silEl)silEl.ok=0;const g=Q&&Q.mz&&Q.mz.mg;if(g&&g.ty==='sort'&&g.go&&!g.fin&&!g.pz&&!$('ov').hidden){g.pz=1;clearTimeout(mgT);renderQuiz()}}else if(ac&&ac.state!=='running')ac.resume().catch(()=>{})});
+let musWas=null,hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();musWas=mus&&mus.kind;musicStop();hush();if(silEl)silEl.ok=0;const g=Q&&Q.mz&&Q.mz.mg;if(g&&g.ty==='sort'&&g.go&&!g.fin&&!g.pz&&!$('ov').hidden){g.pz=1;clearTimeout(mgT);renderQuiz()}}else{if(TTS)try{speechSynthesis.cancel()}catch(e){}/* coming back: phones often hand back a silent or paused audio engine, so build a fresh one and restart the music that was playing */if(ac)ac.stale=1;unlockAudio();if(musWas&&Q&&!$('ov').hidden&&!S.settings.mute)music(musWas);musWas=null}});
+addEventListener('pageshow',e=>{if(e.persisted&&ac){ac.stale=1;unlockAudio()}});addEventListener('focus',()=>{if(ac&&ac.state!=='running'&&!document.hidden){ac.stale=1;unlockAudio()}});
 function tone(f,d=.12,type='sine',when=0,v=.12,slide=0){if(!S.settings.sound||S.settings.mute)return;const a=audio();if(!a)return;try{const t=a.currentTime+when+.005,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+d+.03)}catch(e){}}
 function noise(d=.15,when=0,v=.1,freq=1200,q=.8){if(!S.settings.sound||S.settings.mute)return;const a=audio();if(!a)return;try{const t=a.currentTime+when+.005,src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=noiseBuf;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t);src.stop(t+d+.03)}catch(e){}}
 /* Sound kit */
@@ -982,7 +998,7 @@ const FEM=/female|samantha|karen|serena|moira|tessa|fiona|victoria|allison|\bava
 const vSex=v=>v?(FEM.test(v.name)?'f':MAL.test(v.name)?'m':''):'';let ttsK='';
 function pickV(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;ttsK=bGirl()?'f':'m';if(S&&S.settings.voice){const c=vs.find(v=>v.name===S.settings.voice);if(c)return c}const want=ttsK,sx=v=>{const g=vSex(v);return g===want?6:g?-6:0};const pref=S.settings.sym==='£'?/GB/i:S.settings.sym==='₹'?/IN/i:S.settings.sym==='A$'?/AU/i:/US/i,rank=v=>(/premium|enhanced|natural|neural/i.test(v.name)?4:0)+(/samantha|daniel|karen|serena|google/i.test(v.name)?2:0)+(pref.test(v.lang)?1:0)+(v.localService?0:-1)+sx(v);return vs.sort((a,b)=>rank(b)-rank(a))[0]}
 if(TTS){speechSynthesis.onvoiceschanged=()=>{ttsV=pickV();if(view==='settings'&&$('ov').hidden&&!document.activeElement?.matches?.('select'))renderView()}}
-const speakTxt=t=>String(t).replace(/\s*\|\s*/g,' ').replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/[−–]/g,' minus ').replace(/≈/g,' about ').replace(/→/g,', then ').replace(/=/g,' equals ').replace(/\bvs\b\.?/g,'versus').replace(/\be\.g\./g,'for example').replace(/_+/g,' blank ').replace(/[“”"]/g,'');
+const speakTxt=t=>String(t).replace(/\s*\|\s*/g,' ').replace(/([\d%])\s*[–-]\s*(?=[$£€₹]?\d)/g,'$1 to ').replace(/\bP&L\b/g,'P and L').replace(/\s&\s/g,' and ').replace(/\bi\.e\./g,'that is').replace(/\betc\./g,'etcetera').replace(/\bapprox\./g,'about').replace(/÷/g,' divided by ').replace(/×/g,' times ').replace(/[−–]/g,' minus ').replace(/≈/g,' about ').replace(/→/g,', then ').replace(/=/g,' equals ').replace(/\bvs\b\.?/g,'versus').replace(/\be\.g\./g,'for example').replace(/_+/g,' blank ').replace(/[“”"]/g,'');
 /* Natural voices: every line the app reads is pre-recorded in two voices (Michael for Buddy, Heart for Bestie) by tools/record-voices.py
    and served from this site as small MP3 clips. A line is split at "|" into pieces, each piece is one clip. If any piece has no clip,
    or the first clip is slow to arrive, the phone voice reads the whole line instead. */
@@ -1005,9 +1021,10 @@ const next=()=>{if(seq!==NAT.seq)return;if(i>=jobs.length){NAT.src=null;ttsU=nul
 function hush(){natStop();if(TTS){ttsU=null;try{speechSynthesis.cancel()}catch(e){}duck()}else ttsU=null}
 function say(t,done){if(!readOn())return;hush();if(natSay(t,done))return;sayPhone(t,done)}
 function sayPhone(t,done){if(!TTS)return;try{const u=new SpeechSynthesisUtterance(speakTxt(t));if(ttsV&&ttsK!==(bGirl()?'f':'m'))ttsV=null;ttsV=ttsV||pickV();if(ttsV)u.voice=ttsV;u.lang=ttsV?ttsV.lang:'en-GB';u.rate=RATES[S.settings.rate]||.95;{const g=vSex(ttsV),f=bGirl();u.pitch=f?(g==='m'?1.3:g?1.1:1.25):(g==='f'?.85:1)}let st=0;u.onstart=()=>{st=Date.now();duck();document.querySelectorAll('.talking').forEach(x=>x.classList.add('on'))};u.onend=()=>{if(ac&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)ac.stale=1;setTimeout(duck,50);document.querySelectorAll('.talking').forEach(x=>x.classList.remove('on'));if(ttsU===u&&done&&st&&Date.now()-st>400)done()};ttsU=u;speechSynthesis.speak(u)}catch(e){}}
-const APPV='84';
+const APPV='85';
 const mtOn=()=>{const p=P();return !!p&&p.mtip!==false&&ageOf(p)!=='jr'};
-const mtBtn=()=>mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'';
+const calcOn=()=>{const p=P();return !!p&&p.calc!==false};
+const mtBtn=()=>(mtOn()?'<button class="btn2 sm mtb" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>':'')+(calcOn()?'<button class="btn2 sm mtb" data-calc="1" aria-label="Calculator" title="Calculator">🖩</button>':'');
 const rdBtn=()=>(TTS||natOK())?`<button class="btn2 sm rd${readOn()?'':' off'}" id="rd" aria-label="Read to me ${readOn()?'on':'off'}" aria-pressed="${readOn()}" title="Read to me">🗣️</button>`:'';
 const sndBtn=()=>{const m=!!S.settings.mute||!S.settings.sound;return `<button class="btn2 sm rd${m?' off':''}" id="qmute" aria-label="${m?'Sound is muted. Tap to turn sound on':'Mute all sound'}" aria-pressed="${m}" title="${m?'Sound off':'Sound on'}">${m?'🔇':'🔊'}</button>`};
 /* Quick mute in games and lessons: same setting as Settings > Mute everything. Updates the buttons in place so the screen does not jump. */
@@ -1163,7 +1180,7 @@ const n=lvl(p.xp),lo=40*(n-1)*n,hi=40*n*(n+1),pc=Math.min(100,(p.xp-lo)/(hi-lo)*
 $('hud').innerHTML=`<button class="chip" id="who" aria-label="Switch player">${avatar(p.eq,36)}<span><b>${AGES[ageOf(p)][0]} ${esc(p.name)}</b><br><small>Lv ${n} ${title(n)}</small></span></button>
 <div class="xp" title="${p.xp} XP"><small>${p.xp} XP</small><div class="xpbar"><i style="width:${pc}%"></i></div></div>
 <span class="chip" style="padding:4px 12px" title="Coins"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#c99412" stroke-width="2"/><path d="M12 6v12M9 9h5a2 2 0 010 4h-4a2 2 0 000 4h5" stroke="#8a6408" stroke-width="1.8" fill="none"/></svg><b>${p.coins}</b></span>
-<span class="chip" style="padding:4px 12px" title="Daily streak"><svg width="20" height="22" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1 C14 7 18 10 18 15 A8 8 0 0 1 2 15 C2 11 5 9 6 5 C8 8 9 9 10 9 C10 6 9 4 10 1Z" fill="#ff3d7f"/><path d="M10 12 C12 15 14 16 14 18 A4 4 0 0 1 6 18 C6 16 8 15 10 12Z" fill="#ffc93c"/></svg><b>${p.streak.n}</b></span>`;
+<span class="chip" style="padding:4px 12px" title="Daily streak"><svg width="20" height="22" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 1 C14 7 18 10 18 15 A8 8 0 0 1 2 15 C2 11 5 9 6 5 C8 8 9 9 10 9 C10 6 9 4 10 1Z" fill="#ff3d7f"/><path d="M10 12 C12 15 14 16 14 18 A4 4 0 0 1 6 18 C6 16 8 15 10 12Z" fill="#ffc93c"/></svg><b>${p.streak.n}</b></span><button class="chip srchb" id="srch" aria-label="Search lessons, words, friends and more">🔍</button>`;
 $('tabs').innerHTML=TABS.filter(([k])=>ageOf(p)==='jr'?!['map','arcade'].includes(k):k!=='junior').map(([k,t,ic])=>k==='junior'?`<button role="tab" class="jrtab" aria-selected="${TABOF[view]===k}" data-tab="${k}"><span class="jico" aria-hidden="true">🧸</span>${t}</button>`:`<button role="tab" aria-selected="${TABOF[view]===k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${t}</button>`).join('')}
 
 /* ================= HOME ================= */
@@ -1233,13 +1250,14 @@ const PLAY=window.FF_PLAY||{};
 /* Buddy (the app's mascot, matching the logo) is the guide in every world */
 const BUDDY=['Buddy',{c:'teal',h:'grad',a:'buddy'}],BUDDY_G=['Bestie',{c:'violet',h:'grad',a:'buddyg'}],GUIDE={};
 ['m','b','t','a'].forEach(k=>Object.defineProperty(GUIDE,k,{get:()=>guideOf(bGirl()?BUDDY_G:BUDDY)}));
-/* The guide is the player's own Buddy or Bestie: their Shop colour, hat, face and clothes. With no accessory it wears its signature visor, with no hat its graduation cap. */
-function guideOf(b){const p=S&&S.players&&P();if(!p||!p.eq)return b;const e={...p.eq};if(!e.a||e.a==='none')e.a=b[1].a;if(!e.h||e.h==='none')e.h='grad';if(b===BUDDY_G)e.bow=1;return [b[0],e]}
+/* The guide is the app's own Buddy or Bestie (the mascot look), never a copy of the player's personalised one, so learners can always tell
+   themselves apart in the maze. If the player picked the mascot's colour, the guide switches to another colour. */
+function guideOf(b){const p=S&&S.players&&P();const e={...b[1]};if(b===BUDDY_G)e.bow=1;if(p&&p.eq&&p.eq.c===e.c)e.c=e.c==='orange'?'sky':'orange';return [b[0],e]}
 const BOSS={m:['Count Debtula','$'],b:['Baron Bankrupt','%'],t:['The Fogmaster','?'],a:['GL1TCH','<>'],r:['The Forgetter','!']};
 const MGN={sort:'Sort Rush',match:'Link Up',order:'Chain It'};
 const DIRS={u:[0,-1,1],r:[1,0,2],d:[0,1,4],l:[-1,0,8]},BACK={u:'d',d:'u',l:'r',r:'l'},OPP={1:4,4:1,2:8,8:2};
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let mzBusy=0,mgT=0,typeT=0,mzSwiped=0,tStart=null;
+let mzNext=null,mzBusy=0,mgT=0,typeT=0,mzSwiped=0,tStart=null;
 function stopFx(){hush();clearInterval(ft);clearTimeout(mgT);clearInterval(typeT);mzBusy=0}
 function bossSvg(c,s,mark){return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 32 L12 4 L40 22Z M76 32 L88 4 L60 22Z" fill="#f2f3f5"/><path d="M50 14 C84 14 94 40 92 62 C90 88 72 97 50 97 C28 97 10 88 8 62 C6 40 16 14 50 14Z" fill="${c}"/><path d="M92 62 C90 88 72 97 50 97 C66 90 80 76 82 50 C83 36 78 24 70 18 C86 24 93 42 92 62Z" fill="#000" opacity=".2"/><text x="50" y="37" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="#0c0d10">${esc(mark)}</text><path d="M24 44 L44 52 M76 44 L56 52" stroke="#0c0d10" stroke-width="5" stroke-linecap="round"/><circle cx="37" cy="58" r="7.5" fill="#fff"/><circle cx="63" cy="58" r="7.5" fill="#fff"/><circle cx="38.5" cy="59" r="3.6" fill="#0c0d10"/><circle cx="61.5" cy="59" r="3.6" fill="#0c0d10"/><path d="M28 74 Q50 92 72 74Z" fill="#0c0d10"/><path d="M34 75.5 L38.5 82 L43 76.5Z M57 76.5 L61.5 82 L66 75.5Z" fill="#fff"/></svg>`}
 /* Maze themes: every new lesson gets its own look, size and feel, so the maze never feels the same twice.
@@ -1287,6 +1305,7 @@ for(const [dx,dy,b] of Object.values(DIRS)){let cc=c;while(m.o[cc]&b){cc+=dy*m.W
 return [...new Set(out)].filter(i=>!m.seen[i])}
 function mzThemeFor(w,l,t){const wi=Math.max(0,WORLDS.findIndex(x=>x.id===w));return ((t-1)*6+l+wi*3)%MZT.length}
 function newMz(w,l,t){const th=mzThemeFor(w,l,t),T=MZT[th];const m={...mkMaze(key(w,l,t)+':'+Math.random().toString(36).slice(2,8),T[8][0],T[8][1],T[9]),th,pos:0,st:0,got:[],intro:1,mg:null,shield:0,perfect:0};m.seen=Array(m.W*m.H).fill(0);mzSee(m,0).forEach(i=>m.seen[i]=1);return m}
+const lessonPassed=()=>!!(Q&&Q.kind==='level'&&(P().stars[key(Q.w,Q.l,Q.t||1)]||0)>0);
 const mzAt=()=>{const m=Q&&Q.mz;return !!m&&Q.step==='mission'&&!m.intro&&!m.mg&&m.st<3&&m.pos===m.stn[m.st]};
 const xyOf=(m,i)=>[i%m.W*10,((i/m.W)|0)*10];
 function mzSvg(){const m=Q.mz,w=WORLDS.find(x=>x.id===Q.w),g=GUIDE[Q.w],{W,H,o}=m,p=P(),T=mzTheme(m);let wl='',fl='',fog='',gem='',npc='',dec='',amb='';
@@ -1295,23 +1314,24 @@ if(!(o[i]&1))wl+=`M${x} ${y}h10`;if(!(o[i]&8))wl+=`M${x} ${y}v10`;if(i%W===W-1)w
 fl+=`M${x+5} ${y+5}h.01`;
 fog+=`<rect id="fg${i}" class="fog${m.seen[i]?' off':''}" x="${x-.4}" y="${y-.4}" width="10.8" height="10.8"/>`}
 m.gems.forEach(i=>{if(m.got.includes(i))return;const [x,y]=xyOf(m,i);gem+=`<g transform="translate(${x+5} ${y+5})"><g class="gem" id="gm${i}"><path d="M0 -3.4 L2.8 0 L0 3.4 L-2.8 0Z" fill="${T[6]}"/><path d="M0 -3.4 L1 0 L0 3.4Z" fill="#fff" opacity=".55"/></g></g>`});
-m.stn.forEach((c,i)=>{const [x,y]=xyOf(m,c);npc+=`<g transform="translate(${x} ${y})" class="npc${i<m.st?' done':i===m.st?' next':''}">${avatar(g[1],10)}${i===m.st?'<g class="bub"><circle cx="8.6" cy="1.4" r="2.5" fill="#ffc93c"/><text x="8.6" y="2.6" font-size="3.6" text-anchor="middle" font-weight="900" fill="#0c0d10">!</text></g>':i<m.st?'<circle cx="8.6" cy="1.4" r="2.3" fill="#3ddc84"/><path d="M7.5 1.4l.8.8 1.5-1.6" stroke="#0c0d10" stroke-width=".6" fill="none"/>':''}</g>`});
+m.stn.forEach((c,i)=>{if(i>m.st)return;const [x,y]=xyOf(m,c);npc+=`<g transform="translate(${x} ${y})" class="npc${i<m.st?' done':i===m.st?' next':''}">${avatar(g[1],10)}${i===m.st?'<g class="bub"><circle cx="8.6" cy="1.4" r="2.5" fill="#ffc93c"/><text x="8.6" y="2.6" font-size="3.6" text-anchor="middle" font-weight="900" fill="#0c0d10">!</text></g>':i<m.st?'<circle cx="8.6" cy="1.4" r="2.3" fill="#3ddc84"/><path d="M7.5 1.4l.8.8 1.5-1.6" stroke="#0c0d10" stroke-width=".6" fill="none"/>':''}</g>`});
 {const busy=new Set([0,m.exit,...m.stn,...m.gems]),em=T[7].split(' '),pickD=k=>em.length?em[k%em.length]:'';let k=0;for(let i=3;i<W*H&&k<7;i+=Math.max(3,Math.floor(W*H/7))){const c=(i*7+m.exit)%(W*H);if(busy.has(c))continue;busy.add(c);const [x,y]=xyOf(m,c);dec+=`<text x="${x+5}" y="${y+6.8}" font-size="5" text-anchor="middle" opacity=".55">${pickD(k++)}</text>`}}
 if(T[10]){const sym={snow:'❄',twinkle:'✦',bubbles:'○',embers:'•',leaves:'🍂',petals:'🌸'}[T[10]],col={snow:'#9ccbe8',twinkle:'#fff',bubbles:'#1f8fa6',embers:'#ffb13d',leaves:'',petals:''}[T[10]];for(let i=0;i<8;i++){const x=((i*37+11)%(W*10)),y=((i*53+7)%(H*10));amb+=`<text class="amb amb-${T[10]}" x="${x}" y="${y}" font-size="${T[10]==='leaves'?3.4:3}" fill="${col}" style="animation-delay:-${(i*0.9).toFixed(1)}s">${sym}</text>`}}
 const open=m.st>=3,[ex,ey]=xyOf(m,m.exit),[px,py]=xyOf(m,m.pos);
 const door=`<g transform="translate(${ex} ${ey})" class="door${open?' open':''}"><rect x="1.6" y="1" width="6.8" height="8.6" rx="3.4" fill="${open?'#3ddc84':'#ddd6c8'}" stroke="${open?'#1fa971':'#a8a090'}" stroke-width=".6"/>${open?'<path d="M5 3.4v3.8M3.4 5.6L5 7.2 6.6 5.6" stroke="#0c0d10" stroke-width=".8" fill="none" stroke-linecap="round"/>':'<rect x="3.5" y="4.8" width="3" height="2.4" rx=".4" fill="#9aa0ab"/><path d="M4.1 4.8v-.9a.9.9 0 0 1 1.8 0v.9" stroke="#9aa0ab" stroke-width=".5" fill="none"/>'}</g>`;
-return `<svg id="mz" style="--fogc:${T[5]}" viewBox="-1.5 -1.5 ${W*10+3} ${H*10+3}" role="img" aria-label="Maze. Swipe, tap a direction, or use the arrow keys or the pad to move."><rect x="-1.5" y="-1.5" width="${W*10+3}" height="${H*10+3}" fill="${T[2]}"/><path d="${fl}" stroke="${T[3]}" stroke-width="1" stroke-linecap="round"/><rect x=".5" y=".5" width="9" height="9" rx="2" fill="${w.hex}" opacity=".22"/>${dec}${gem}<path class="wl${T[11]?' glow':''}" d="${wl}" stroke="${T[4]}" style="--wc:${T[4]}"/>${fog}<g class="ambs" aria-hidden="true">${amb}</g>${npc}${door}<g id="mzp" style="transform:translate(${px}px,${py}px)">${avatar(p.eq,10)}</g></svg>`}
+return `<svg id="mz" style="--fogc:${T[5]}" viewBox="-1.5 -4.5 ${W*10+3} ${H*10+6}" role="img" aria-label="Maze. Swipe, tap a direction, or use the arrow keys or the pad to move."><rect x="-1.5" y="-4.5" width="${W*10+3}" height="${H*10+6}" fill="${T[2]}"/><path d="${fl}" stroke="${T[3]}" stroke-width="1" stroke-linecap="round"/><rect x=".5" y=".5" width="9" height="9" rx="2" fill="${w.hex}" opacity=".22"/>${dec}${gem}<path class="wl${T[11]?' glow':''}" d="${wl}" stroke="${T[4]}" style="--wc:${T[4]}"/>${fog}<g class="ambs" aria-hidden="true">${amb}</g>${npc}${door}<g id="mzp" style="transform:translate(${px}px,${py}px)"><circle class="mzme" cx="5" cy="5.2" r="5.6"/>${avatar(p.eq,10)}<g class="mzyou"><rect x="1.6" y="-3" width="6.8" height="3.2" rx="1.6"/><text x="5" y="-.75" font-size="2.3" text-anchor="middle" font-weight="900">YOU</text></g></g></svg>`}
 function renderMission(){const m=Q.mz,pn=$('pn'),w=WORLDS.find(x=>x.id===Q.w),L=TL(Q.w,Q.t||1)[Q.l],g=GUIDE[Q.w],bo=BOSS[Q.w],close='<button class="x" data-close aria-label="Close">✕</button>';
 if(m.intro){pn.innerHTML=close+`<div class="mzi"><small class="mute" style="padding:0 44px">${w.ico} ${w.tag} · Stage ${Q.t||1} · ${L.dd?L.dd.ico+' '+esc(L.dd.name):'Lesson '+(Q.l+1)}</small><h2 style="font-size:clamp(22px,6vw,30px)">${esc(L.t.replace(/^Boss: /,''))}</h2><span class="pill" style="justify-self:center;background:${mzTheme(m)[2]};color:${mzTheme(m)[11]?'#fff':'#22263a'};border:1px solid ${mzTheme(m)[4]}">${mzTheme(m)[1]} Today's maze: ${mzTheme(m)[0]}</span>
 <div class="learn"><small class="mute">In this lesson you'll learn</small><ul>${L.cards.map(c=>`<li>${esc(c[0])}</li>`).join('')}</ul></div>
+${(()=>{const pl=P(),full=!pl.mzHelp;const li=`<li>💎 <b>Gems</b> are hidden in the maze. Walk over one to pick it up: each gem is worth 2 bonus coins.</li><li>🔑 <b>Keys</b>: when ${esc(g[0])} explains an idea, fill the gap correctly to win a key (3 bonus coins).</li><li>🪙 <b>Coins</b> are spent in the <b>Rewards</b> tab on new looks for ${esc(g[0])}, app colours and power-ups.</li><li>You finish the lesson by meeting ${esc(g[0])} at all 3 checkpoints, then beating the final challenge.</li>`;return full?`<div class="card mzhelp" style="text-align:left;max-width:460px;justify-self:center"><b>🗺️ Before you start</b><ul style="margin:6px 0 0;padding-left:20px">${li}</ul></div>`:`<details class="hw mzhelp"><summary>💎 Gems and 🔑 keys = bonus coins. What do these do?</summary><ul style="margin:6px 0 0;padding-left:20px;text-align:left">${li}</ul></details>`})()}
 <button class="btn" id="mzgo" style="min-width:200px">Start lesson ▶</button>
-<details class="hw"><summary>How it works</summary><ol class="brief"><li>Walk the maze and find <b>${g[0]}</b> 3 times. Each time ${g[0]} explains one idea. Read it, then fill the gap to win a 🔑 key (bonus coins).</li><li>Play ${g[0]}'s quick game to open the exit.</li><li>Beat <b>${bo[0]}</b> by answering 5 questions.</li></ol><p class="mute" style="margin:8px 0 0;font-size:14px">Move by swiping, tapping the maze or using the arrow buttons. Collect 💎 gems for bonus coins.</p></details>
+<details class="hw"><summary>How it works</summary><ol class="brief"><li>Walk the maze and find <b>${g[0]}</b> 3 times. Each time ${g[0]} explains one idea. Read it, then fill the gap to win a 🔑 key (bonus coins).</li><li>Play ${g[0]}'s quick game to open the exit.</li><li>Beat <b>${bo[0]}</b> by answering 5 questions.</li></ol><p class="mute" style="margin:8px 0 0;font-size:14px">Move by swiping, tapping the maze or using the arrow buttons. You are the one with the yellow glow and the YOU tag.</p><p class="mute" style="margin:8px 0 0;font-size:14px">On the idea cards, tap a <b>📖 word</b> to see what it means, and <b>👁 See it</b> for a picture that shows the idea.</p></details>
 <div class="row" style="justify-content:center;gap:14px;align-items:flex-end"><div class="ftr">${avatar(g[1],56)}<small>${g[0]}, your guide</small></div><b class="vs">→</b><div class="ftr bo">${bossSvg(w.hex,56,bo[1])}<small>${bo[0]}</small></div></div>
-<button class="btn2" id="qskip">I know this: skip to the questions</button></div>`;pn.scrollTop=0;return}
-if(m.rv!=null)return renderRV(close);if(m.mg)return renderMg();
-const at=mzAt(),hud=`<div class="mzhud"><span class="pill" style="background:${w.hex};color:#0c0d10">${mzTheme(m)[1]} ${esc(L.t)}</span><span class="pill">🧭 ${Math.min(m.st,3)}/3</span><span class="pill" id="mzg">💎 ${m.got.length}/${m.gems.length}</span>${m.keys?`<span class="pill">🔑 ${m.keys}</span>`:''}${m.shield?'<span class="pill">🛡</span>':''}${sndBtn()}${m.st>0?`<button class="btn2 sm" data-rv="${Math.min(m.st,3)-1}" style="margin-left:auto">◀ Re-read</button>`:''}<button class="btn2 sm" id="qskip"${m.st>0?'':' style="margin-left:auto"'}>Skip ⏭</button></div>`;
+${lessonPassed()?'<button class="btn2" id="qskip">I know this: skip to the questions</button>':''}</div>`;pn.scrollTop=0;return}
+if(m.rv!=null)return renderRV(close);if(m.nwShow&&m.nwShow.length)return renderNW(close);if(m.mg)return renderMg();
+const at=mzAt(),hud=`<div class="mzhud"><span class="pill" style="background:${w.hex};color:#0c0d10">${mzTheme(m)[1]} ${esc(L.t)}</span><span class="pill">🧭 ${Math.min(m.st,3)}/3</span><span class="pill" id="mzg">💎 ${m.got.length}/${m.gems.length}</span>${m.keys?`<span class="pill">🔑 ${m.keys}</span>`:''}${m.shield?'<span class="pill">🛡</span>':''}${sndBtn()}${m.st>0?`<button class="btn2 sm" data-rv="${Math.min(m.st,3)-1}" style="margin-left:auto">◀ Re-read</button>`:''}${mtBtn()}<button class="btn2 sm" id="qskip"${m.st>0?'':' style="margin-left:auto"'}>${lessonPassed()||m.st>=3?'Skip ⏭':'Walk on ⏭'}</button></div>`;
 let low;
-if(at)return renderLC(`<div class="mzhud">${sndBtn()}${rdBtn()}<span class="pill">🧭 ${m.st+1}/3</span>${m.keys?`<span class="pill">🔑 ${m.keys}</span>`:''}${m.st>0?`<button class="btn2 sm" data-rv="${m.st-1}" style="margin-left:auto">◀ Back</button>`:''}<button class="btn2 sm" id="qskip"${m.st>0?'':' style="margin-left:auto"'}>Skip ⏭</button></div>`,close);
+if(at)return renderLC(`<div class="mzhud">${sndBtn()}${rdBtn()}<span class="pill">🧭 ${m.st+1}/3</span>${m.keys?`<span class="pill">🔑 ${m.keys}</span>`:''}${mtBtn()}${m.st>0?`<button class="btn2 sm" data-rv="${m.st-1}" style="margin-left:auto">◀ Back</button>`:''}<button class="btn2 sm" id="qskip"${m.st>0?'':' style="margin-left:auto"'}>${lessonPassed()||m.st>=3?'Skip ⏭':'Walk on ⏭'}</button></div>`,close);
 if(0){const c=L.cards[m.st],intro=m.st===0?`Hey, I'm ${g[0]}. `:'';low=`<div class="dlg"><div class="dlgp">${avatar(g[1],56)}<b>${g[0]}</b></div><div class="dlgb"><small class="mute"><span class="gname">${g[0]} · </span>Checkpoint ${m.st+1} of 3</small><h3>${esc(c[0])}</h3><p id="dlgtx" data-full="${esc(intro+sym(c[1]))}"><span></span><span class="tw">${esc(intro+sym(c[1]))}</span></p><button class="btn" id="dlgok">${m.st<2?'Got it ▶':'Final challenge ▶'}</button></div></div>`}
 else low=`<p class="mzgoal">${m.st<3?`▸ Find ${g[0]} at checkpoint ${m.st+1} <b style="color:#ffc93c">!</b>`:'▸ The exit is open. Get to the green door!'}</p><div class="dpad"><span></span><button data-mv="u" aria-label="Move up">▲</button><span></span><button data-mv="l" aria-label="Move left">◀</button><span class="dpc"></span><button data-mv="r" aria-label="Move right">▶</button><span></span><button data-mv="d" aria-label="Move down">▼</button><span></span></div>`;
 pn.innerHTML=close+hud+`<div class="mzbox${at?' talk':''}">${mzSvg()}</div>`+low;
@@ -1321,6 +1341,63 @@ const STOPW=new Set('with from that this what your their them they then than int
 const NUMRX=/(?:A\$|C\$|[$£€₹¥R])?\d[\d,]*(?:\.\d+)?%?(?:\s?(?:m|bn|k)\b)?/g;
 const rxq=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const WB='(?<![A-Za-z-])',WA='(?![A-Za-z-])';
+/* ---- quick search: lessons, words, friends and places in the app ---- */
+const SUBJ={m:'Money',b:'Business',t:'Critical thinking',a:'AI'};
+const PLACES=[['Learn: all subjects','map','learn lessons subjects home'],['Play: games and challenges','arcade','play games arcade challenge daily duel'],['Friends','friends','friends add friend duel gift'],['Rewards, badges and leaderboard','badges','rewards badges leaderboard trophies'],['Shop','shop','shop buy coins outfit rewards try on'],['Family area','family','family pin members'],['Settings','settings','settings sound music voice read aloud calculator'],['Account: sign out, switch or add an account','settings','account sign out switch add login save email'],['Quick maths tips','maths','maths math tips percent'],['Revise lessons','notes','revise notes review'],['Pro track','pro','pro track case interview'],['Real-world missions','missions','missions real world']];
+function srchOpen(){glSt=0;let d=$('glpop');if(!d){glPop(null,null);d=$('glpop')}
+d.innerHTML=`<div class="glc"><button class="btn2 sm" id="glx" aria-label="Close" style="float:right">✕</button><h3>🔍 Search</h3><input id="srq" type="search" autocomplete="off" placeholder="A word, a lesson, a friend…" style="width:100%;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink)"><div id="srr" style="margin-top:10px"><p class="mute">Try "margin", "median", "trust" or a friend's name.</p></div></div>`;d.hidden=false;setTimeout(()=>{const i=$('srq');if(i)i.focus()},50)}
+function srchRun(q){const r=$('srr');if(!r)return;q=q.trim().toLowerCase();if(q.length<2){r.innerHTML='<p class="mute">Type at least 2 letters.</p>';return}
+const out=[],has=t=>String(t||'').toLowerCase().includes(q),G=window.FF_GLOSS||[],p=P();
+G.forEach((e,i)=>{const ws=[e[0],...(e[5]||[])];const hit=ws.some(w=>w.toLowerCase().startsWith(q))?3:ws.some(has)?2:0;if(hit)out.push([hit+1,`<button class="srit" data-gl="${i}"><b>📖 ${esc(e[0])}</b><small>${esc(glMean(e))}</small></button>`])});
+for(const t of [1,2,3,4])for(const w of 'mbta'){const Ls=TL(w,t)||[];Ls.forEach((L,l)=>{const sc=has(L.t)?3:L.cards.some(c=>has(c[0]))?2:L.cards.some(c=>has(c[1]))?1:0;if(sc)out.push([sc,`<button class="srit" data-srl="${w}:${l}:${t}"><b>📚 ${esc(L.t)}</b><small>${SUBJ[w]} · Stage ${t}${(P().stars[key(w,l,t)]||0)?' · ✔ done':''}</small></button>`])})}
+if(p&&p.friends)Object.entries(p.friends).forEach(([id,f])=>{if(has(f.n))out.push([5,`<button class="srit" data-srp="friends"><b>👥 ${esc(f.n)}</b><small>Your friend · open Friends</small></button>`])});
+PLACES.forEach(([n,v,k])=>{if(has(n)||k.split(' ').some(x=>x.startsWith(q)))out.push([2.5,`<button class="srit" data-srp="${v}"><b>➜ ${esc(n)}</b></button>`])});
+if(has('calculator')||'calculator'.startsWith(q))out.push([3,`<button class="srit" data-calc="1"><b>🖩 Calculator</b></button>`]);
+out.sort((a,b)=>b[0]-a[0]);r.innerHTML=out.length?out.slice(0,25).map(x=>x[1]).join(''):`<p class="mute">Nothing found for "${esc(q)}". Try a shorter word.</p>`}
+function srchLesson(w,l,t){glSt=+t;const L=TL(w,t)[l],can=$('ov').hidden&&tierOpen(w,t)&&unlocked(w,l,t),d=$('glpop');
+d.innerHTML=`<div class="glc"><button class="btn2 sm" id="srback" style="float:right">◀ Search</button><h3>📚 ${esc(L.t)}</h3><p class="mute" style="margin-top:0">${SUBJ[w]} · Stage ${t}</p>${L.cards.map(c=>`<div class="nwc"><b>${esc(c[0])}</b><p>${esc(sym(c[1]))}</p></div>`).join('')}${glRow('',L.cards.map(c=>c[1]).join(' '))}
+${can?`<button class="btn" id="srgo" data-srl="${w}:${l}:${t}" style="display:block;margin:10px auto 0;min-width:200px">${(P().stars[key(w,l,t)]||0)?'Play it again ▶':'Start this lesson ▶'}</button>`:`<p class="mute" style="text-align:center">${tierOpen(w,t)&&unlocked(w,l,t)?'Finish what you are doing first, then start it from Learn.':'This lesson unlocks later. You can still read it here.'}</p>`}</div>`;d.querySelector('.glc').scrollTop=0}
+let srLast='';
+document.addEventListener('input',e=>{if(e.target.id==='srq'){srLast=e.target.value;srchRun(srLast)}});
+document.addEventListener('click',e=>{if(e.target.closest('#glpop [data-calc]'))$('glpop').hidden=true;const t=e.target.closest('#srch,[data-srl],[data-srp],#srback');if(!t)return;e.stopPropagation();
+if(t.id==='srch'){srchOpen();return}
+if(t.id==='srback'){srchOpen();const i=$('srq');if(i&&srLast){i.value=srLast;srchRun(srLast)}return}
+if(t.dataset.srp){$('glpop').hidden=true;if(!$('ov').hidden)closeOv();go(t.dataset.srp);return}
+const [w,l,tt]=t.dataset.srl.split(':');if(t.id==='srgo'){$('glpop').hidden=true;startLevel(w,+l,+tt);return}srchLesson(w,+l,+tt)},true);
+/* ---- glossary chips, "See it" pictures and new-word teaching (gloss.js, vis.js) ---- */
+const GL_COMMON=new Set(['need','want','will','cost','fee','trust','share','model','fund','bond','fact','opinion','demand','supply','scale','sample','interest','income','evidence','prompt','bias','advertising','drift','delegate','necessary','percent','average','investor','automate','augment','budget','profit','revenue','margin','causation','correlation','inflation','hypothesis']);
+let GLX=null;
+function glIdx(){if(GLX)return GLX;const G=window.FF_GLOSS||[],rx=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const mk=(ws,fl)=>ws.length?new RegExp('(^|[^A-Za-z])('+ws.map(rx).join('|')+')(?![A-Za-z])',fl):null,cap=w=>/^[A-Z][A-Z&\/0-9]+s?$/.test(w);
+GLX=G.map((e,i)=>{const ws=[e[0],...(e[5]||[])].filter(w=>w&&w!=='%'&&w!=='AI').sort((a,b)=>b.length-a.length),A=mk(ws.filter(cap),''),Bx=mk(ws.filter(w=>!cap(w)),'i');
+return {i,e,c:GL_COMMON.has(e[0].toLowerCase()),re:{exec:t=>{const m1=A&&A.exec(t),m2=Bx&&Bx.exec(t);return !m1?m2:!m2?m1:(m1.index<=m2.index?m1:m2)},test:t=>!!((A&&A.test(t))||(Bx&&Bx.test(t)))}}});return GLX}
+function glVis(id){const V=window.FF_VIS||{};return (glStage()>=3&&V[id+'@3'])||V[id]}
+/* words found in text; common words only count when they are in the heading */
+function glFind(text,head){const out=[];head=head||'';for(const g of glIdx()){const m=g.re.exec(text);if(!m)continue;if(g.c&&!g.re.test(head))continue;out.push([m.index,g.i])}return out.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+let glSt=0;function glStage(){return (Q&&Q.t)||glSt||1}
+function glMean(e){return glStage()>=3&&e[2]?e[2]:e[1]}
+function glRow(title,text){const ids=glFind(title+' '+text,title).slice(0,4),G=window.FF_GLOSS||[],V=window.FF_VIS||{};if(!ids.length)return '';
+const vis=ids.map(i=>G[i][4]).find(v=>v&&glVis(v));
+return `<div class="glrow">${vis?`<button class="btn2 sm glsee" data-glvis="${vis}" aria-label="See it: a picture of this idea">👁 See it</button>`:''}${ids.map(i=>`<button class="glw" data-gl="${i}">📖 ${esc(G[i][0])}</button>`).join('')}</div>`}
+function glPop(i,vid){const G=window.FF_GLOSS||[],V=window.FF_VIS||{},e=i!=null?G[i]:null,v=vid&&glVis(vid);let h='';
+if(v)h+=`<h3>👁 ${esc(v[0])}</h3><div class="glvis">${v[2]}</div><p>${esc(v[1])}</p>`;
+if(e)h+=`<h3>📖 ${esc(e[0])}</h3><p>${esc(glMean(e))}</p>${e[3]?`<p class="mute"><b>Example:</b> ${esc(e[3])}</p>`:''}${!v&&e[4]&&glVis(e[4])?`<button class="btn2" data-glvis="${e[4]}">👁 See it: a picture of this</button>`:''}`;
+let d=$('glpop');if(!d){d=document.createElement('div');d.id='glpop';d.className='glpop';d.setAttribute('role','dialog');document.body.appendChild(d)}
+d.innerHTML=`<div class="glc"><button class="btn2 sm" id="glx" aria-label="Close" style="float:right">✕</button>${h}<button class="btn" id="glx2" style="display:block;margin:12px auto 0;min-width:160px">Got it</button></div>`;d.hidden=false;d.querySelector('.glc').scrollTop=0}
+/* words the quiz or final game uses that this lesson's cards don't teach */
+function newWords(){const L=TL(Q.w,Q.t||1)[Q.l],T=Q.t||1,prev=[];for(let t=1;t<=T;t++)(TL(Q.w,t)||[]).forEach((x,i)=>{if(t<T||i<Q.l)prev.push(...x.cards.map(c=>c[0]+' '+c[1]))});const cards=L.cards.map(c=>c[0]+' '+c[1]).join(' ')+' '+prev.join(' '),have=new Set(glFind(cards,cards)),d=PLAY[key(Q.w,Q.l,Q.t||1)],
+mt=d&&d[0]==='match'?d[2].map(x=>x[0]).join(' | '):'',qa=(L.qs||[]).map(q=>q[0]+' '+q[1][0]+' '+(q[2]||'')).join(' ')+' '+(d?JSON.stringify(d):'');
+const cand=[...glFind(mt,mt),...glFind(qa,'')];return [...new Set(cand)].filter(i=>!have.has(i)).slice(0,5)}
+function renderNW(close){const pn=$('pn'),g=GUIDE[Q.w],G=window.FF_GLOSS||[],V=window.FF_VIS||{},ids=Q.mz.nwShow;
+pn.innerHTML=close+`<div class="lc"><div class="lch"><span class="talking">${avatar(g[1],44)}</span><div class="who"><b>${g[0]}</b> · Before the final challenge</div></div><h2 class="lct">📖 New words you'll meet</h2><p class="mute" style="margin:0 0 8px">The challenge and the questions use these. Here is what each one means.</p>
+${ids.map(i=>{const e=G[i];return `<div class="nwc"><b>${esc(e[0])}</b><p>${esc(glMean(e))}</p>${e[3]?`<p class="mute"><b>Example:</b> ${esc(e[3])}</p>`:''}${e[4]&&glVis(e[4])?`<button class="btn2 sm" data-glvis="${e[4]}">👁 See it</button>`:''}</div>`}).join('')}
+<button class="btn" id="nwgo" style="justify-self:center;min-width:220px">Final challenge ▶</button></div>`;pn.scrollTop=0;
+if(readOn())say('Before the final challenge, here are some new words.|'+ids.map(i=>G[i][0]+'.|'+glMean(G[i])).join('|'))}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-gl],[data-glvis],#glx,#glx2,#glpop,#nwgo');if(!t)return;
+if(t.id==='glpop'){if(e.target===t)t.hidden=true;return}
+e.stopPropagation();if(t.id==='glx'||t.id==='glx2'){$('glpop').hidden=true;return}
+if(t.id==='nwgo'){const m=Q&&Q.mz;if(!m)return;m.nwShow=0;m.mg=mgInit();if(!m.mg)m.st=3;save();renderQuiz();return}
+if(t.dataset.glvis)glPop(null,t.dataset.glvis);else glPop(+t.dataset.gl,null)});
 function keyTerms(title,text){const out=[],add=x=>{x=x.trim().replace(/^(the|a|an) /i,'');if(x.length>=3&&x.length<=26&&!out.some(o=>o.toLowerCase()===x.toLowerCase()))out.push(x)};let mm;
 const r1=/\bcalled (?:the |a |an )?([A-Za-z][A-Za-z' -]{2,30}?)(?=[.,;:)]|$)/g;while(mm=r1.exec(text))add(mm[1]);
 const r2=/\(([^()]{2,28})\)/g;while(mm=r2.exec(text)){const x=mm[1];if(!/[=,\d]|^(like|such|e\.g|for|often|very|or|and)\b/i.test(x)&&x.split(' ').length<=3)add(x)}
@@ -1346,7 +1423,7 @@ opts=opts.map(k=>/^[A-Z]{2}/.test(k)||/\d/.test(k)?k:cap?k[0].toUpperCase()+k.sl
 return {pre:s.slice(0,at),post:s.slice(at+a.length),a,opts:[a,...opts].sort(()=>Math.random()-.5),pick:null,peek:0}}
 /* Re-read an earlier idea card (Back button): read-only, then return to where the learner was. */
 function renderRV(close){const m=Q.mz,pn=$('pn'),w=WORLDS.find(x=>x.id===Q.w),L=TL(Q.w,Q.t||1)[Q.l],g=GUIDE[Q.w],i=Math.max(0,Math.min(2,m.rv)),c=L.cards[i],txt=sym(c[1]),ss=splitS(txt),terms=keyTerms(c[0],txt);pn.style.setProperty('--hl',w.hex+'66');pn.style.setProperty('--hl2',w.hex);
-pn.innerHTML=close+`<div class="mzhud">${sndBtn()}${rdBtn()}<span class="pill">📖 Re-reading idea ${i+1} of 3</span></div><div class="lc"><div class="lch"><span class="talking">${avatar(g[1],44)}</span><div class="who"><b>${g[0]}</b> · Idea ${i+1} of 3</div><div class="lcd">${[0,1,2].map(k=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div><h2 class="lct">${esc(c[0])}</h2><div class="lcb" style="cursor:default">${ss.map(x=>`<p class="ln">${hlTxt(x,terms)}</p>`).join('')}</div>
+pn.innerHTML=close+`<div class="mzhud">${sndBtn()}${rdBtn()}<span class="pill">📖 Re-reading idea ${i+1} of 3</span></div><div class="lc"><div class="lch"><span class="talking">${avatar(g[1],44)}</span><div class="who"><b>${g[0]}</b> · Idea ${i+1} of 3</div><div class="lcd">${[0,1,2].map(k=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div><h2 class="lct">${esc(c[0])}</h2><div class="lcb" style="cursor:default">${ss.map(x=>`<p class="ln">${hlTxt(x,terms)}</p>`).join('')}</div>${glRow(c[0],txt)}
 <div class="row" style="justify-content:center;gap:8px">${i>0?`<button class="btn2" id="rvprev">◀ Idea ${i}</button>`:''}${i<2&&i<(m.mg||Q.step!=='mission'?2:Math.min(m.st,3)-1)?`<button class="btn2" id="rvnext">Idea ${i+2} ▶</button>`:''}${readOn()?'<button class="btn2" id="rvsay">🔁 Hear it</button>':''}</div><button class="btn" id="rvdone" style="justify-self:center;min-width:220px">Back to where I was ▶</button></div>`;pn.scrollTop=0}
 function renderLC(hud,close){const m=Q.mz,pn=$('pn'),w=WORLDS.find(x=>x.id===Q.w),L=TL(Q.w,Q.t||1)[Q.l],g=GUIDE[Q.w],c=L.cards[m.st],txt=sym(c[1]),ss=splitS(txt),terms=keyTerms(c[0],txt);
 if(!m.lc||m.lc.st!==m.st)m.lc={st:m.st,n:1,ck:mkCheck(Q.w,Q.t||1,Q.l,m.st)};const lc=m.lc,ck=lc.ck,allIn=lc.n>=ss.length,heard=!readOn()||lc.skip||(lc.read||0)>=ss.length,auto=P().pace==='auto',ready=auto||lc.go,checking=allIn&&heard&&ready&&ck&&ck.pick===null;
@@ -1358,7 +1435,7 @@ else if(ck&&ck.pick===null&&!ready)low=`<div class="row" style="justify-content:
 else if(checking)low=`<div class="ck"><small class="mute">🔑 Quick check: fill the gap to win a key</small><p>${esc(ck.pre)}<span class="gap">?</span>${esc(ck.post)}</p><div class="cko">${ck.opts.map((o,i)=>`<button data-ck="${i}">${esc(o)}</button>`).join('')}</div><button class="btn2 sm" id="lcpeek" style="justify-self:start">${ck.peek?'🙈 Hide card':'👀 Peek at the card'}</button></div>`;
 else{const ok=ck&&ck.opts[ck.pick]===ck.a;low=(ck?`<div class="ck" style="text-align:center"><div>${ok?'<span class="key">🔑</span>':''}</div><b>${ok?(ck.peek?'Key collected!':pick(['Sharp! Key collected.','Nailed it. Key collected!','Yes! Key collected.'])):'Not quite. Here it is:'}</b><p>${esc(ck.pre)}<mark>${esc(ck.a)}</mark>${esc(ck.post)}</p></div>`:'')+`<button class="btn" id="dlgok" style="justify-self:center;min-width:220px">${m.st<2?'Next idea ▶':'Final challenge ▶'}</button>`}
 pn.innerHTML=close+hud+`<div class="lc"><div class="lch"><span class="talking">${avatar(g[1],44)}</span><div class="who"><b>${g[0]}</b> · ${m.st===0?"Hey! Here's idea 1 of 3":'Idea '+(m.st+1)+' of 3'}</div><div class="lcd">${[0,1,2].map(i=>`<i class="${i<=m.st?'on':''}"></i>`).join('')}</div></div>
-<h2 class="lct">${esc(c[0])}</h2><div class="lcb${checking&&!ck.peek?' blur':''}" id="lcb">${ss.slice(0,lc.n).map((x,i)=>`<p class="ln${i===lc.n-1&&!allIn||i===lc.n-1&&lc.fresh?' new':''}${allIn||i===lc.n-1?'':' old'}">${hlTxt(x,terms)}</p>`).join('')}</div>${low}</div>`;lc.fresh=0;if(readOn()){let k=null,t,cb;
+<h2 class="lct">${esc(c[0])}</h2><div class="lcb${checking&&!ck.peek?' blur':''}" id="lcb">${ss.slice(0,lc.n).map((x,i)=>`<p class="ln${i===lc.n-1&&!allIn||i===lc.n-1&&lc.fresh?' new':''}${allIn||i===lc.n-1?'':' old'}">${hlTxt(x,terms)}</p>`).join('')}</div>${!(checking&&!ck.peek)?glRow(c[0],ss.slice(0,lc.n).join(' ')):''}${low}</div>`;lc.fresh=0;if(readOn()){let k=null,t,cb;
 if((lc.read||0)<lc.n){k='L'+lc.n;const pm=P(),met=pm.met=pm.met||{},hi=lc.n===1&&m.st===0&&!met[g[0]];if(hi){met[g[0]]=1;save()}t=(hi?"Hi, I'm "+g[0]+'.|':'')+ss[lc.n-1];const n=lc.n;cb=()=>{lc.read=Math.max(lc.read||0,n);setTimeout(()=>{if(!Q||Q.mz!==m||m.lc!==lc||lc.n!==n)return;if(auto){if(lc.n<ss.length)lcNext();else renderQuiz()}else if(lc.n>=ss.length)renderQuiz();else{const r=pn.querySelector('.ln.reading');if(r)r.classList.remove('reading')}},450)};const ln=pn.querySelector('.ln:last-child');if(ln)ln.classList.add('reading')}
 else if(checking){k='C';t='Quick check. Fill the gap.|'+ck.pre+' blank '+ck.post+'|Is it:|'+ck.opts.map(o=>o+'?').join('|')}
 else if(allIn&&ck){k='R'+ck.pick;t=(ck.opts[ck.pick]===ck.a?'Yes!|':'Not quite.|')+ck.pre+' '+ck.a+' '+ck.post}
@@ -1368,7 +1445,7 @@ function lcNext(){const m=Q&&Q.mz;if(!m||!m.lc||!mzAt())return;const c=TL(Q.w,Q.
 function typeIt(){const el=$('dlgtx');if(!el)return;const full=el.dataset.full,[a,b]=el.children;clearInterval(typeT);if(RM()){a.textContent=full;b.textContent='';return}let i=0;
 typeT=setInterval(()=>{i=Math.min(full.length,i+2);a.textContent=full.slice(0,i);b.textContent=full.slice(i);if(i%8===0)tone(560+Math.random()*240,.025,'square',0,.02);if(i>=full.length)clearInterval(typeT)},22)}
 function finishType(){const el=$('dlgtx');if(el){clearInterval(typeT);el.children[0].textContent=el.dataset.full;el.children[1].textContent=''}}
-function mzMove(k){const m=Q&&Q.mz;if(!m||Q.step!=='mission'||m.intro||m.mg||mzBusy||mzAt()||!DIRS[k])return;
+function mzMove(k){const m=Q&&Q.mz;if(m&&mzBusy&&DIRS[k]){mzNext=k;return}mzNext=null;if(!m||Q.step!=='mission'||m.intro||m.mg||mzBusy||mzAt()||!DIRS[k])return;
 let c=m.pos,dir=k;const path=[];
 for(let n=0;n<90;n++){const [dx,dy,b]=DIRS[dir];if(!(m.o[c]&b))break;c+=dy*m.W+dx;path.push(c);
 if((m.st<3&&c===m.stn[m.st])||c===m.exit)break;const op=Object.keys(DIRS).filter(q=>m.o[c]&DIRS[q][2]);if(op.length!==2)break;dir=op.find(q=>q!==BACK[dir])}
@@ -1377,7 +1454,7 @@ m.pos=c;const fresh=path.filter((i,j)=>m.gems.includes(i)&&!m.got.includes(i)&&p
 const rev=path.map(i=>{const r=mzSee(m,i);r.forEach(j=>m.seen[j]=1);return r});save();
 mzBusy=1;let s=0;const pl=$('mzp'),fast=RM();
 const arrive=()=>{mzBusy=0;if(!Q||Q.mz!==m)return;const gp=$('mzg');if(gp)gp.textContent='💎 '+m.got.length+'/'+m.gems.length;
-if(mzAt()){sMeet();renderQuiz()}else if(m.pos===m.exit&&m.st>=3)toBoss()};
+if(mzAt()){mzNext=null;sMeet();renderQuiz()}else if(m.pos===m.exit&&m.st>=3){mzNext=null;toBoss()}else if(mzNext){const k=mzNext;mzNext=null;mzMove(k)}};
 const step=()=>{if(!Q||Q.mz!==m){mzBusy=0;return}const i=path[s],[x,y]=xyOf(m,i);if(pl)pl.style.transform=`translate(${x}px,${y}px)`;rev[s].forEach(j=>$('fg'+j)?.classList.add('off'));
 if(fresh.includes(i)){$('gm'+i)?.classList.add('got');sGem()}else if(s%2===0)sStep();
 s++;if(s<path.length){fast?step():setTimeout(step,70)}else fast?arrive():setTimeout(arrive,110)};
@@ -1443,7 +1520,7 @@ ${bb?`<p class="pill" style="background:var(--coral);color:#fff;margin-top:14px"
 <h2 style="margin-top:14px;font-size:clamp(20px,2.6vw,26px);line-height:1.25">${esc(sym(q[0]))}</h2>
 <div class="opts">${it.ord.map(j=>{let cl='opt';if(Q.cut.includes(j))cl+=' gone';if(Q.ans!==null){if(j===0)cl+=' good';else if(j===Q.ans)cl+=' wrong'}return `<button class="${cl}" data-ans="${j}" ${Q.ans!==null||Q.cut.includes(j)?'disabled':''}>${esc(sym(q[1][j]))}</button>`}).join('')}</div>
 ${Q.ans===null?`<div class="row" style="margin-top:14px"><button class="btn2" id="fifty" ${fifty&&q[1].length>2&&!Q.cut.length?'':'disabled'}>50/50 (${fifty})</button></div>`:
-`<div class="fb ${Q.ans===0?'ok':'no'}"><b>${Q.ans===0?(bb?'CRITICAL HIT!':pick(['Direct hit!','Boom. Clean hit.','Locked in. Hit!','Big brain. Hit!'])):maxH()&&!heartsLeft()?'Knocked out!':Q.mz&&Q.mz.shield&&!Q.res.some(x=>!x)?'Blocked by your shield!':'Ouch! The boss hits back.'}</b> ${hlTxt(sym(q[2]),[])}${Q.ans!==0?`<span class="ans">✔ The answer: <mark>${esc(sym(q[1][0]))}</mark></span>`:''}</div>
+`<div class="fb ${Q.ans===0?'ok':'no'}"><b>${Q.ans===0?(bb?'CRITICAL HIT!':pick(['Direct hit!','Boom. Clean hit.','Locked in. Hit!','Big brain. Hit!'])):maxH()&&!heartsLeft()?'Knocked out!':Q.mz&&Q.mz.shield&&!Q.res.some(x=>!x)?'Blocked by your shield!':'Ouch! The boss hits back.'}</b> ${hlTxt(sym(q[2]),[])}${Q.ans!==0?`<span class="ans">✔ The answer: <mark>${esc(sym(q[1][0]))}</mark></span>`:''}${glRow('',q[0]+' '+q[1][0]+' '+(q[2]||''))}</div>
 <div class="row" style="margin-top:14px;justify-content:flex-end">${Q.ans!==0&&p.power.second>0&&!Q.second&&Q.kind!=='prove'?`<button class="btn2" id="retry">Use second chance (${p.power.second})</button>`:''}<button class="btn${Date.now()<(Q.rdy||0)?' wait':''}" id="qgo" style="--d:${Math.max(0,(Q.rdy||0)-Date.now())}ms">${Q.qi<Q.items.length-1?(Q.ans!==0&&maxH()&&!heartsLeft()?'Knocked out: see results':'Next question ▶'):'See results'}</button></div>`}`;quizSay(q,it)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function quizSay(q,it){if(!readOn())return;const k=Q.qi+':'+Q.ans+':'+Q.items.length;if(Q.said===k)return;Q.said=k;
@@ -1480,7 +1557,11 @@ const win=Q.kind==='review'||Q.passed;$('pn').innerHTML=`<button class="x" data-
 ${Q.kind==='level'?`<div class="stars" style="font-size:46px">${[0,1,2].map(i=>i<Q.stars?'★':'<span class="e">★</span>').join('')}</div>`:''}
 <h2>${right} of ${Q.items.length} correct</h2><p class="mute" style="margin:0;max-width:46ch">${msg} ${Q.extra}</p>
 <div class="kv" style="width:100%;max-width:420px"><div><small>XP earned</small><b>+${Q.xp}</b></div><div><small>Coins</small><b>+${Q.coins}</b></div></div>${Q.mz?`<p class="mute" style="margin:0;font-size:14px">💎 ${Q.mz.got.length}/${Q.mz.gems.length} gems${Q.mz.keys?' · 🔑 '+Q.mz.keys+'/3 keys':''}${Q.mz.perfect?' · 🛡 perfect challenge':''}${Q.gemC?' · +'+Q.gemC+' bonus coins':''}</p>`:''}
-<div class="row" style="justify-content:center">${act}<button class="btn2" data-close>Back to ${Q.kind==='review'?'home':'lessons'}</button></div></div>`}
+${ddNudge()}<div class="row" style="justify-content:center">${act}<button class="btn2" data-close>Back to ${Q.kind==='review'?'home':'lessons'}</button></div></div>`}
+/* After a lesson: invite the learner into this subject's deep dive for the same stage (the first one they haven't passed). */
+function ddNudge(){if(Q.kind!=='level'||!Q.passed||Q.l>5)return '';const T=Q.t||1,dd=(window.FF_DEEP&&FF_DEEP[Q.w])||[],p=P();
+const j=dd.findIndex((d,i)=>d.lessons&&d.lessons[T]&&!(p.stars[key(Q.w,6+i,T)]>0));if(j<0)return '';const d=dd[j];
+return `<div class="ddnudge"><span class="ddarrow" aria-hidden="true">➜</span><div><b>${d.ico} Go deeper: ${esc(d.name)}</b><p class="mute" style="margin:2px 0 8px">${esc(d.what)}. A deep dive is a bonus lesson that goes further than the main course.</p><button class="btn sm" data-play="${Q.w}:${6+j}:${T}">Take the deep dive ▸</button></div></div>`}
 
 /* ================= MINI-GAMES ================= */
 function startGame(id){clearInterval(ft);if(id==='logic')return startLogic();if(id==='daily')return startDaily();if((id==='reef'||id==='sprint')&&!gate('pro',0,0,id==='reef'?'Reef Builder':'Case Maths Sprint'))return;if(id==='reef')return startReef();if(id==='sprint')return startSprint();if(id==='market')G={type:'market',year:0,alloc:{cash:100,bond:0,index:0,tech:0,moon:0},total:1000,idx:1000,sav:1000,hist:[[0,1000,1000,1000]],log:[],maxA:[],risky:[],order:shuffle(EVENTS.map((_,i)=>i)),done:false,last:null};
@@ -1642,7 +1723,7 @@ const mtTips=()=>MATHS.map(([sec,tips])=>`<details class="mtsec"><summary><b>${e
 new MutationObserver(()=>{const pn=$('pn');if(!pn||Q||!G||(G.type!=='puz'&&G.type!=='case')||!mtOn()||$('mtopen'))return;pn.insertAdjacentHTML('afterbegin','<button class="x mtx" id="mtopen" aria-label="Quick maths tips" title="Quick maths tips">🧮</button>')}).observe(document.getElementById('pn'),{childList:true});
 function mtOpen(){const g=Q&&Q.mz&&Q.mz.mg;if(g&&g.ty==='sort'&&g.go&&!g.pz&&!g.fin){g.pz=1;clearTimeout(mgT);renderQuiz()}hush();
 let d=$('mtsheet');if(!d){d=document.createElement('div');d.id='mtsheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','Quick maths tips');document.body.appendChild(d)}
-d.innerHTML=`<div class="mtin"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">🧮 Quick brush-up</h2><span class="row" style="gap:6px;flex-wrap:nowrap">${P().calc===true?'<button class="btn2 sm" data-calc="1" aria-label="Calculator">🖩</button>':''}<button class="btn" id="mtclose">Back ▸</button></span></div><p class="mute" style="margin:6px 0 10px">Tap a topic. Your question waits for you${g&&g.ty==='sort'?' (the game is paused)':''}.</p>${mtTips()}</div>`;d.hidden=false;d.querySelector('#mtclose').focus()}
+d.innerHTML=`<div class="mtin"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">🧮 Quick brush-up</h2><span class="row" style="gap:6px;flex-wrap:nowrap">${calcOn()?'<button class="btn2 sm" data-calc="1" aria-label="Calculator">🖩</button>':''}<button class="btn" id="mtclose">Back ▸</button></span></div><p class="mute" style="margin:6px 0 10px">Tap a topic. Your question waits for you${g&&g.ty==='sort'?' (the game is paused)':''}.</p>${mtTips()}</div>`;d.hidden=false;d.querySelector('#mtclose').focus()}
 function mtClose(){const c=$('calc');if(c)c.hidden=true;const d=$('mtsheet');if(d)d.hidden=true;const b=$('mtopen');if(b)b.focus()}
 /* Practice: a random question per tip, checked, with the working shown. Money uses $ (swapped by sym()). */
 const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pkR=a=>a[Math.floor(Math.random()*a.length)];
@@ -1674,7 +1755,7 @@ const MGEN={
 'Estimate first':()=>{const a=rn(110,980),b=rn(11,98),ra=sig1(a),rb=sig1(b);return {q:`Round each number to 1 figure and estimate ${a} × ${b}.`,a:ra*rb,w:`${a} ≈ ${ra}, ${b} ≈ ${rb}. ${ra} × ${rb} = ${(ra*rb).toLocaleString('en')}. (Exact: ${(a*b).toLocaleString('en')}.)`}},
 'Big numbers':()=>{const x=rn(11,99)/10;return {q:`How many millions are in ${mny(x)}bn?`,a:x*1000,w:`1 billion = 1,000 million, so ${nf(x)} × 1,000 = ${(x*1000).toLocaleString('en')} million.`}}};
 const MP={};
-function mpHtml(k){const st=MP[k],calc=P().calc===true;if(!st)return `<button class="btn2 sm" data-mpnx="${k}">🎲 Practise a few</button>`;const g=st.g;
+function mpHtml(k){const st=MP[k],calc=calcOn();if(!st)return `<button class="btn2 sm" data-mpnx="${k}">🎲 Practise a few</button>`;const g=st.g;
 return `<div class="mpbox"><div class="row" style="justify-content:space-between"><b>🎲 Practice</b><small class="mute">${st.right} of ${st.n} right</small></div><p style="margin:6px 0">${esc(sym(g.q))}</p>${st.res?`<p class="${st.res==='ok'?'mpok':'mpno'}" style="margin:6px 0"><b>${st.res==='ok'?'✅ Correct!':'Not quite. The answer is '+esc(sym(g.m?mny(g.a):nf(g.a)))+'.'}</b></p><p class="mute" style="margin:4px 0"><b>Working:</b> ${esc(sym(g.w))}</p><button class="btn sm" data-mpnx="${k}">Next question ▸</button>`:
 `<div class="row" style="flex-wrap:nowrap;gap:8px"><input class="mpin" data-mpin="${k}" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button class="btn sm" data-mpck="${k}">Check</button></div><div class="row" style="gap:8px;margin-top:6px"><button class="btn2 sm" data-mpsh="${k}">Show me how</button>${calc?'<button class="btn2 sm" data-calc="1">🖩 Calculator</button>':''}</div>`}</div>`}
 function mpDraw(k){const el=document.querySelector(`[data-mp="${k}"]`);if(el){el.innerHTML=mpHtml(k);const i=el.querySelector('input');if(i)i.focus({preventScroll:true})}}
@@ -1686,7 +1767,7 @@ else if(c>-1)x=/^-?\d{1,3}(,\d{3})+$/.test(x)?x.replace(/,/g,''):x.replace(/,(?=
 return x}
 function mpCheck(k,show){const st=MP[k],el=document.querySelector(`[data-mpin="${k}"]`);if(!st||st.res)return;let v=el?mpNum(el.value):'';
 if(!show&&(v===''||isNaN(+v))){toast('Type a number first.');return}st.n++;const ok=!show&&Math.abs(+v-st.g.a)<0.011;if(ok)st.right++;st.res=ok?'ok':'no';tone(ok?880:330,.08,'sine',0,.05);mpDraw(k)}
-/* Pop-up calculator (off by default). */
+/* Pop-up calculator (on by default; each player can switch it off in Settings). */
 function calcOpen(src){let d=$('calc');if(!d){d=document.createElement('div');d.id='calc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Calculator');document.body.appendChild(d)}
 const keys=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='];
 d.innerHTML=`<div class="calcin"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>🖩 Calculator</b><button class="btn2 sm" data-calcx="1">Close</button></div><small class="mute">Head first, then check.</small><div class="calcd" id="calcd">0</div><div class="calck">${keys.map(k=>`<button data-ck2="${k}" class="${'÷×−+='.includes(k)?'op':''}">${k}</button>`).join('')}</div></div>`;d.hidden=false;d.dataset.v='';const bx=src&&src.closest('.mpbox');if(bx){const hd=document.querySelector('header');scrollTo({top:bx.getBoundingClientRect().top+scrollY-((hd&&hd.offsetHeight)||110)-10,behavior:'smooth'})}}
@@ -1715,7 +1796,7 @@ return `<button class="btn2" data-tab="${ntFrom}" style="margin-bottom:12px">←
 <div class="ntchips">${WORLDS.map(w=>`<button class="chip2${ntW===w.id?' on':''}" data-ntw="${w.id}" style="--c:${w.hex}">${w.ico} ${esc(w.tag.split(' &')[0])}</button>`).join('')}<button class="chip2${jr?' on':''}" data-ntw="jr" style="--c:#ffb347">🧸 Junior</button></div>
 ${jr?'':`<div class="ntchips">${[1,2,3,4].map(t=>`<button class="chip2${ntT===t?' on':''}" data-ntt="${t}">Stage ${t}: ${TIERS[t][0]}</button>`).join('')}</div>`}<div style="display:grid;gap:10px;margin-top:10px">${list}</div>`}
 function ntText(id){const a=id.split(':');if(a[0]==='jr'){const L=JR.lessons[a[1]][+a[2]];return (L.lines||[]).map(l=>l[1]).join('|')}const Lv=TL(a[0],+a[1])[+a[2]];return (Lv.cards||[]).map(c=>splitS(sym(c[1])).join('|')).join('|')}
-function vMaths(){return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>🧮 Quick maths tips</h1><p class="mute" style="max-width:62ch">Short rules you can use in a shop, with savings or in a lesson. Try each one, then tap to check.</p><div class="card how" style="margin:12px 0"><p style="margin:0 0 8px"><b>🧮 Shortcut in quizzes:</b> during quizzes, final tests and challenges there's a small 🧮 button at the top, next to the sound button. Tap it for a quick brush-up on these tips, then tap Back to return to your question. Timed games pause while it's open.</p>${swRow('mtsw','Show the 🧮 button in quizzes','You can also change this in Settings',P().mtip!==false)}</div><div class="card" style="margin:12px 0">${swRow('calcsw','🖩 Pop-up calculator','Adds a Calculator button to the practice questions and the quiz brush-up',P().calc===true)}<p class="mute" style="margin:8px 0 0;font-size:14px">💡 <b>Try mental maths first.</b> Working it out in your head is faster in real life (in a shop, or checking a deal) and builds a feel for numbers that a calculator can't. Use the calculator to check your answer, not to replace your thinking.</p></div>`+
+function vMaths(){return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>🧮 Quick maths tips</h1><p class="mute" style="max-width:62ch">Short rules you can use in a shop, with savings or in a lesson. Try each one, then tap to check.</p><div class="card how" style="margin:12px 0"><p style="margin:0 0 8px"><b>🧮 Shortcut in quizzes:</b> during quizzes, final tests and challenges there's a small 🧮 button at the top, next to the sound button. Tap it for a quick brush-up on these tips, then tap Back to return to your question. Timed games pause while it's open.</p>${swRow('mtsw','Show the 🧮 button in quizzes','You can also change this in Settings',P().mtip!==false)}</div><div class="card" style="margin:12px 0">${swRow('calcsw','🖩 Pop-up calculator','Adds a Calculator button to the practice questions and the quiz brush-up',calcOn())}<p class="mute" style="margin:8px 0 0;font-size:14px">💡 <b>Try mental maths first.</b> Working it out in your head is faster in real life (in a shop, or checking a deal) and builds a feel for numbers that a calculator can't. Use the calculator to check your answer, not to replace your thinking.</p></div>`+
 MATHS.map(([sec,tips])=>`<h2 class="sec">${esc(sec)}</h2><div class="grid">${tips.map(([ico,t,rule,ex,q,a])=>`<div class="card mtip"><h3>${ico} ${esc(t)}</h3><p style="margin:6px 0">${esc(sym(rule))}</p><p class="mute" style="margin:6px 0"><b>Example:</b> ${esc(sym(ex))}</p><details><summary><b>Try it:</b> ${esc(sym(q))}</summary><p style="margin:6px 0 0"><b>Answer:</b> ${esc(sym(a))}</p></details>${MGEN[t]?`<div class="mp" data-mp="${sec}|${t}">${mpHtml(sec+'|'+t)}</div>`:''}</div>`).join('')}</div>`).join('')}
 function vMissions(){const p=P();return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>Real-world missions</h1><p style="max-width:62ch">Learning sticks when you use it. Do a mission in real life, tap "I did it", then get it approved in the Family tab for <b>50 coins + 30 XP</b>.</p>
 <div class="grid">${WORLDS.map(w=>`<div class="card" style="border-top:10px solid ${w.hex}"><h3>${w.ico} ${w.tag}</h3>${MISSIONS.filter(m=>m[1]===w.id).map(m=>{const s=p.missions[m[0]];return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><p style="margin:0 0 8px">${esc(sym(m[2]))}</p>${s==='done'?'<span class="pill" style="background:var(--ok);color:#fff">Approved</span>':s==='pending'?'<span class="pill">Waiting for approval</span> <button class="btn2" data-undo="'+m[0]+'" style="min-height:36px;padding:4px 10px">Undo</button>':`<button class="btn2" data-mis="${m[0]}">I did it</button>`}</div>`}).join('')}</div>`).join('')}</div>`}
@@ -1853,7 +1934,7 @@ const tableHTML=t=>`<div class="scroll" style="margin-top:12px"><table class="dt
 function parseNum(v){let s=String(v).toLowerCase().replace(/\s/g,'');if(s.includes(',')&&(s.lastIndexOf(',')>s.lastIndexOf('.'))&&!/^\D*\d{1,3}(,\d{3})+(\D*)$/.test(s))s=s.replace(/\./g,'').replace(/,(?=[^,]*$)/,'.');s=s.replace(/[,$£€₹¥%]/g,'').replace(/^(a|c)\$/,'');let m=1;if(/bn?$/.test(s)){m=1e9;s=s.replace(/bn?$/,'')}else if(/m$/.test(s)){m=1e6;s=s.slice(0,-1)}else if(/k$/.test(s)){m=1e3;s=s.slice(0,-1)}const n=parseFloat(s);return isNaN(n)||!/^-?[\d.]+$/.test(s)?NaN:n*m}
 const fmtN=n=>Math.abs(n)>=1000?Math.round(n).toLocaleString():String(+n.toFixed(2));
 function vPro(){const p=P(),r=readiness(),open=proOpen(),sb=p.pro.sprint||0,rb=p.pro.reef||0;
-return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>Pro track</h1><p style="max-width:68ch">Your road from the basics to consulting-level thinking, at your own pace. Firms like McKinsey test structured problem solving (an online game called Solve), case interviews, and how you work with people. Everything here trains the first two.</p>
+return `<button class="btn2" data-tab="map" style="margin-bottom:12px">← Back</button><h1>Pro track</h1><p style="max-width:68ch">Your road from the basics to consulting-level thinking, at your own pace. Top consulting firms test structured problem solving (often with online games), case interviews, and how you work with people. Everything here trains the first two.</p>
 <div class="mapwrap" style="margin-top:16px"><div class="card"><small class="mute">Consultant readiness</small><div class="row" style="align-items:baseline;gap:12px"><span class="big">${r.score}</span><span class="mute">out of 100 · <b style="color:var(--ink)">${rung(r.score)}</b></span></div>
 <div class="ladder" aria-label="Readiness ladder">${LADDER.map(x=>`<div class="${r.score>=x[0]?'on':''}">${x[1]}<br>${x[0]}+</div>`).join('')}</div>
 <div style="display:grid;gap:10px;margin-top:16px">${r.parts.map(x=>`<div><div class="row" style="justify-content:space-between"><small><b>${x[0]}</b></small><small class="mute">${Math.round(x[1]*x[2])} / ${x[2]}</small></div><div class="xpbar" style="width:100%;background:var(--line)"><i style="width:${x[1]*100}%"></i></div></div>`).join('')}</div>
@@ -2039,7 +2120,7 @@ function mvCard(){return `<div class="card"><h3>📲 Move to another phone</h3><
 <ol class="steps" style="margin:0 0 10px"><li>Tap <b>Create transfer code</b> here, then <b>Share</b> it to the new phone (for example by message or email) or <b>Copy</b> it.</li><li>On the new phone, install Future Founders and open it from the <b>Home Screen icon</b>.</li><li>On the first screen tap <b>Moving from another phone?</b> (or here, in the Family area) and paste the code.</li></ol>
 ${mvCode?`<textarea readonly id="mvout" rows="3" style="width:100%;font-size:12px;word-break:break-all">${mvCode}</textarea><div class="row" style="gap:8px;margin-top:8px">${navigator.share?'<button class="btn" id="mvshare">Share</button>':''}<button class="btn2" id="mvcopy">Copy</button></div><p class="mute" style="font-size:13px;margin:6px 0 0">The code holds a snapshot of the progress right now. Make a new code if you play more before moving.</p>`:'<button class="btn" id="mvmake">Create transfer code</button>'}
 <details style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">Paste a transfer code on this phone</summary><form id="mvin" style="display:grid;gap:8px;margin-top:8px"><textarea id="mvtxt" rows="3" placeholder="Paste the code here" style="width:100%;font-size:12px" required></textarea><button class="btn2">Move progress to this phone</button><p class="mute" id="mvmsg" style="margin:0;font-size:13px">This replaces the progress on this phone.</p></form></details></div>`}
-function vSetup(){openOv();G={type:'setup'};const two=!S.players.length;$('pn').innerHTML=(S.players.length?X:'')+`<div style="display:grid;gap:14px"><div class="row">${avatar({c:'teal',h:'grad',a:'none'},90)}${avatar({c:'coral',h:'cap',a:'glasses'},90)}</div><h1>${two?'Future Founders':'Add a player'}</h1>
+function vSetup(){openOv();G={type:'setup'};const two=!S.players.length;$('pn').innerHTML=(S.players.length?X:'')+`<div style="display:grid;gap:14px">${two&&(window.FF_CONFIG||{}).accounts?'<div class="fb" style="margin:0"><b>Used Future Founders before?</b> <span class="mute">Sign in with your email to bring your saved progress.</span> <button class="btn2 sm" id="gsignin" style="margin-top:6px">Sign in</button></div>':''}<div class="row">${avatar({c:'teal',h:'grad',a:'none'},90)}${avatar({c:'coral',h:'cap',a:'glasses'},90)}</div><h1>${two?'Future Founders':'Add a player'}</h1>
 <p style="margin:0">Learn the money, business, thinking and AI skills school skips. Level up, unlock gear, stack badges, earn real rewards. ${two?'Who\'s playing?':''}</p>
 <form id="setup" style="display:grid;gap:12px">${(two?[0,1]:[0]).map(i=>`<label class="l">${two?(i?'Player 2 name (optional)':'Player 1 name'):'Name'}<input id="nm${i}" maxlength="20" placeholder="${['e.g. Aisha','Leave blank to play solo'][i]}" ${i===0?'required':''}></label><div class="seg" role="radiogroup" aria-label="Age group${two?' for player '+(i+1):''}">${Object.entries(AGES).map(([k,a])=>`<label><input type="radio" name="ag${i}" value="${k}" ${k==='mid'?'checked':''}><span style="font-size:24px;line-height:1.1">${a[0]}</span><b>${a[2]}</b><small class="mute" style="font-weight:700">${a[1]}</small></label>`).join('')}</div>`).join('')}
 <p class="mute" style="margin:0">No age limits. You move up by mastering skills: four stages per subject, from Foundation to Consultant. Already know a topic? Take the <b style="color:var(--ink)">skip test</b> in any subject.</p>
@@ -2161,8 +2242,12 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if
 const swRow=(id,title,sub,on,dis)=>`<label class="setrow" for="${id}"><span><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><input type="checkbox" class="sw" id="${id}" ${on?'checked':''} ${dis?'disabled':''}></label>`;
 function vSettings(){const p=P(),st=S.settings,m=!!st.mute,vs=TTS?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[],cur=(ttsV||pickV())?.name||'';
 return `<h1>Settings</h1><p class="mute" style="margin:6px 0 16px">Sound, voice and look. Changes save straight away.</p><div class="grid"><div class="card"><h3>👥 Players on this device</h3><p class="mute" style="margin:4px 0 10px">Playing as <b>${esc(p.name)}</b>. ${S.players.length>1?S.players.length+' players use this device.':'Brothers, sisters or parents can have their own player too.'}</p><div class="row"><button class="btn2" id="swp">🔁 Switch player</button><button class="btn2" id="addp">+ Add a new player</button></div></div>
-${window.FF_ACC&&FF_ACC.on()?(gSigned()?`<div class="card"><h3>☁️ Saving progress</h3><p class="mute" style="margin:4px 0 10px">Signed in as <b style="color:var(--ink)">${esc(FF_ACC.user.email)}</b>. Everyone on this device saves to this account by themselves.${FF_ACC.synced?' Last saved '+new Date(FF_ACC.synced).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''} On a new device, sign in with the same email to bring everyone's progress. Old devices keep their copy until you sign out there and choose to remove it.</p><button class="btn" id="ssave">💾 Save ${esc(p.name)}'s progress now</button>${swRow('scloudsw','Show saving cards on the home screen','',!cardsOff(),false)}</div>`
-:`<div class="card"><h3>💾 Keep your progress safe</h3>${FF_ACC.lostEmail?`<p class="fb" style="margin:4px 0 10px">This device was signed out of <b>${esc(FF_ACC.lostEmail)}</b>. Sign in again with the same email: everyone's progress here is kept and combined with your account.</p>`:`<p class="mute" style="margin:4px 0 10px">Sign in with your email once on this device. Then everyone's progress saves by itself and can move to a new device. Free, no password.</p>`}<button class="btn" id="gyes">Sign in${FF_ACC.lostEmail?' again':' to save progress'}</button>${swRow('snudgesw','Show saving cards on the home screen','',!cardsOff(),false)}</div>`):''}
+${window.FF_ACC&&FF_ACC.on()?(gSigned()?`<div class="card" id="sacct"><h3>👤 Account and saving</h3><p class="mute" style="margin:4px 0 10px">Signed in as <b style="color:var(--ink)">${esc(FF_ACC.user.email)}</b>. Everyone on this device saves to this account by themselves.${FF_ACC.synced?' Last saved '+new Date(FF_ACC.synced).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''} On a new device, sign in with the same email to bring everyone's progress.</p><button class="btn" id="ssave">💾 Save ${esc(p.name)}'s progress now</button>
+${acctAsk==='switch'||acctAsk==='add'?`<div class="fb" style="margin:12px 0 0"><b>${acctAsk==='add'?'Add another account':'Switch account'}</b><p style="margin:6px 0 10px">Only one account is active on a device at a time. Everyone's progress is saved to <b>${esc(FF_ACC.user.email)}</b> first, then taken off this device. You then sign in with ${acctAsk==='add'?'the other email':'another email'} and its progress comes here. Switch back the same way at any time: nothing is lost.</p><div class="row"><button class="btn" id="sactgo">Save and continue</button><button class="btn2" id="sactno">Cancel</button></div></div>`
+:acctAsk==='out'?`<div class="fb" style="margin:12px 0 0"><b>Sign out of this device?</b><p style="margin:6px 0 10px">Everyone's progress stays saved in your account either way.</p><div style="display:grid;gap:8px"><button class="btn" id="sactoutkeep">Sign out, keep progress on this device</button><button class="btn2" id="sactoutwipe">Sign out and remove progress from this device</button><button class="btn2" id="sactno">Cancel</button></div></div>`
+:`<div class="row" style="margin-top:10px;gap:8px">${acctList().filter(e=>e!==FF_ACC.user.email).map(e=>`<button class="btn2 sm" data-acctsw="${esc(e)}">🔁 Switch to ${esc(e)}</button>`).join('')}<button class="btn2 sm" id="sactswitch">🔁 Switch account</button><button class="btn2 sm" id="sactadd">➕ Add another account</button><button class="btn2 sm" id="sactout">🚪 Sign out</button></div>`}
+${swRow('scloudsw','Show saving cards on the home screen','',!cardsOff(),false)}</div>`
+:`<div class="card"><h3>💾 Keep your progress safe</h3>${FF_ACC.lostEmail?`<p class="fb" style="margin:4px 0 10px">This device was signed out of <b>${esc(FF_ACC.lostEmail)}</b>. Sign in again with the same email: everyone's progress here is kept and combined with your account.</p>`:`<p class="mute" style="margin:4px 0 10px">Sign in with your email once on this device. Then everyone's progress saves by itself and can move to a new device. Free, no password.</p>`}<button class="btn" id="gyes">Sign in${FF_ACC.lostEmail?' again':' to save progress'}</button>${acctList().filter(e=>e!==FF_ACC.lostEmail).length?`<div class="row" style="margin-top:8px;gap:8px">${acctList().filter(e=>e!==FF_ACC.lostEmail).map(e=>`<button class="btn2 sm" data-acctsw="${esc(e)}">Sign in as ${esc(e)}</button>`).join('')}</div>`:''}${swRow('snudgesw','Show saving cards on the home screen','',!cardsOff(),false)}</div>`):''}
 <div class="card"><h3>🔊 Sound</h3><button class="mute-big${m?' on':''}" id="smute" aria-pressed="${m}">${m?'🔇 Muted · tap to turn sound on':'🔈 Mute everything'}</button>
 <p class="mute" style="margin:8px 0;font-size:14px">Sound plays even when the iPhone silent switch is on. To quiet the app, tap Mute here, or the 🔊 button at the top of any game or lesson. The 🗣️ button next to it turns the reading voice on or off.</p><div class="row" style="gap:8px;align-items:center;margin:4px 0 8px"><button class="btn2 sm" id="sndtest">🔈 Test sound</button><small class="mute" id="sndst"></small></div>${swRow('snd','Sound effects','Taps, right and wrong answers',st.sound&&!m,m)}${swRow('mus','Background music','Plays during lessons',st.music!==false&&!m,m)}${swRow('hap','Vibration','Buzz on taps (phones that support it)',st.hap!==false,false)}</div>
 <div class="card"><h3>🤖 Your guide</h3><p class="mute" style="margin:4px 0 0">Who guides ${esc(p.name)} through lessons. The voice changes to match. Your guide wears the colour, hat and clothes you pick in the Shop.</p><div class="optrow">${[['boy',BUDDY,'Buddy (boy)'],['girl',BUDDY_G,'Bestie (girl)']].map(([k,b,t])=>{const on=(p.buddy==='girl'?'girl':'boy')===k;return `<button class="${on?'on':''}" data-buddy="${k}" aria-pressed="${on}"><span>${avatar({...p.eq,a:b[1].a,h:p.eq.h&&p.eq.h!=='none'?p.eq.h:'grad'},44)}</span>${t}</button>`}).join('')}</div></div>
@@ -2202,8 +2287,8 @@ mergeIn(c){if(!c||!Array.isArray(c.players))return false;let ch=false;const gone
  if(c.parent&&(c.updatedAt||'')>(S.updatedAt||'')&&JSON.stringify(c.parent.rewards)!==JSON.stringify(S.parent.rewards)){const pin=S.parent.pin;S.parent=Object.assign({},S.parent,c.parent,{pin:pin||c.parent.pin||''});ch=true}
  if(!P()&&S.players.length)S.cur=S.players[0].id;
  if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(S.players.length){if(G&&G.type==='setup'){$('ov').hidden=true;G=null}renderHud();if($('ov').hidden)renderView()}}return ch},
-wipe(){S.players=[];S.cur=null;S.gone=[];S.gst={ev:{}};save();renderHud();renderView();vSetup()},
-refresh(){if(!S||!P())return;renderHud();renderView();if(G&&G.type==='gsign'&&!$('ov').hidden){const f=document.activeElement&&document.activeElement.id;$('pn').innerHTML=X+FF_ACC.signinBox();f&&$(f)&&$(f).focus()}if(G&&G.type==='pay'&&!lockd('lesson',99,99)&&FF_ACC.full())closeOv()},
+wipe(){S.players=[];S.cur=null;S.gone=[];S.gst={ev:{}};save();renderHud();renderView();if(window.ffSwitch){window.ffSwitch=0;const e=window.ffSwitchTo||'';window.ffSwitchTo='';acctSignIn(e)}else vSetup()},
+refresh(){if(!S)return;if(!P()){if(G&&G.type==='gsign'&&!$('ov').hidden){$('pn').innerHTML=X+FF_ACC.signinBox();if(S.players.length){renderHud();renderView()}}return}renderHud();renderView();if(G&&G.type==='gsign'&&!$('ov').hidden){const f=document.activeElement&&document.activeElement.id;$('pn').innerHTML=X+FF_ACC.signinBox();f&&$(f)&&$(f).focus()}if(G&&G.type==='pay'&&!lockd('lesson',99,99)&&FF_ACC.full())closeOv()},
 goFamily(){closeOv();go('family')}};
 /* ================= FRIENDS & DUELS =================
    No server: friends swap links. A link holds only a nickname, Buddy or Bestie look and scores (no chat, no free text).
@@ -2429,7 +2514,14 @@ ${incoming.length?`<div class="card"><h3>⚔️ Challenges for you</h3>${incomin
 ${rows.length>1?(fsOn()?`<p class="mute" style="font-size:13px;margin:10px 0 0">Scores update by themselves when you open Friends.</p>`:`<p class="mute" style="font-size:13px;margin:10px 0 0">Scores update when a friend sends you a new link. <button class="lnk" id="fask">Ask everyone for an update</button></p>`):''}</div>
 ${done.length?`<div class="card"><h3>📜 Recent duels</h3>${done.slice(0,8).map(dRow).join('')}</div>`:''}
 </div>`}
-function fClick(t,d){
+function fClick(t,d){if(t.id==='sactswitch'||t.id==='sactadd'){acctAsk=t.id==='sactadd'?'add':'switch';renderView();return 1}
+if(t.id==='sactout'){acctAsk='out';renderView();return 1}
+if(t.id==='sactno'){acctAsk='';renderView();return 1}
+if(t.id==='sactoutkeep'||t.id==='sactoutwipe'){acctAsk='';FF_ACC.handle({id:t.id==='sactoutkeep'?'accoutkeep':'accoutwipe',dataset:{}}).then(()=>{renderHud();renderView();if(t.id==='sactoutkeep')toast('Signed out. Progress stays on this device.')});return 1}
+if(t.id==='sactgo'){acctAsk='';window.ffSwitch=1;t.disabled=true;t.textContent='Saving…';FF_ACC.handle({id:'accoutwipe',dataset:{}});return 1}
+if(d.acctsw!==undefined){const e=d.acctsw;if(gSigned()){acctAsk='switch';window.ffSwitchTo=e;renderView();return 1}acctSignIn(e);return 1}
+if(t.id==='gsignin'){acctSignIn('');return 1}
+
  if(t.id==='fscopy'){const p=P(),c=fsFmt(p.fs&&p.fs.code);(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('Copied '+c+'. Send it to your friend!')).catch(()=>toast('Your friend code is '+c));return 1} if(t.id==='fsinv'){appInvite(fsFmt(fP().fs.code));return 1} if(t.id==='fshare'){fShare('f',null,'👋 Add me as a friend on Future Founders! Tap the link to see my scores and challenge me.');return 1}
  if(t.id==='fask'){fShare('f',null,'📈 Here are my latest Future Founders scores. Send me your link back so I can see yours!');return 1}
  if(t.id==='fnew'){fNew(null);return 1}
@@ -2518,7 +2610,7 @@ ${FAQ.map(([h,qs])=>`<h3 style="margin-top:18px">${h}</h3><div class="faq">${qs.
 <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Done</button></div>`;$('ov').scrollTop=0;$('pn').scrollTop=0}
 /* ================= ROUTER ================= */
 function openOv(){$('ov').hidden=false;$('pn').className='panel'}
-function closeOv(){if(G&&G.type==='try'&&G.restore)G.restore();mtClose();clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;saveRun();renderView()}
+function closeOv(){if(G&&G.type==='try'&&G.restore)G.restore();mtClose();clearInterval(ft);stopFx();musicStop();$('ov').hidden=true;Q=null;G=null;saveRun();renderView();if(S&&!S.players.length)vSetup()}
 /* Which stage's look to show: the lesson being played, the stage being viewed, or the player's highest open stage. Junior stays playful. */
 function setStage(){let n=1;try{if(Q&&Q.t&&!$('ov').hidden)n=Q.t;else if(view==='junior')n=0;else if(view==='world'&&worldId)n=tierSel&&tierSel<=MAXT?tierSel:curTier(worldId);else n=Math.max(...WORLDS.map(w=>curTier(w.id)))}catch(e){}document.documentElement.dataset.stage=n}
 /* Family area: each section folds behind a + / − header and shows a short preview while closed */
@@ -2544,6 +2636,10 @@ function famFold(){const gs=document.querySelectorAll('#main > .grid');const g=g
 /* ===== Anonymous guest log: how far people get before signing up. Only a random device id, never names, nicknames or emails. ===== */
 function gId(){let g=localStorage.getItem('ff-gid');if(!g){const a='abcdefghijklmnopqrstuvwxyz0123456789';g='g_'+Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>a[b%36]).join('');localStorage.setItem('ff-gid',g)}return g}
 const gSt=()=>(S.gst=S.gst||{ev:{}});
+/* Accounts used on this device (emails only, kept on this device) for quick switching. Each switch still needs an emailed code. */
+let acctAsk='';const acctList=()=>{try{return JSON.parse(localStorage.getItem('ff-accts')||'[]')}catch(e){return []}};
+addEventListener('ff-signed-in',()=>{try{const e=FF_ACC.user&&FF_ACC.user.email;if(!e)return;const l=acctList().filter(x=>x!==e);l.unshift(e);localStorage.setItem('ff-accts',JSON.stringify(l.slice(0,5)))}catch(_){}});
+function acctSignIn(email){if(window.FF_ACC&&FF_ACC.prefill)FF_ACC.prefill(email||'');openOv();G={type:'gsign'};$('pn').innerHTML=X+FF_ACC.signinBox();const f=$('accem');if(f&&!email)f.focus()}
 const cardsOff=()=>!!(S.settings.hideCloud||(S.gst&&S.gst.nOff));
 function setCardsOff(v){S.settings.hideCloud=v;gSt().nOff=v;save()}
 const lessonsDone=()=>S.players.reduce((a,p)=>a+Object.keys(p.stars||{}).length+Object.keys((p.jr&&p.jr.done)||{}).length,0);
@@ -2606,9 +2702,9 @@ if(d.pick){S.cur=d.pick;save();closeOv();leagueNews();go(homeOf(P()));return}
 if(t.id==='chest'){const c=Math.round(rnd(10,30));p.daily.chest=today();grant(0,c);sWin();pop('+'+c+' coins');commit();return}
 if(t.id==='review'||t.id==='review2'){startReview();return}
 /* quiz */
-if(Q){if(t.id==='qskip'){toBoss();return}
+if(Q){if(t.id==='qskip'){const m=Q.mz;if(m&&!m.intro&&m.st<3&&!lessonPassed()){if(mzBusy)return;m.pos=m.stn[m.st];mzSee(m,m.pos).forEach(i=>m.seen[i]=1);save();sMeet();renderQuiz();return}toBoss();return}
 if(d.mv){mzMove(d.mv);return}
-if(t.id==='mzgo'){Q.mz.intro=0;sStart();music('calm');save();renderQuiz();return}
+if(t.id==='mzgo'){Q.mz.intro=0;if(!P().mzHelp){P().mzHelp=1}sStart();music('calm');save();renderQuiz();return}
 if(t.id==='rd'){const p=P();p.read=!readOn();save();if(!p.read)hush();if(G&&G.type==='jr'){G.said='';renderJr();return}if(G&&G.type==='jrstory'){G.said='';renderStory();return}if(!Q)return;if(p.read){if(Q.mz&&Q.mz.lc)Q.mz.lc.said='';Q.said='';if(Q.mz&&Q.mz.mg)Q.mz.mg.said=0}renderQuiz();return}
 if(t.id==='lcnext'){lcNext();return}
 if(t.id==='mtopen'){mtOpen();return}
@@ -2620,7 +2716,7 @@ if(t.id==='lcagain'&&Q&&Q.mz&&Q.mz.lc){const lc=Q.mz.lc,c=TL(Q.w,Q.t||1)[Q.l].ca
 if(t.id==='lcskip'&&Q&&Q.mz&&Q.mz.lc){Q.mz.lc.skip=1;hush();save();renderQuiz();return}
 if(t.id==='lcpeek'){const ck=Q.mz.lc.ck;ck.peek=ck.peek?0:1;save();renderQuiz();return}
 if(d.ck!==undefined&&Q.mz&&Q.mz.lc&&Q.mz.lc.ck&&Q.mz.lc.ck.pick===null){const m=Q.mz,ck=m.lc.ck,j=+d.ck;if(ck.opts[j]===ck.a){ck.pick=j;if(!ck.peek)m.keys=(m.keys||0)+1;sGood();save();renderQuiz()}else{ck.pick=j;t.classList.add('wrong');sBad();setTimeout(()=>{if(Q&&Q.mz===m){save();renderQuiz()}},650)}return}
-if(t.id==='dlgok'){const m=Q.mz;if(!mzAt())return;clearInterval(typeT);if(m.st<2){m.st++;sGood()}else{m.mg=mgInit();if(!m.mg)m.st=3}save();renderQuiz();return}
+if(t.id==='dlgok'){const m=Q.mz;if(!mzAt())return;clearInterval(typeT);if(m.st<2){m.st++;sGood()}else{if(!m.nwDone){m.nwDone=1;const nw=newWords();if(nw.length){m.nwShow=nw;save();renderQuiz();return}}m.mg=mgInit();if(!m.mg)m.st=3}save();renderQuiz();return}
 if(t.id==='bfight'){Q.bi=0;sBoss();music('boss');save();renderQuiz();return}
 const mg=Q.mz&&Q.mz.mg;
 if(mg){if(t.id==='mgdone'&&mg.fin){Q.mz.mg=null;Q.mz.st=3;sWin();save();renderQuiz();return}
@@ -2771,7 +2867,7 @@ navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type===
 setInterval(()=>{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})},30*60*1000)}
 try{navigator.storage?.persist?.()}catch(e){}
 setTimeout(()=>{if(S&&S.settings&&S.settings.nat!==false)natLoad()},800);
-if(/[?&]fftest\b/.test(location.search))window.__ff={mgen:()=>[MGEN,MATHS],mgInit:()=>mgInit(),GUIDE,avatar,NAT,say,voiceLines,clipId,natPieces,fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz,newMz};
+if(/[?&]fftest\b/.test(location.search))window.__ff={mus:()=>mus&&mus.kind,acs:()=>ac&&ac.state,TL:(w,t)=>TL(w,t),WORLDS,mgen:()=>[MGEN,MATHS],mgInit:()=>mgInit(),GUIDE,avatar,NAT,say,voiceLines,clipId,natPieces,fImport,fEncode,fDecode,fItems,gate,applyTheme,startJr,renderJr,g:()=>G,jrNext,keyTerms,hlTxt,splitS,mkCheck,q:()=>Q,P,startLevel,toBoss,renderQuiz,newMz};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({S:S?{...S,parent:{...S.parent,pin:''}}:null,view,worldId,tierSel,Q,G}));
 hot?.ready?hot.ready(start):start(hot?.data??{});

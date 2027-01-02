@@ -1,0 +1,82 @@
+/* Future Founders "See it" pictures: small drawings that show an idea (a graph, a ledger, a margin bar).
+   FF_VIS[id] = [title, caption, svg]. Colours follow the app theme through CSS variables. */
+(function(){
+const INK='var(--ink)',MUTE='var(--mute)',SUN='#f5b400',BAD='#e25555',OK='#2bb673',BLUE='#4d7cff',LINE='var(--line)';
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="${o.includes('big')?13:11}" fill="${o.includes('m')?MUTE:INK}" text-anchor="${o.includes('l')?'start':o.includes('r')?'end':'middle'}" font-weight="${o.includes('b')?800:500}">${s}</text>`;
+const svg=(h,b)=>`<svg viewBox="0 0 320 ${h}" role="img" style="width:100%;max-width:420px;height:auto;display:block;margin:auto">${b}</svg>`;
+window.FF_VIS={
+axis:['Same numbers, two graphs','Both graphs show sales going from 98 to 100. The left axis starts at 0, so the change looks small (it is only 2%). The right axis starts at 97, so the same change looks enormous. Always read the numbers on the side first.',svg(190,
+ `<g>${T(80,16,'Axis starts at 0','b')}<line x1="30" y1="150" x2="140" y2="150" stroke="${LINE}" stroke-width="2"/><line x1="30" y1="30" x2="30" y2="150" stroke="${LINE}" stroke-width="2"/>${T(24,154,'0','r m')}${T(24,34,'100','r m')}<rect x="48" y="32.4" width="34" height="117.6" fill="${BLUE}"/><rect x="92" y="30" width="34" height="120" fill="${SUN}"/>${T(65,168,'98','m')}${T(109,168,'100','m')}</g>
+ <g>${T(240,16,'Axis starts at 97','b')}<line x1="190" y1="150" x2="300" y2="150" stroke="${LINE}" stroke-width="2"/><line x1="190" y1="30" x2="190" y2="150" stroke="${BAD}" stroke-width="2"/>${T(184,154,'97','r m')}${T(184,34,'100','r m')}<rect x="208" y="110" width="34" height="40" fill="${BLUE}"/><rect x="252" y="30" width="34" height="120" fill="${SUN}"/>${T(225,168,'98','m')}${T(269,168,'100','m')}</g>${T(160,186,'Same data. The right one only looks dramatic.','m')}`)],
+median:['Median vs average','Five friends\' pocket money. The one big $58 pulls the average up to $14, but four of the five get $4 or less. The median is the middle value when they are lined up in order, so it shows what is typical.',svg(170,
+ `<line x1="20" y1="100" x2="300" y2="100" stroke="${LINE}" stroke-width="2"/>${[0,20,40,60].map(v=>T(20+v*4.6,118,'$'+v,'m')).join('')}
+ ${[[2,0],[3,0],[3,1],[4,0],[58,0]].map(([v,k])=>`<circle cx="${20+v*4.6}" cy="${88-k*14}" r="6" fill="${BLUE}"/>`).join('')}
+ <line x1="33.8" y1="26" x2="33.8" y2="100" stroke="${OK}" stroke-width="2" stroke-dasharray="4 3"/>${T(40,22,'Median $3 (the middle one)','l b')}
+ <line x1="84.4" y1="50" x2="84.4" y2="100" stroke="${BAD}" stroke-width="2" stroke-dasharray="4 3"/>${T(90,62,'Average $14','l b')}
+ ${T(160,142,'Average: $2+$3+$3+$4+$58 = $70, ÷ 5 = $14','m')}${T(160,158,'Median: in order 2, 3, [3], 4, 58 → $3','m')}`)],
+ledger:['A simple ledger','A ledger is a list of money in and money out, with a running balance. Add what comes in, take away what goes out, and the balance shows what you have right now.',svg(170,
+ `<rect x="10" y="10" width="300" height="150" rx="8" fill="none" stroke="${LINE}" stroke-width="2"/>${T(20,30,'What','l b')}${T(170,30,'In','b')}${T(225,30,'Out','b')}${T(285,30,'Balance','b')}<line x1="10" y1="38" x2="310" y2="38" stroke="${LINE}"/>
+ ${[['Pocket money','+$10','','$10'],['Snack','','−$2','$8'],['Washing a car','+$5','','$13'],['Saved in the jar','','−$6','$7']].map((r,i)=>`${T(20,58+i*26,r[0],'l')}${T(170,58+i*26,r[1]).replace(INK,OK)}${T(225,58+i*26,r[2]).replace(INK,BAD)}${T(285,58+i*26,r[3],'b')}`).join('')}`)],
+margin:['Where each $2 goes','You sell a cookie for $2. Making it cost $0.50 (the cost). The $1.50 left is profit. Margin is the profit as a part of the price: $1.50 ÷ $2 = 75%.',svg(120,
+ `<rect x="20" y="30" width="70" height="40" fill="${BAD}" opacity=".85"/><rect x="90" y="30" width="210" height="40" fill="${OK}"/>${T(55,55,'Cost $0.50','b').replace(INK,'#fff')}${T(195,55,'Profit $1.50 (75%)','b').replace(INK,'#fff')}
+ <path d="M20 80 h280" stroke="${LINE}" stroke-width="2"/>${T(160,98,'Price $2.00 = cost + profit','m')}${T(160,114,'Margin = profit ÷ price = 1.50 ÷ 2 = 75%','m')}`)],
+compound:['Simple vs compound growth','$1,000 growing at 8% a year. With simple interest you earn the same $80 every year. With compound interest, each year\'s interest also earns interest, so growth speeds up.',svg(190,
+ `<line x1="40" y1="160" x2="300" y2="160" stroke="${LINE}" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="160" stroke="${LINE}" stroke-width="2"/>
+ ${[0,10,20,30].map((y,i)=>{const s=1000+80*y,c=1000*Math.pow(1.08,y),x=60+i*62,k=.0125;return `<rect x="${x}" y="${160-s*k}" width="20" height="${s*k}" fill="${BLUE}"/><rect x="${x+22}" y="${160-Math.min(c*k,140)}" width="20" height="${Math.min(c*k,140)}" fill="${SUN}"/>${T(x+21,175,'Year '+y,'m')}`}).join('')}
+ <rect x="50" y="8" width="10" height="10" fill="${BLUE}"/>${T(64,17,'Simple','l m')}<rect x="120" y="8" width="10" height="10" fill="${SUN}"/>${T(134,17,'Compound (Year 30: about $10,060, off the chart!)','l m')}`)],
+budget:['The 50/30/20 plan','A simple budget: half your money for needs, 30% for wants and 20% for saving. With $20: $10 needs, $6 wants, $4 saved.',svg(110,
+ `<rect x="10" y="25" width="150" height="44" fill="${BLUE}"/><rect x="160" y="25" width="90" height="44" fill="${SUN}"/><rect x="250" y="25" width="60" height="44" fill="${OK}"/>
+ ${T(85,51,'Needs 50%','b').replace(INK,'#fff')}${T(205,51,'Wants 30%','b')}${T(280,51,'Save 20%','b').replace(INK,'#fff')}${T(85,90,'$10','m')}${T(205,90,'$6','m')}${T(280,90,'$4','m')}`)],
+supply:['Supply and demand','As the price goes up, people want to buy fewer (demand line slopes down) and sellers want to sell more (supply line slopes up). Where the two lines cross is the price the market usually settles at.',svg(200,
+ `<line x1="40" y1="170" x2="300" y2="170" stroke="${LINE}" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="170" stroke="${LINE}" stroke-width="2"/>${T(170,190,'How many are bought and sold →','m')}<text x="16" y="95" font-size="11" fill="${MUTE}" transform="rotate(-90 16 95)" text-anchor="middle">Price →</text>
+ <line x1="60" y1="35" x2="280" y2="160" stroke="${BLUE}" stroke-width="3"/>${T(270,150,'Demand','r b').replace(INK,BLUE)}<line x1="60" y1="160" x2="280" y2="35" stroke="${SUN}" stroke-width="3"/>${T(276,32,'Supply','r b').replace(INK,'#b07d00')}<circle cx="170" cy="97.5" r="6" fill="${OK}"/>${T(178,118,'Market price','l b')}`)],
+breakeven:['Break-even','The red line is total cost: it starts above zero because of fixed costs (like rent), then rises a little with each item. The green line is revenue. Where they cross is break-even. Sell more than that and you make a profit.',svg(200,
+ `<line x1="40" y1="170" x2="300" y2="170" stroke="${LINE}" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="170" stroke="${LINE}" stroke-width="2"/>${T(170,190,'Items sold →','m')}
+ <line x1="40" y1="120" x2="290" y2="60" stroke="${BAD}" stroke-width="3"/>${T(290,52,'Total cost','r b').replace(INK,BAD)}<line x1="40" y1="170" x2="290" y2="30" stroke="${OK}" stroke-width="3"/>${T(230,30,'Revenue','r b').replace(INK,OK)}
+ <line x1="40" y1="120" x2="290" y2="120" stroke="${MUTE}" stroke-dasharray="3 3"/>${T(46,114,'Fixed costs','l m')}<circle cx="154" cy="96" r="6" fill="${SUN}"/>${T(160,140,'Break-even','l b')}${T(250,100,'Profit','b').replace(INK,OK)}${T(90,150,'Loss','b').replace(INK,BAD)}`)],
+correlation:['Together is not the same as "because"','Ice-cream sales and sunburn rise and fall together: that is correlation. But ice cream does not cause sunburn. A third thing, sunny weather, causes both. Causation means one thing really makes the other happen.',svg(170,
+ `<rect x="110" y="12" width="100" height="34" rx="8" fill="${SUN}"/>${T(160,34,'☀️ Sunny weather','b')}
+ <rect x="10" y="112" width="120" height="34" rx="8" fill="none" stroke="${BLUE}" stroke-width="2"/>${T(70,134,'🍦 Ice-cream sales','b')}<rect x="190" y="112" width="120" height="34" rx="8" fill="none" stroke="${BLUE}" stroke-width="2"/>${T(250,134,'🥵 Sunburn','b')}
+ <path d="M140 48 L80 108" stroke="${OK}" stroke-width="3" marker-end="url(#ah)"/><path d="M180 48 L240 108" stroke="${OK}" stroke-width="3" marker-end="url(#ah)"/>${T(70,80,'causes','b').replace(INK,OK)}${T(250,80,'causes','b').replace(INK,OK)}
+ <path d="M132 129 H188" stroke="${BAD}" stroke-width="2" stroke-dasharray="4 3"/>${T(160,162,'move together, but one does NOT cause the other','m')}
+ <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="${OK}"/></marker></defs>`)],
+diversify:['Don\'t put all your eggs in one basket','Left: everything is in one company, so if it fails, you lose a lot. Right: the same money is spread over four, so one bad result only hurts a quarter.',svg(150,
+ `${T(75,18,'One basket','b')}<path d="M30 90 h90 l-10 40 h-70z" fill="${SUN}"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${46+i*12}" cy="84" rx="6" ry="8" fill="#fff" stroke="${LINE}"/>`).join('')}${T(75,145,'One drop: lose it all','m')}
+ ${T(235,18,'Four baskets','b')}${[0,1,2,3].map(i=>`<path d="M${170+i*36} 90 h30 l-4 30 h-22z" fill="${SUN}"/><ellipse cx="${178+i*36}" cy="85" rx="5" ry="7" fill="#fff" stroke="${LINE}"/><ellipse cx="${192+i*36}" cy="85" rx="5" ry="7" fill="#fff" stroke="${LINE}"/>`).join('')}${T(235,145,'One drop: lose a quarter','m')}`)],
+inflation:['Inflation: the same money buys less','A basket of shopping that costs $100 today costs more each year when prices rise 3% a year. If your savings grow slower than that, you can buy less than before.',svg(170,
+ `<line x1="30" y1="140" x2="300" y2="140" stroke="${LINE}" stroke-width="2"/>${[[0,100],[5,116],[10,134],[20,181]].map(([y,v],i)=>{const x=50+i*65,h=v*.6;return `<rect x="${x}" y="${140-h}" width="40" height="${h}" fill="${BAD}" opacity="${.5+i*.15}"/>${T(x+20,134-h,'$'+v,'b')}${T(x+20,156,'Year '+y,'m')}`}).join('')}${T(165,168,'🛒 The same basket of shopping, 3% inflation a year','m')}`)],
+companies:['Kinds of business, side by side','Who owns it, who pays if it fails, and how it can raise money.',`<div class="scroll"><table class="dt"><tr><th></th><th>Sole trader</th><th>Partnership</th><th>Private company (Ltd)</th><th>Public company (plc)</th></tr>
+<tr><th>Owned by</th><td>One person</td><td>2 or more partners</td><td>A few shareholders</td><td>Anyone who buys shares</td></tr>
+<tr><th>If it fails</th><td>Owner pays all debts</td><td>Partners pay debts</td><td>Owners lose only what they put in</td><td>Owners lose only what they put in</td></tr>
+<tr><th>Raising money</th><td>Own savings, loans</td><td>Partners' money, loans</td><td>Sell shares privately</td><td>Sell shares to the public</td></tr>
+<tr><th>Pros</th><td>Simple, keep all profit</td><td>More skills and money</td><td>Protection, privacy, control</td><td>Can raise huge sums</td></tr>
+<tr><th>Cons</th><td>All the risk on you</td><td>Partners can disagree</td><td>More rules and paperwork</td><td>Strict rules, takeovers, public reports</td></tr></table></div>`],
+pl:['A profit and loss (P&L), as a staircase','Start with revenue (all the money from sales). Take away the cost of making the products to get gross profit. Take away running costs like rent and wages to get operating profit. Take away interest and tax to reach net income, the bottom line.',svg(200,
+ `<line x1="20" y1="170" x2="300" y2="170" stroke="${LINE}" stroke-width="2"/>
+ <rect x="30" y="30" width="46" height="140" fill="${BLUE}"/>${T(53,24,'$100','b')}${T(53,186,'Revenue','m')}
+ <rect x="90" y="30" width="46" height="56" fill="${BAD}" opacity=".8"/>${T(113,100,'−$40','b').replace(INK,BAD)}${T(113,186,'Making cost','m')}
+ <rect x="150" y="86" width="46" height="84" fill="${OK}"/>${T(173,80,'$60','b')}${T(173,186,'Gross profit','m')}
+ <rect x="210" y="86" width="40" height="42" fill="${BAD}" opacity=".8"/>${T(230,142,'−$30','b').replace(INK,BAD)}${T(230,198,'Running costs','m')}
+ <rect x="262" y="128" width="40" height="42" fill="${SUN}"/>${T(282,122,'$30','b')}${T(282,186,'Operating','m')}`)],
+percent:['Percentages vs real numbers','Both shops grew by 2 customers a day. For the tiny shop, that is +100%. For the big shop, it is only +2%. A big percentage can hide a small real change, so ask for the real numbers.',svg(170,
+ `<line x1="20" y1="140" x2="300" y2="140" stroke="${LINE}" stroke-width="2"/>${T(85,20,'Tiny shop: 2 → 4 a day','b')}<rect x="50" y="128" width="28" height="12" fill="${BLUE}"/><rect x="92" y="116" width="28" height="24" fill="${SUN}"/>${T(85,160,'+100%!','b').replace(INK,BAD)}
+ ${T(235,20,'Big shop: 100 → 102 a day','b')}<rect x="200" y="40" width="28" height="100" fill="${BLUE}"/><rect x="242" y="38" width="28" height="102" fill="${SUN}"/>${T(235,160,'+2%','b')}`)],
+sample:['Why the size of the sample matters','On the left, 4 of 5 people liked it. On the right, 1,000 randomly chosen people were asked. A tiny sample can be luck; a big, random sample tells you much more.',svg(160,
+ `${T(70,18,'5 people asked','b')}${[0,1,2,3,4].map(i=>`<circle cx="${30+i*20}" cy="60" r="7" fill="${i<4?OK:BAD}"/>`).join('')}${T(70,95,'"80% loved it!"','m')}${T(70,112,'Could easily be luck','m')}
+ ${T(235,18,'1,000 people asked','b')}${Array.from({length:200},(_,i)=>`<circle cx="${165+(i%20)*7}" cy="${30+Math.floor(i/20)*9}" r="2.6" fill="${(i*37)%10<6?OK:BAD}"/>`).join('')}${T(235,135,'60% liked it: far more reliable','m')}`)]
+
+,balance:['What you own = what you owe + what is yours','A balance sheet is like a see-saw that always balances. On one side: everything the business owns (assets). On the other: what it owes to others (liabilities) plus the part that belongs to the owner (equity).',svg(200,
+ `<polygon points="160,150 145,180 175,180" fill="${MUTE}"/><line x1="30" y1="150" x2="290" y2="150" stroke="${INK}" stroke-width="4"/>
+ <rect x="40" y="60" width="90" height="90" rx="8" fill="${BLUE}"/>${T(85,92,'Assets','b').replace(INK,'#fff')}${T(85,110,'What it owns','m').replace(MUTE,'#fff')}${T(85,134,'$50','big b').replace(INK,'#fff')}
+ <rect x="190" y="114" width="90" height="36" rx="8" fill="${BAD}"/>${T(235,130,'Liabilities $20','b').replace(INK,'#fff')}${T(235,144,'What it owes','m').replace(MUTE,'#fff')}
+ <rect x="190" y="60" width="90" height="52" rx="8" fill="${OK}"/>${T(235,82,'Equity $30','b').replace(INK,'#fff')}${T(235,98,'What is yours','m').replace(MUTE,'#fff')}
+ ${T(160,30,'$50 = $20 + $30','big b')}${T(160,196,'Lemonade stand: owns $50 of stuff, owes $20 to a friend.','m')}`)]
+,'balance@3':['A simple balance sheet','Assets on the left, liabilities and equity on the right. The two totals are always equal, because everything the company owns was paid for either by borrowing (liabilities) or by the owners (equity, including profits kept in the business).',`<div class="scroll"><table class="dt"><tr><th colspan="2">Assets (what it owns)</th><th colspan="2">Liabilities + equity (who paid for it)</th></tr>
+<tr><td>Cash</td><td>$30k</td><td>Bank loan</td><td>$50k</td></tr><tr><td>Stock</td><td>$20k</td><td>Payables (owed to suppliers)</td><td>$10k</td></tr>
+<tr><td>Receivables (owed by customers)</td><td>$10k</td><td>Owners' money put in</td><td>$25k</td></tr><tr><td>Equipment</td><td>$40k</td><td>Profits kept</td><td>$15k</td></tr>
+<tr><th>Total assets</th><th>$100k</th><th>Total liabilities + equity</th><th>$100k</th></tr></table></div>`]
+,'ledger@3':['A business cash ledger','Each line records one movement of cash with its date. Money in adds to the balance, money out takes away. The cash flow statement is built from records like these.',`<div class="scroll"><table class="dt"><tr><th>Date</th><th>What</th><th>In</th><th>Out</th><th>Balance</th></tr>
+<tr><td>1 Mar</td><td>Opening cash</td><td></td><td></td><td>$5,000</td></tr><tr><td>3 Mar</td><td>Customer paid invoice #12</td><td style="color:#2bb673">+$1,200</td><td></td><td>$6,200</td></tr>
+<tr><td>5 Mar</td><td>Rent</td><td></td><td style="color:#e25555">−$1,500</td><td>$4,700</td></tr><tr><td>9 Mar</td><td>Paid supplier</td><td></td><td style="color:#e25555">−$800</td><td>$3,900</td></tr>
+<tr><td>12 Mar</td><td>Card sales</td><td style="color:#2bb673">+$2,300</td><td></td><td>$6,200</td></tr></table></div>`]
+};})();

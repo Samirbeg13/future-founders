@@ -147,7 +147,7 @@
   let pushT = null;
 
   const A = window.FF_ACC = {
-    on, get user() { return st.user; }, get lostEmail() { return st.user ? '' : (localStorage.getItem('ff-was-signed') || ''); }, get synced() { return st.synced; },
+    on, get user() { return st.user; }, prefill(e) { ui.email = e || ''; ui.step = 'email'; ui.msg = ''; ui.err = false; }, get lostEmail() { return st.user ? '' : (localStorage.getItem('ff-was-signed') || ''); }, get synced() { return st.synced; },
     full() { return !C.paywall || hasAccess(st.ent); },
     // Is this content in the free plan?
     free(kind, a, b) {

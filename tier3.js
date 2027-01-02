@@ -143,7 +143,7 @@ qs:[
 ["Chance of rolling a 6 on a fair die twice in a row?",["1/36","1/6","1/12","2/6"],"1/6 × 1/6 = 1/36."],
 ["A coin landed heads 6 times in a row. Chance of heads next?",["1/2","Less than 1/2","More than 1/2","1/64"],"Each flip is independent."],
 ["Chance of drawing a heart or a spade from a full deck?",["1/2","1/4","1/16","1/52"],"1/4 + 1/4 = 1/2."],
-["A condition affects 1 in 1,000 people. A test wrongly flags 5% of healthy people. You test positive. Most likely you…",["Are still more likely to be healthy","Definitely have it","Have a 95% chance of having it","Should ignore all tests"],"In 1,000 people: about 1 real case and about 50 false alarms. So a positive is real only about 1 time in 51."],
+["A condition affects 1 in 2,000 people. A test wrongly flags 3% of healthy people. You test positive. Most likely you…",["Are still more likely to be healthy","Definitely have it","Have a 97% chance of having it","Should ignore all tests"],"In 2,000 people: about 1 real case and about 60 false alarms. So a positive is real only about 1 time in 61."],
 ["A bag holds 3 red and 2 blue balls. You take two without putting the first back. Chance both are red?",["3/10","9/25","1/2","3/5"],"3/5 × 2/4 = 6/20 = 3/10."]]},
 {t:"Statistics that matter",cards:[
 ["Mean vs median","The mean is the average; the median is the middle value. If a billionaire walks into a café, the mean wealth soars but the median barely moves. Use the median for lopsided data."],
